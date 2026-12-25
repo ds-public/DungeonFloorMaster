@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>AI 向けのコマンド - DungeonFloorMaster ユーザーズマニュアル</title>
+	<link rel="icon" href="../dungeon_floor_master/gui/dungeon_floor_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../dungeon_floor_master/gui/dungeon_floor_master.png" alt="">
+		<strong>DungeonFloorMaster</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で確認して直す</a></li>
+				<li><a href="ai.html">AI にフロアを頼む</a></li>
+				<li><a href="commands.html" aria-current="page">AI 向けのコマンド</a></li>
+				<li><a href="deploy.html">ゲーム用に書き出す</a></li>
+				<li><a href="samples.html">見本</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>AI 向けのコマンド</h1>
+			<p>AI が使うコマンドです。人間が PowerShell から実行することもできます。このページの <code>dfm</code> は、ツールのフォルダにある <code>dfm.bat</code> を指します。</p>
+			<p class="note">コマンドの詳しい仕様は、ツールのフォルダの <code>documents\05-Commands.md</code> にあります。番号と項目の範囲は <code>dfm capabilities</code>、各コマンドの指定は <code>dfm wall --help</code> のように調べられます。</p>
+			<h2 id="rules">共通の決まり</h2>
+			<ul>
+				<li>プロジェクトのフォルダの中で実行するか、<code>--project &lt;フォルダ&gt;</code> を付けます。</li>
+				<li><code>--json</code> を付けると、結果を 1 つの JSON で返します。</li>
+				<li><code>--dry-run</code> を付けると、保存せずに、変わる内容だけを返します。</li>
+				<li>X は東、Y は北へ増え、南西の角のグリッドが <code>0,0</code> です。範囲は <code>X,Y,幅,高さ</code> と書きます。</li>
+				<li>場所は <code>floor</code>、<code>ceiling</code>、<code>north</code>、<code>east</code>、<code>south</code>、<code>west</code> です。</li>
+				<li>番号 0 は「なし」です。置物のスロットだけは、0 番から使います。</li>
+				<li>失敗した場合は何も保存せず、場所と理由を返します。終了コードは、0 が成功、1 が失敗、2 が引数の誤り、3 が検査の不合格、4 が作業状態による拒否（人間による強制解除、作業の開始を断られた、答えがない）です。4 が返ったら、続けてよいかを人間に確かめ、<code>work begin</code> からやり直します。</li>
+			</ul>
+			<h2 id="steps">作業の手順</h2>
+			<p>ツールのフォルダで上から実行すると、階段、扉、松明のある小さなフロアができます。</p>
+			<p><strong>1. プロジェクトを作り、使うパーツを調べる。</strong></p>
+			<pre id="try-1"><code>.\dfm.bat project new ..\MyDungeon --set Samples\Parts\stone_ruins
+.\dfm.bat --project ..\MyDungeon parts</code></pre>
+			<p><strong>2. 作業の開始を知らせ、フロアを作って、スロットにパーツを登録する。</strong> 続く手順でも <code>--project</code> を省けるよう、プロジェクトのフォルダへ移ります。<code>$dfm</code> には、ツールの場所を入れます。</p>
+			<pre id="try-2"><code>$dfm = Resolve-Path .\dfm.bat
+cd ..\MyDungeon
+&amp; $dfm work begin &quot;地下1階の雛形を作成中&quot;
+&amp; $dfm floor new 地下1階 --size 9,8
+&amp; $dfm slot set 地下1階 wall 1 stone_ruins/wall_brick
+&amp; $dfm slot set 地下1階 wall 2 stone_ruins/wall_door --door stone_ruins/door_double
+&amp; $dfm slot set 地下1階 wall 3 stone_ruins/opening_arch
+&amp; $dfm slot set 地下1階 wall 4 stone_ruins/wall_arch
+&amp; $dfm slot set 地下1階 floor 1 stone_ruins/floor
+&amp; $dfm slot set 地下1階 ceiling 1 stone_ruins/ceiling
+&amp; $dfm slot set 地下1階 pillar 1 stone_ruins/pillar
+&amp; $dfm slot set 地下1階 prop 0 stone_ruins/stairs_up
+&amp; $dfm slot set 地下1階 prop 1 stone_ruins/torch
+&amp; $dfm slot set 地下1階 prop 2 stone_ruins/torch_fire
+&amp; $dfm slot set 地下1階 prop 3 stone_ruins/barrel</code></pre>
+			<p><strong>3. 文字の地図を描いて、取り込む。</strong> 次の内容を、プロジェクトのフォルダに <code>floor.txt</code>（UTF-8）として保存します。<code>.</code> が使うグリッド、<code>#</code> が使わないグリッド、境界の数字が壁のスロットの番号です。</p>
+			<pre id="try-map"><code>     + + + + + + + + + +
+   7  # # # # # # # # #
+     + + + + +1+1+1+1+ +
+   6  # # # #1. . . .1#
+     + + + + + + + + + +
+   5  # # # #1. . . .1#
+     + + + + + + + + + +
+   4  # # # #1. . . .1#
+     + +1+1+1+1+2+1+1+ +
+   3  #1. . .1#1.1# # #
+     + + + + +1+ + + + +
+   2  #1. . .3. .1# # #
+     + + + + +1+1+ + + +
+   1  #1. . .1# # # # #
+     + + +1+1+ + + + + +
+   0  #1.1# # # # # # #
+     + +1+ + + + + + + +
+      0 1 2 3 4 5 6 7 8</code></pre>
+			<pre id="try-3"><code>&amp; $dfm draw 地下1階 --file floor.txt
+&amp; $dfm wall mix 地下1階 --rect 0,0,9,8 --from 1 --to 1:3,4:1
+&amp; $dfm pillar auto 地下1階 --slot 1
+&amp; $dfm stairs add 地下1階 1,0 --slot 0 --direction south</code></pre>
+			<p><strong>4. 松明と樽を置く。</strong> 台座を置くと <code>id</code> が返ります。炎は、その <code>id</code> を親にして付けます。</p>
+			<pre id="try-4"><code>&amp; $dfm prop add 地下1階 6,6 --slot 1 --anchor north
+&amp; $dfm prop add 地下1階 --parent 2 --mount fire --slot 2
+&amp; $dfm prop add 地下1階 7,4 --slot 3 --offset 1.4,0,-1.4 --rotation 30</code></pre>
+			<p><strong>5. 検査し、地図と画像で確かめて、作業を終える。</strong></p>
+			<pre id="try-5"><code>&amp; $dfm check 地下1階
+&amp; $dfm map 地下1階
+&amp; $dfm render plan 地下1階 --out plan.png
+&amp; $dfm render view 地下1階 --cell 5,4 --facing north --out view.png
+&amp; $dfm work end</code></pre>
+			<p>人間が画面で開くには、次を実行します。</p>
+			<pre id="try-6"><code>&amp; (Join-Path (Split-Path $dfm) dfm-gui.bat) .</code></pre>
+			<h2 id="list">コマンドの一覧</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>調べる</th><th>役割</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>capabilities</code></td><td>コマンド、項目の範囲と既定値</td></tr>
+						<tr><td><code>list</code></td><td>フロアとパーツセットの一覧</td></tr>
+						<tr><td><code>parts [--kind 種類]</code></td><td>使えるパーツとパーティクル、寸法、アニメーション、取り付け位置</td></tr>
+						<tr><td><code>show &lt;フロア&gt; [X,Y]</code></td><td>フロアの設定、または 1 グリッドの内容</td></tr>
+						<tr><td><code>map &lt;フロア&gt; [--rect 範囲]</code></td><td>文字の地図。<code>--layer floor</code> などで、床、天井、柱、環境ゾーンに切り替える</td></tr>
+						<tr><td><code>render plan &lt;フロア&gt;</code></td><td>地図の画像</td></tr>
+						<tr><td><code>render view &lt;フロア&gt; --cell X,Y --facing 向き</code></td><td>プレビューの画像。<code>--view current</code> で、人間と同じ視点にする。<code>--clock night</code> で時間帯を選ぶ</td></tr>
+						<tr><td><code>view</code></td><td>人間が見ているフロア、選択中の場所、視点</td></tr>
+						<tr><td><code>check [フロア]</code></td><td>検査</td></tr>
+						<tr><td><code>history</code></td><td>変更の履歴</td></tr>
+						<tr><td><code>diff</code></td><td>変更の前後の差</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>変更する</th><th>役割</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>project new / add-set / remove-set / set-path</code></td><td>プロジェクトの作成、パーツセットの登録、解除、場所の変更。作るときの <code>--max-props</code> で、1 グリッドに置ける置物の最大数（4～64、省略時は 16）を決める</td></tr>
+						<tr><td><code>project preview --size 1920x1080 --fov 60</code></td><td>プレビューの解像度（縦横比）と、カメラの縦の画角。片方だけでもよい</td></tr>
+						<tr><td><code>project effect add / set / remove</code></td><td>ゲーム側で表示するエフェクトの登録。<code>--name</code> で表示する名前、<code>--memo</code> で説明を付ける</td></tr>
+						<tr><td><code>floor new / rename / delete / move / resize / set</code></td><td>フロアの作成、改名、削除、並べ替え、大きさと設定の変更</td></tr>
+						<tr><td><code>slot set / clear / swap</code></td><td>スロットの登録、空にする、番号の入れ替え</td></tr>
+						<tr><td><code>draw</code></td><td>文字の地図の取り込み</td></tr>
+						<tr><td><code>cell</code></td><td>使うグリッドの切り替え。周りの壁も置く</td></tr>
+						<tr><td><code>wall、ground、ceiling、pillar</code></td><td>壁、床、天井、柱の変更</td></tr>
+						<tr><td><code>wall mix、ground mix、ceiling mix</code></td><td>割合に従って、別の番号を混ぜる</td></tr>
+						<tr><td><code>pillar auto</code></td><td>必要な角に柱を置く</td></tr>
+						<tr><td><code>stairs add / turn / remove</code></td><td>階段を置いて床か天井を空ける、その場で回す、消してふさぐ。すでに階段のあるグリッドに置くと、置き換える</td></tr>
+						<tr><td><code>prop add / set / copy / detach / remove</code></td><td>置物、模様、パーティクル。壁に付けた置物は、<code>--axis x|y|z</code> で回す軸を選べる。<code>copy</code> は、付いている子も合わせて複製する</td></tr>
+						<tr><td><code>face set</code></td><td>通行の可否、アニメーション、属性</td></tr>
+						<tr><td><code>zone、environment set / add / remove</code></td><td>環境ゾーンの番号と設定。<code>environment add 地下1階 altar name=祭壇の間 memo=冷たい光</code> のように、識別子、名前、説明を付ける。<code>time=clock</code> で時刻に従い、<code>times.night.fog.color=#102040</code> のように時間帯ごとの値を変える</td></tr>
+						<tr><td><code>outside</code></td><td>使わないグリッドとフロアの外に並べる床</td></tr>
+						<tr><td><code>screen</code></td><td>画面の手前に降らせる葉、雪、胞子。例: <code>screen 森 --texture forest/petal --motion leaf</code>。<code>--clear</code> で取り除く</td></tr>
+						<tr><td><code>copy</code></td><td>範囲のコピー。回転と反転もできる</td></tr>
+						<tr><td><code>apply &lt;フロア&gt; --file 操作.json</code></td><td>複数の操作をまとめて行う。1 つでも失敗したら何も変えない</td></tr>
+						<tr><td><code>undo、redo、restore &lt;番号&gt;</code></td><td>元に戻す、やり直す、履歴の番号の変更前に戻す</td></tr>
+						<tr><td><code>deploy --to &lt;フォルダ&gt;</code></td><td>ゲーム用の書き出し</td></tr>
+						<tr><td><code>work begin / note / end</code></td><td>作業の開始、内容の更新、終了</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

@@ -1,0 +1,915 @@
+{
+	"type": "dungeonPartList",
+	"formatVersion": 1,
+	"set": "stone_ruins",
+	"description": "石の遺跡。緑と黄土色のまだらな石積み",
+	"cell": { "size": 5.0, "height": 5.0 },
+	"materials": [
+		{
+			"id": "wall_stone",
+			"color": "Models/Wall/Textures/wall_stone_color.png",
+			"normal": "Models/Wall/Textures/wall_stone_normal.png",
+			"size": [ 5.0, 5.0 ],
+			"variants": [
+				{
+					"id": "wall_stone_b",
+					"color": "Models/Wall/Textures/wall_stone_b_color.png",
+					"normal": "Models/Wall/Textures/wall_stone_b_normal.png"
+				},
+				{
+					"id": "wall_stone_c",
+					"color": "Models/Wall/Textures/wall_stone_c_color.png",
+					"normal": "Models/Wall/Textures/wall_stone_c_normal.png"
+				}
+			]
+		},
+		{
+			"id": "trim_stone",
+			"color": "Models/Wall/Textures/trim_stone_color.png",
+			"normal": "Models/Wall/Textures/trim_stone_normal.png",
+			"size": [ 2.4, 2.4 ],
+			"variants": []
+		},
+		{
+			"id": "wall_brick",
+			"color": "Models/Wall/Textures/wall_brick_color.png",
+			"normal": "Models/Wall/Textures/wall_brick_normal.png",
+			"size": [ 5.0, 5.0 ],
+			"variants": [
+				{
+					"id": "wall_brick_b",
+					"color": "Models/Wall/Textures/wall_brick_b_color.png",
+					"normal": "Models/Wall/Textures/wall_brick_b_normal.png"
+				}
+			]
+		},
+		{
+			"id": "wood_plank",
+			"color": "Models/Door/Textures/wood_plank_color.png",
+			"normal": "Models/Door/Textures/wood_plank_normal.png",
+			"size": [ 2.0, 2.0 ],
+			"variants": []
+		},
+		{
+			"id": "iron_plain",
+			"color": "Models/Door/Textures/iron_plain_color.png",
+			"normal": "Models/Door/Textures/iron_plain_normal.png",
+			"size": [ 1.0, 1.0 ],
+			"variants": []
+		},
+		{
+			"id": "floor_stone",
+			"color": "Models/Floor/Textures/floor_stone_color.png",
+			"normal": "Models/Floor/Textures/floor_stone_normal.png",
+			"size": [ 5.0, 5.0 ],
+			"variants": []
+		},
+		{
+			"id": "floor_channel",
+			"color": "Models/Floor/Textures/floor_channel_color.png",
+			"normal": "Models/Floor/Textures/floor_channel_normal.png",
+			"size": [ 5.0, 5.0 ],
+			"variants": []
+		},
+		{
+			"id": "floor_channel_cross",
+			"color": "Models/Floor/Textures/floor_channel_cross_color.png",
+			"normal": "Models/Floor/Textures/floor_channel_cross_normal.png",
+			"size": [ 5.0, 5.0 ],
+			"variants": []
+		},
+		{
+			"id": "floor_seal",
+			"color": "Models/Floor/Textures/floor_seal_color.png",
+			"normal": "Models/Floor/Textures/floor_seal_normal.png",
+			"size": [ 5.0, 5.0 ],
+			"variants": []
+		},
+		{
+			"id": "ceiling_stone",
+			"color": "Models/Ceiling/Textures/ceiling_stone_color.png",
+			"normal": "Models/Ceiling/Textures/ceiling_stone_normal.png",
+			"size": [ 5.0, 5.0 ],
+			"variants": []
+		},
+		{
+			"id": "grass_blades",
+			"color": "Models/Object/Textures/grass_blades_color.png",
+			"normal": "Models/Object/Textures/grass_blades_normal.png",
+			"size": [ 0.9, 0.7 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "stream_rise",
+			"color": "Models/Object/Textures/stream_rise_color.png",
+			"normal": "Models/Object/Textures/stream_rise_normal.png",
+			"size": [ 1.4, 2.8 ],
+			"alpha": "blend",
+			"glow": 1.4,
+			"variants": []
+		},
+		{
+			"id": "step_stone",
+			"color": "Models/Object/Textures/step_stone_color.png",
+			"normal": "Models/Object/Textures/step_stone_normal.png",
+			"size": [ 2.4, 2.4 ],
+			"variants": []
+		},
+		{
+			"id": "void",
+			"color": "Models/Object/Textures/void_color.png",
+			"normal": "Models/Object/Textures/void_normal.png",
+			"size": [ 1.0, 1.0 ],
+			"variants": []
+		},
+		{
+			"id": "moss_patch",
+			"color": "Models/Object/Textures/moss_patch_color.png",
+			"normal": "Models/Object/Textures/moss_patch_normal.png",
+			"size": [ 2.2, 2.2 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "rune_a",
+			"color": "Models/Floor/Textures/rune_a_color.png",
+			"normal": "Models/Floor/Textures/rune_a_normal.png",
+			"size": [ 4.4, 4.4 ],
+			"alpha": "blend",
+			"glow": 1.3,
+			"variants": []
+		},
+		{
+			"id": "stream_line",
+			"color": "Models/Object/Textures/stream_line_color.png",
+			"normal": "Models/Object/Textures/stream_line_normal.png",
+			"size": [ 1.25, 2.5 ],
+			"alpha": "blend",
+			"glow": 1.2,
+			"variants": []
+		},
+		{
+			"id": "rune_b",
+			"color": "Models/Floor/Textures/rune_b_color.png",
+			"normal": "Models/Floor/Textures/rune_b_normal.png",
+			"size": [ 4.4, 4.4 ],
+			"alpha": "blend",
+			"glow": 1.3,
+			"variants": []
+		},
+		{
+			"id": "rune_c",
+			"color": "Models/Floor/Textures/rune_c_color.png",
+			"normal": "Models/Floor/Textures/rune_c_normal.png",
+			"size": [ 4.4, 4.4 ],
+			"alpha": "blend",
+			"glow": 1.3,
+			"variants": []
+		},
+		{
+			"id": "dust_mote",
+			"color": "Models/Particle/Textures/dust_mote_color.png",
+			"normal": "Models/Particle/Textures/dust_mote_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "smoke_a",
+			"color": "Models/Particle/Textures/smoke_a_color.png",
+			"normal": "Models/Particle/Textures/smoke_a_normal.png",
+			"size": [ 1, 1 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "smoke_b",
+			"color": "Models/Particle/Textures/smoke_b_color.png",
+			"normal": "Models/Particle/Textures/smoke_b_normal.png",
+			"size": [ 1, 1 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "glow_soft",
+			"color": "Models/Particle/Textures/glow_soft_color.png",
+			"normal": "Models/Particle/Textures/glow_soft_normal.png",
+			"size": [ 1, 1 ],
+			"alpha": "blend",
+			"glow": 1,
+			"variants": []
+		},
+		{
+			"id": "flame_a",
+			"color": "Models/Object/Textures/flame_a_color.png",
+			"normal": "Models/Object/Textures/flame_a_normal.png",
+			"size": [ 0.4, 0.6 ],
+			"alpha": "blend",
+			"glow": 1.1,
+			"variants": []
+		},
+		{
+			"id": "flame_b",
+			"color": "Models/Object/Textures/flame_b_color.png",
+			"normal": "Models/Object/Textures/flame_b_normal.png",
+			"size": [ 0.4, 0.6 ],
+			"alpha": "blend",
+			"glow": 1.1,
+			"variants": []
+		},
+		{
+			"id": "flame_c",
+			"color": "Models/Object/Textures/flame_c_color.png",
+			"normal": "Models/Object/Textures/flame_c_normal.png",
+			"size": [ 0.4, 0.6 ],
+			"alpha": "blend",
+			"glow": 1.1,
+			"variants": []
+		},
+		{
+			"id": "spark_ember",
+			"color": "Models/Particle/Textures/spark_ember_color.png",
+			"normal": "Models/Particle/Textures/spark_ember_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "blend",
+			"glow": 1,
+			"variants": []
+		},
+		{
+			"id": "forest_line",
+			"color": "Models/Backdrop/Textures/forest_line_color.png",
+			"normal": "Models/Backdrop/Textures/forest_line_normal.png",
+			"size": [ 20, 10 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "mountains",
+			"color": "Models/Backdrop/Textures/mountains_color.png",
+			"normal": "Models/Backdrop/Textures/mountains_normal.png",
+			"size": [ 20, 5 ],
+			"alpha": "blend",
+			"variants": []
+		}
+	],
+	"parts": [
+		{
+			"id": "wall_arch",
+			"name": "くぼみのある壁",
+			"memo": "アーチ形のくぼみがある壁。\n平らな壁が続く所の変化に使う。",
+			"kind": "wall",
+			"description": "くぼんだアーチのある壁",
+			"mesh": "Models/Wall/Meshs/wall_arch.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.02 ], "max": [ 2.5, 5.0, 0.37 ] },
+			"triangles": 208,
+			"materials": [ "wall_stone", "trim_stone" ],
+			"slots": { "wall": "wall_stone", "trim": "trim_stone" },
+			"surface": 0.25
+		},
+		{
+			"id": "wall_brick",
+			"name": "苔むしたレンガの壁",
+			"memo": "苔の生えたレンガの壁。",
+			"kind": "wall",
+			"description": "苔の生えたレンガの壁",
+			"mesh": "Models/Wall/Meshs/wall_brick.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.25 ], "max": [ 2.5, 5.0, 0.37 ] },
+			"triangles": 14,
+			"materials": [ "wall_brick", "trim_stone" ],
+			"slots": { "wall": "wall_brick", "trim": "trim_stone" },
+			"surface": 0.25
+		},
+		{
+			"id": "wall_plain",
+			"name": "石の壁",
+			"memo": "平らな石の壁。\n通路にも部屋にも使える基本の壁。",
+			"kind": "wall",
+			"description": "平らな壁",
+			"mesh": "Models/Wall/Meshs/wall_plain.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.25 ], "max": [ 2.5, 5.0, 0.37 ] },
+			"triangles": 14,
+			"materials": [ "wall_stone", "trim_stone" ],
+			"slots": { "wall": "wall_stone", "trim": "trim_stone" },
+			"surface": 0.25
+		},
+		{
+			"id": "wall_upper",
+			"name": "吹き抜けの上の壁",
+			"memo": "天井のない場所で、上の段に積む壁。\nフロアの設定の「天井のない所の上の壁」に指定する。",
+			"kind": "wall",
+			"description": "天井のない所の、上の段の壁。表面を境界に置き、天井の縁との隙間をなくす",
+			"mesh": "Models/Wall/Meshs/wall_upper.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.0 ], "max": [ 2.5, 5.0, 0.0 ] },
+			"triangles": 10,
+			"materials": [ "wall_stone" ],
+			"slots": { "wall": "wall_stone", "trim": "trim_stone" },
+			"surface": 0
+		},
+		{
+			"id": "wall_brick_door",
+			"name": "扉のあるレンガの壁",
+			"memo": "アーチ形の出入り口が開いたレンガの壁。\n扉と組み合わせて使う。",
+			"kind": "doorWall",
+			"description": "アーチ形の開口部があるレンガの壁",
+			"mesh": "Models/Wall/Meshs/wall_brick_door.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.0 ], "max": [ 2.5, 5.0, 0.37 ] },
+			"triangles": 184,
+			"materials": [ "wall_brick", "trim_stone" ],
+			"slots": { "wall": "wall_brick", "trim": "trim_stone" },
+			"surface": 0.25
+		},
+		{
+			"id": "wall_door",
+			"name": "扉のある石の壁",
+			"memo": "アーチ形の出入り口が開いた石の壁。\n扉と組み合わせて使う。",
+			"kind": "doorWall",
+			"description": "アーチ形の開口部がある壁",
+			"mesh": "Models/Wall/Meshs/wall_door.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.0 ], "max": [ 2.5, 5.0, 0.37 ] },
+			"triangles": 184,
+			"materials": [ "wall_stone", "trim_stone" ],
+			"slots": { "wall": "wall_stone", "trim": "trim_stone" },
+			"surface": 0.25
+		},
+		{
+			"id": "door_leaf",
+			"name": "扉の板",
+			"memo": "扉の板 1 枚だけの部品。\n両開きの扉には「両開きの木の扉」を使う。",
+			"kind": "door",
+			"description": "扉の板 1 枚",
+			"mesh": "Models/Door/Meshs/door_leaf.mesh.json",
+			"bounds": { "min": [ 0.0, 0.02, -0.14 ], "max": [ 1.14, 3.25, 0.14 ] },
+			"triangles": 132,
+			"materials": [ "wood_plank", "iron_plain" ],
+			"slots": { "wood": "wood_plank", "iron": "iron_plain" }
+		},
+		{
+			"id": "portcullis",
+			"name": "格子戸の板",
+			"memo": "鉄の格子戸の、動かない部品。\n開閉する扉には「上下に動く格子戸」を使う。",
+			"kind": "door",
+			"description": "鉄の格子戸",
+			"mesh": "Models/Door/Meshs/portcullis.mesh.json",
+			"bounds": { "min": [ -1.15, 0.0, -0.025 ], "max": [ 1.15, 3.2, 0.025 ] },
+			"triangles": 156,
+			"materials": [ "iron_plain" ],
+			"slots": { "iron": "iron_plain" }
+		},
+		{
+			"id": "pillar",
+			"name": "石の円柱",
+			"memo": "台座のある石の円柱。\nマスの角に立つ。",
+			"kind": "pillar",
+			"description": "台座のある円柱",
+			"mesh": "Models/Pole/Meshs/pillar.mesh.json",
+			"bounds": { "min": [ -0.6, 0.0, -0.6 ], "max": [ 0.6, 5.0, 0.6 ] },
+			"triangles": 336,
+			"materials": [ "trim_stone" ],
+			"slots": { "trim": "trim_stone" }
+		},
+		{
+			"id": "opening_arch",
+			"name": "通路のアーチ",
+			"memo": "通路の境目に掛かる石のアーチ。\n扉はなく、通り抜けられる。",
+			"kind": "openingArch",
+			"description": "通路の境目のアーチ",
+			"mesh": "Models/Wall/Meshs/opening_arch.mesh.json",
+			"bounds": { "min": [ -2.36, 3.5, -0.33 ], "max": [ 2.36, 5.0, 0.33 ] },
+			"triangles": 224,
+			"materials": [ "trim_stone", "wall_stone" ],
+			"slots": { "wall": "wall_stone", "trim": "trim_stone" }
+		},
+		{
+			"id": "bridge",
+			"name": "木の橋",
+			"memo": "穴に渡す木の橋。下の階が見える。\n北と南をつなぐ向きなので、東西に渡すときは回す。",
+			"kind": "floor",
+			"description": "木の橋。Z の向きに渡る。side がないため、下が見える床になる",
+			"mesh": "Models/Floor/Meshs/bridge.mesh.json",
+			"bounds": { "min": [ -1.25, -0.34, -2.5 ], "max": [ 1.25, 0.16, 2.5 ] },
+			"triangles": 240,
+			"materials": [ "wood_plank" ],
+			"slots": { "wood": "wood_plank" }
+		},
+		{
+			"id": "floor",
+			"name": "石の床",
+			"memo": "基本の石の床。\n穴の縁には、床の側面が付く。",
+			"kind": "floor",
+			"description": "石の床",
+			"mesh": "Models/Floor/Meshs/floor.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.0, 2.5 ] },
+			"triangles": 2,
+			"materials": [ "floor_stone" ],
+			"slots": { "surface": "floor_stone" },
+			"side": "floor_side"
+		},
+		{
+			"id": "floor_channel",
+			"name": "溝の床（光なし）",
+			"memo": "まっすぐな溝のある床。光は流れていない。\n「光が流れる床」と同じ形なので、仕掛けが止まった場所に使う。",
+			"kind": "floor",
+			"description": "光の通る溝のある床。光は入っていない",
+			"mesh": "Models/Floor/Meshs/floor_channel.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.0, 2.5 ] },
+			"triangles": 2,
+			"materials": [ "floor_channel" ],
+			"slots": { "surface": "floor_channel" },
+			"side": "floor_side"
+		},
+		{
+			"id": "floor_channel_cross",
+			"name": "十字溝の床（光なし）",
+			"memo": "溝が十字に交わる床。光は流れていない。\n「光が流れる十字の床」と同じ形。",
+			"kind": "floor",
+			"description": "光の通る溝が十字に交わる床。光は入っていない",
+			"mesh": "Models/Floor/Meshs/floor_channel_cross.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.0, 2.5 ] },
+			"triangles": 2,
+			"materials": [ "floor_channel_cross" ],
+			"slots": { "surface": "floor_channel_cross" },
+			"side": "floor_side"
+		},
+		{
+			"id": "floor_seal",
+			"name": "紋章の床",
+			"memo": "星と円の紋様を彫った床。\n部屋の中央など、目印にしたい場所に使う。",
+			"kind": "floor",
+			"description": "星と円の紋様を彫った床",
+			"mesh": "Models/Floor/Meshs/floor_seal.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.0, 2.5 ] },
+			"triangles": 2,
+			"materials": [ "floor_seal" ],
+			"slots": { "surface": "floor_seal" },
+			"side": "floor_side"
+		},
+		{
+			"id": "ceiling",
+			"name": "石の天井",
+			"memo": "平らな石の天井。\n通路にも部屋にも使える基本の天井。",
+			"kind": "ceiling",
+			"description": "平らな天井",
+			"mesh": "Models/Ceiling/Meshs/ceiling.mesh.json",
+			"bounds": { "min": [ -2.5, 5.0, -2.5 ], "max": [ 2.5, 5.0, 2.5 ] },
+			"triangles": 2,
+			"materials": [ "ceiling_stone" ],
+			"slots": { "surface": "ceiling_stone" }
+		},
+		{
+			"id": "ceiling_grate",
+			"name": "鉄格子の天井",
+			"memo": "鉄格子のはまった天井。上の段が見える。",
+			"kind": "ceiling",
+			"description": "鉄格子の天井。上が見える",
+			"mesh": "Models/Ceiling/Meshs/ceiling_grate.mesh.json",
+			"bounds": { "min": [ -2.5, 5.0, -2.5 ], "max": [ 2.5, 5.12, 2.5 ] },
+			"triangles": 264,
+			"materials": [ "iron_plain" ],
+			"slots": { "iron": "iron_plain" },
+			"openAbove": true
+		},
+		{
+			"id": "ceiling_vault",
+			"name": "かまぼこ天井",
+			"memo": "かまぼこ形に丸くなった天井。\n決まった向きがあるので、通路の向きに合わせて回す。",
+			"kind": "ceiling",
+			"description": "かまぼこ形の天井",
+			"mesh": "Models/Ceiling/Meshs/ceiling_vault.mesh.json",
+			"bounds": { "min": [ -2.5, 4.0, -2.5 ], "max": [ 2.5, 5.0, 2.5 ] },
+			"triangles": 32,
+			"materials": [ "ceiling_stone" ],
+			"slots": { "surface": "ceiling_stone" }
+		},
+		{
+			"id": "barrel",
+			"name": "樽",
+			"memo": "鉄の輪がはまった木の樽。\n部屋の隅や倉庫に置く。",
+			"kind": "object",
+			"description": "鉄の輪がある樽",
+			"mesh": "Models/Object/Meshs/barrel.mesh.json",
+			"bounds": { "min": [ -0.453, 0.0, -0.46 ], "max": [ 0.453, 1.1, 0.46 ] },
+			"triangles": 468,
+			"materials": [ "wood_plank", "iron_plain" ],
+			"slots": { "wood": "wood_plank", "iron": "iron_plain" },
+			"mounts": [
+				{ "id": "top", "name": "ふたの上", "memo": "樽のふたの中央。小物を載せる。", "position": [ 0, 1.05, 0 ] }
+			]
+		},
+		{
+			"id": "chest",
+			"name": "宝箱",
+			"memo": "鉄の帯が付いた木の宝箱。\n飾り用で、開かない。",
+			"kind": "object",
+			"description": "鉄の帯がある木の宝箱",
+			"mesh": "Models/Object/Meshs/chest.mesh.json",
+			"bounds": { "min": [ -0.6384, 0.0, -0.36 ], "max": [ 0.6384, 0.855, 0.375 ] },
+			"triangles": 396,
+			"materials": [ "wood_plank", "iron_plain" ],
+			"slots": { "wood": "wood_plank", "iron": "iron_plain" }
+		},
+		{
+			"id": "grass_tuft",
+			"name": "草のひと株",
+			"memo": "揺れない、草のひと株。「草むら」の部品。",
+			"kind": "object",
+			"description": "草のひと株",
+			"mesh": "Models/Object/Meshs/grass_tuft.mesh.json",
+			"bounds": { "min": [ -0.45, 0.0, -0.45 ], "max": [ 0.45, 0.7, 0.45 ] },
+			"triangles": 8,
+			"materials": [ "grass_blades" ],
+			"slots": { "surface": "grass_blades" }
+		},
+		{
+			"id": "stream_shell",
+			"name": "柱を昇る光",
+			"memo": "円柱を囲んで昇る光の筋。\n「光が昇る円柱」の部品。",
+			"kind": "object",
+			"description": "柱を昇る光の筋。円柱を囲む",
+			"mesh": "Models/Object/Meshs/stream_shell.mesh.json",
+			"bounds": { "min": [ -0.447, 0.66, -0.447 ], "max": [ 0.447, 2.85, 0.447 ] },
+			"triangles": 64,
+			"materials": [ "stream_rise" ],
+			"slots": { "glow": "stream_rise" },
+			"flow": { "glow": [ 0, 0.9 ] }
+		},
+		{
+			"id": "torch",
+			"name": "松明の台座",
+			"memo": "壁に掛ける松明の、木と金具。炎は付いていない。\n「松明の炎」を子にして、取り付け位置「火の付け根」に付ける。",
+			"kind": "object",
+			"description": "壁掛けの松明の、木と金具。炎は torch_fire を、取り付け位置 fire に付ける",
+			"mesh": "Models/Object/Meshs/torch.mesh.json",
+			"bounds": { "min": [ -0.092, -0.3853, 0.0 ], "max": [ 0.092, 0.2518, 0.4126 ] },
+			"triangles": 308,
+			"materials": [ "iron_plain", "wood_plank" ],
+			"slots": { "iron": "iron_plain", "wood": "wood_plank" },
+			"mounts": [
+				{ "id": "fire", "name": "火の付け根", "memo": "木の先端。「松明の炎」を付ける。", "position": [ 0, 0.2, 0.32 ] }
+			]
+		},
+		{
+			"id": "floor_side",
+			"name": "床の側面",
+			"memo": "床に開いた穴の、内側の側面。\n「石の床」に自動で付くので、直接は置かない。",
+			"kind": "floorSide",
+			"description": "石の床の、穴の側面",
+			"mesh": "Models/Floor/Meshs/floor_side.mesh.json",
+			"bounds": { "min": [ -2.5, -5.0, 0.0 ], "max": [ 2.5, 0.0, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "trim_stone", "wall_stone" ],
+			"slots": { "wall": "wall_stone", "trim": "trim_stone" }
+		},
+		{
+			"id": "stairs_up",
+			"name": "上り階段",
+			"memo": "上の階へ続く石の階段。",
+			"kind": "stairsUp",
+			"description": "石の上り階段。+Z へ進む",
+			"mesh": "Models/Object/Meshs/stairs_up.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 10.0, 2.5 ] },
+			"triangles": 382,
+			"materials": [ "step_stone", "wall_stone", "void", "trim_stone" ],
+			"slots": { "step": "step_stone", "wall": "wall_stone", "trim": "trim_stone", "dark": "void" }
+		},
+		{
+			"id": "stairs_down",
+			"name": "下り階段",
+			"memo": "下の階へ続く石の階段。",
+			"kind": "stairsDown",
+			"description": "石の下り階段。+Z へ進む",
+			"mesh": "Models/Object/Meshs/stairs_down.mesh.json",
+			"bounds": { "min": [ -2.5, -5.0, -2.5 ], "max": [ 2.5, 0.8, 2.5 ] },
+			"triangles": 316,
+			"materials": [ "step_stone", "trim_stone", "wall_stone", "void" ],
+			"slots": { "step": "step_stone", "wall": "wall_stone", "trim": "trim_stone", "dark": "void" }
+		},
+		{
+			"id": "decal_moss",
+			"name": "苔（貼り付け）",
+			"memo": "壁や床に貼る苔。\n同じ壁や床が続く所に、変化を付ける。",
+			"kind": "decal",
+			"description": "壁や床に貼る苔",
+			"mesh": "Models/Object/Meshs/decal_moss.mesh.json",
+			"bounds": { "min": [ -1.1, -1.1, 0.0 ], "max": [ 1.1, 1.1, 0.0 ] },
+			"triangles": 2,
+			"materials": [ "moss_patch" ],
+			"slots": { "surface": "moss_patch" }
+		},
+		{
+			"id": "decal_rune",
+			"name": "光る紋様（貼り付け）",
+			"memo": "床に貼る、光る紋様。\n祭壇の前など、目立たせたい場所に使う。",
+			"kind": "decal",
+			"description": "光る紋様。床に貼る",
+			"mesh": "Models/Object/Meshs/decal_rune.mesh.json",
+			"bounds": { "min": [ -2.2, -2.2, 0.0 ], "max": [ 2.2, 2.2, 0.0 ] },
+			"triangles": 2,
+			"materials": [ "rune_a" ],
+			"slots": { "surface": "rune_a" }
+		},
+		{
+			"id": "stream_half",
+			"name": "光の筋（半マス）",
+			"memo": "流れる光の筋。長さは半マス分。\n「光が流れる十字の床」などの部品。",
+			"kind": "decal",
+			"description": "流れる光の筋。半マス分の長さ",
+			"mesh": "Models/Object/Meshs/stream_half.mesh.json",
+			"bounds": { "min": [ -0.625, -1.25, 0.0 ], "max": [ 0.625, 1.25, 0.0 ] },
+			"triangles": 2,
+			"materials": [ "stream_line" ],
+			"slots": { "surface": "stream_line" },
+			"flow": { "surface": [ 0, 1.5 ] }
+		},
+		{
+			"id": "stream_strip",
+			"name": "光の筋（1 マス）",
+			"memo": "流れる光の筋。長さは 1 マス分。\n「光が流れる床」などの部品。",
+			"kind": "decal",
+			"description": "流れる光の筋。1 マス分の長さ",
+			"mesh": "Models/Object/Meshs/stream_strip.mesh.json",
+			"bounds": { "min": [ -0.625, -2.5, 0.0 ], "max": [ 0.625, 2.5, 0.0 ] },
+			"triangles": 2,
+			"materials": [ "stream_line" ],
+			"slots": { "surface": "stream_line" },
+			"flow": { "surface": [ 0, 1.5 ] }
+		},
+		{
+			"id": "door_double",
+			"name": "両開きの木の扉",
+			"memo": "左右 2 枚に分かれて開く木の扉。\n扉のある壁と組み合わせて使う。",
+			"kind": "door",
+			"description": "両開きの木の扉",
+			"bounds": { "min": [ -1.15, 0.02, -0.14 ], "max": [ 1.15, 3.25, 0.14 ] },
+			"triangles": 264,
+			"assembly": [
+				{ "node": "LeafL", "part": "door_leaf", "position": [ -1.15, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "LeafR", "part": "door_leaf", "position": [ 1.15, 0, 0 ], "rotation": [ 0, 180, 0 ] }
+			],
+			"animations": [
+				{ "name": "open", "file": "Models/Door/Animations/door_open.anim.json", "loop": false },
+				{ "name": "close", "file": "Models/Door/Animations/door_close.anim.json", "loop": false }
+			]
+		},
+		{
+			"id": "gate",
+			"name": "上下に動く格子戸",
+			"memo": "上下に動いて開閉する、鉄の格子戸。\n扉のある壁と組み合わせて使う。",
+			"kind": "door",
+			"description": "上下に動く格子戸",
+			"bounds": { "min": [ -1.15, 0.0, -0.025 ], "max": [ 1.15, 3.2, 0.025 ] },
+			"triangles": 156,
+			"assembly": [
+				{ "node": "Grille", "part": "portcullis", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] }
+			],
+			"animations": [
+				{ "name": "open", "file": "Models/Door/Animations/gate_open.anim.json", "loop": false },
+				{ "name": "close", "file": "Models/Door/Animations/gate_close.anim.json", "loop": false }
+			]
+		},
+		{
+			"id": "pillar_stream",
+			"name": "光が昇る円柱",
+			"memo": "表面を光が昇り続ける円柱。\n「光が流れる床」と合わせて使う。",
+			"kind": "pillar",
+			"description": "光が昇り続ける円柱",
+			"bounds": { "min": [ -0.6, 0.0, -0.6 ], "max": [ 0.6, 5.0, 0.6 ] },
+			"triangles": 400,
+			"assembly": [
+				{ "node": "Base", "part": "pillar", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "Stream", "part": "stream_shell", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] }
+			],
+			"animations": [],
+			"lights": [
+				{ "name": "Glow", "position": [ 0, 1.6, 0 ], "color": "#4FB8E8", "power": 1.4, "range": 7 }
+			]
+		},
+		{
+			"id": "floor_rune",
+			"name": "光る紋様の床",
+			"memo": "光る紋様が移り変わる床。\n置くだけで動く。",
+			"kind": "floor",
+			"description": "光る紋様が移り変わる床",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.01, 2.5 ] },
+			"triangles": 4,
+			"assembly": [
+				{ "node": "Base", "part": "floor", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "Rune", "part": "decal_rune", "position": [ 0, 0.01, 0 ], "rotation": [ -90, 0, 0 ] }
+			],
+			"animations": [
+				{ "name": "cycle", "file": "Models/Floor/Animations/floor_rune_cycle.anim.json", "loop": true }
+			],
+			"side": "floor_side",
+			"idle": "cycle"
+		},
+		{
+			"id": "floor_stream",
+			"name": "光が流れる床",
+			"memo": "溝の中を、光が北へ流れ続ける床。\n回して、流れる向きを変える。",
+			"kind": "floor",
+			"description": "光が溝を北へ流れ続ける床。回して向きを変える",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.01, 2.5 ] },
+			"triangles": 4,
+			"assembly": [
+				{ "node": "Base", "part": "floor_channel", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "Stream", "part": "stream_strip", "position": [ 0, 0.01, 0 ], "rotation": [ -90, 0, 0 ] }
+			],
+			"animations": [],
+			"side": "floor_side"
+		},
+		{
+			"id": "floor_stream_cross",
+			"name": "光が流れる十字の床",
+			"memo": "光が中央から四方へ流れ続ける床。\n「光が流れる床」の分かれ道に使う。",
+			"kind": "floor",
+			"description": "光が中央から四方へ流れ続ける床",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.012, 2.5 ] },
+			"triangles": 10,
+			"assembly": [
+				{ "node": "Base", "part": "floor_channel_cross", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "North", "part": "stream_half", "position": [ 0, 0.01, -1.25 ], "rotation": [ -90, 0, 0 ] },
+				{ "node": "South", "part": "stream_half", "position": [ 0, 0.01, 1.25 ], "rotation": [ -90, 180, 0 ] },
+				{ "node": "East", "part": "stream_half", "position": [ 1.25, 0.012, 0 ], "rotation": [ -90, -90, 0 ] },
+				{ "node": "West", "part": "stream_half", "position": [ -1.25, 0.012, 0 ], "rotation": [ -90, 90, 0 ] }
+			],
+			"animations": [],
+			"side": "floor_side"
+		},
+		{
+			"id": "grass",
+			"name": "草むら",
+			"memo": "風に揺れる草むら。",
+			"kind": "object",
+			"description": "草むら。sway で風に揺れる",
+			"bounds": { "min": [ -0.7565, -0.0412, -0.7429 ], "max": [ 0.6901, 0.7376, 0.6078 ] },
+			"triangles": 40,
+			"assembly": [
+				{ "node": "Tuft1", "part": "grass_tuft", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "Tuft2", "part": "grass_tuft", "position": [ 0.32, 0, 0.12 ], "rotation": [ 0, 50, 0 ] },
+				{ "node": "Tuft3", "part": "grass_tuft", "position": [ -0.28, 0, 0.2 ], "rotation": [ 0, 115, 0 ] },
+				{ "node": "Tuft4", "part": "grass_tuft", "position": [ 0.1, 0, -0.32 ], "rotation": [ 0, 160, 0 ] },
+				{ "node": "Tuft5", "part": "grass_tuft", "position": [ -0.22, 0, -0.24 ], "rotation": [ 0, 80, 0 ] }
+			],
+			"animations": [
+				{ "name": "sway", "file": "Models/Object/Animations/grass_sway.anim.json", "loop": true, "stagger": true }
+			],
+			"idle": "sway"
+		}
+	],
+	"particles": [
+		{
+			"id": "dust",
+			"name": "漂うほこり",
+			"memo": "空気中をゆっくり漂うほこり。1 マス分。\n灯りの近くで光って見える。",
+			"description": "空気中をゆっくり漂うほこり。灯りの近くで光って見える。1 マス分",
+			"file": "Models/Particle/dust.particle.json",
+			"bounds": { "min": [ -2.9884, -0.4384, -2.9884 ], "max": [ 2.9884, 4.0384, 2.9884 ] },
+			"materials": [ "dust_mote" ],
+			"behaviors": [
+				{ "name": "float" }
+			]
+		},
+		{
+			"id": "mist",
+			"name": "床を這う霧",
+			"memo": "床を這う薄い霧。1 マス分。",
+			"description": "床を這う薄い霧。1 マス分",
+			"file": "Models/Particle/mist.particle.json",
+			"bounds": { "min": [ -4.3956, -3.108, -5.3557 ], "max": [ 5.7956, 3.808, 5.758 ] },
+			"materials": [ "smoke_a", "smoke_b" ],
+			"behaviors": [
+				{ "name": "drift" }
+			]
+		},
+		{
+			"id": "torch_fire",
+			"name": "松明の炎",
+			"memo": "炎、煙、火の粉と、周りを照らす光。\n「松明の台座」の子にして使う。",
+			"description": "松明の炎、煙、火の粉と光。原点は火の付け根",
+			"file": "Models/Particle/torch_fire.particle.json",
+			"bounds": { "min": [ -1.2728, -1.0528, -1.2728 ], "max": [ 1.2728, 2.0649, 1.2728 ] },
+			"materials": [ "smoke_a", "smoke_b", "glow_soft", "flame_a", "flame_b", "flame_c", "spark_ember" ],
+			"behaviors": [
+				{
+					"name": "burn",
+					"lights": [
+						{
+							"name": "Fire",
+							"position": [ 0, 0.2, 0.08 ],
+							"color": "#FF9A48",
+							"power": 2.6,
+							"range": 11,
+							"flicker": { "amount": 0.18, "speed": 6 }
+						}
+					]
+				}
+			]
+		}
+	],
+	"backdrops": [ "forest_line", "mountains" ],
+	"files": {
+		"Models/Backdrop/Textures/forest_line_color.png": "23ee7eb0cd3df5987e0f803bd17eca17d9904a50985010a4ee6da96da8c438e5",
+		"Models/Backdrop/Textures/forest_line_normal.png": "d7fae9161af2e352e97b34c6d1c03dbc0f2d28677df19cea785d3570da4588d6",
+		"Models/Backdrop/Textures/mountains_color.png": "5c7873ee08cd9e58d775eaa7ed6f8784beb6912ba309b3aef450f8023c5b6299",
+		"Models/Backdrop/Textures/mountains_normal.png": "69ec4c9203dfacfe1a60600fd534ebee2eafe756b5afd5c8a9d4adb5202abf6e",
+		"Models/Ceiling/Meshs/ceiling.mesh.json": "792d2beec5f770e30f41d7eb16207593d2f941f242ff010a67978e89987b9d7d",
+		"Models/Ceiling/Meshs/ceiling_grate.mesh.json": "d4c0a1bcf0a1284f8952d2906d8d41ab2b0ccb242b053c5456b2d0afae5603b9",
+		"Models/Ceiling/Meshs/ceiling_vault.mesh.json": "6e33523e417298cd6a131cf7ac7d44f9410a425c0b70fa88e670f290c39f2af5",
+		"Models/Ceiling/Textures/ceiling_stone_color.png": "a59bff202e80e0f4437653bbaf0fb5896255cf36fcf53b0938da34726ba2a9fe",
+		"Models/Ceiling/Textures/ceiling_stone_normal.png": "a464d4d9889bcc774e1c5edd5e7f60f87c533fda94ce8e616b7a729423126785",
+		"Models/Door/Animations/door_close.anim.json": "b63b2366975d5f4e7c9b80c09bba18083fdcfafe93422244dbc5a863b3845b98",
+		"Models/Door/Animations/door_open.anim.json": "da3947b5308ea92d46c34e0b50ca5ff0f6f8996af0ed0ce0f33da8633dc66114",
+		"Models/Door/Animations/gate_close.anim.json": "0a0945866b6e5834dedc28c31c89f6db2f675df4e7dd868a7c86261eab036bbc",
+		"Models/Door/Animations/gate_open.anim.json": "aa074fc2ea63b88a69d1297b61bbdc8448b5580c75d9830d81ef8f01c831036d",
+		"Models/Door/Meshs/door_leaf.mesh.json": "ee665da70fae54d2c7440fc803dc1098569f7c21c29d520b40ec2979af2ef526",
+		"Models/Door/Meshs/portcullis.mesh.json": "9d820c7eb2cbf1f227f2fd47a2932bd89fde245ca4da574fa9091e310154a9fb",
+		"Models/Door/Textures/iron_plain_color.png": "64ab2ee7497432b2909dd32f3897d7197897badf225da48d694906e348fca417",
+		"Models/Door/Textures/iron_plain_normal.png": "358eaabd3eb84575b7dfe52b437ee3a4a0a22477df8e43b99703d132af1669b5",
+		"Models/Door/Textures/wood_plank_color.png": "7c63679400df3857cdd9f4ace13bee5fe1b8d17c7be0ad50df9fdb528bd72946",
+		"Models/Door/Textures/wood_plank_normal.png": "973178e041a5108ec77fb6b5290166e009b12ed7ee44b8cbeeb3f17ce1ecd0c3",
+		"Models/Floor/Animations/floor_rune_cycle.anim.json": "e7815e5cc6b8b757b4d7c3019d40a93598481d503891cdaf2cb52fa5660b7534",
+		"Models/Floor/Meshs/bridge.mesh.json": "a4e8c3222e9ece3d7b26764fcfb621fd25191040e9691b23de6a1b280606886c",
+		"Models/Floor/Meshs/floor.mesh.json": "42d3b396db245bdfe8cb1c727758367387fab795437d306921cfbfe7f26a963f",
+		"Models/Floor/Meshs/floor_channel.mesh.json": "0f4cb09d239fdc89cc24f1b72d4e08c09e2f012d0ebdd8d7b012afbfd9b74932",
+		"Models/Floor/Meshs/floor_channel_cross.mesh.json": "266cd6b0bf332a28bd83627c16945af6ee80d25f3021272fe363172e23d21b53",
+		"Models/Floor/Meshs/floor_seal.mesh.json": "c1ca985e5aa32662785245351516e21cbeb0c2c37b88359e2ba3ab3570b1ff35",
+		"Models/Floor/Meshs/floor_side.mesh.json": "74de6730cd7118dd41c14074b60c92e77ca873019299ae43a48938f520cdbae7",
+		"Models/Floor/Textures/floor_channel_color.png": "73d96eeeac7802b141b98e0f4131eda097c71f8fb9bb2be99aae0ea73419a0f7",
+		"Models/Floor/Textures/floor_channel_cross_color.png": "23bf6e7b6e67baf41e47be73491b6f5b3dee974c27e749795aa2944a31ab82fe",
+		"Models/Floor/Textures/floor_channel_cross_normal.png": "d7a357ad0b74d2f53d6f9498f4cfe29ece9ab1c9e2d0a63acf38729a4e889db2",
+		"Models/Floor/Textures/floor_channel_normal.png": "77e2692a86dd6bff49167fa36d6e045a77603a782b44f9240967dbfe96088376",
+		"Models/Floor/Textures/floor_seal_color.png": "2315ea18701c6f7463c5b2fafbfe061d8c104f31ab00a0f65379f54e63473d8c",
+		"Models/Floor/Textures/floor_seal_normal.png": "51f159649828c0c0fc27cf0a31a1abc947b14ca3e2f9770fbf28349153e09d46",
+		"Models/Floor/Textures/floor_stone_color.png": "a578763a03aa7ab6dd55e15dedd035b6758896a463b2cd1b34113994c2ab083f",
+		"Models/Floor/Textures/floor_stone_normal.png": "4995a3f0671ea1cd80f7330714bdc59c6daaa9aeb08babe00e578e7711c9fe9e",
+		"Models/Floor/Textures/rune_a_color.png": "9c3ed320d1005d774b7dd0bc0011364a6b5862e26becda37e27c0cfc682e6ccb",
+		"Models/Floor/Textures/rune_a_normal.png": "76944f0bc81a92b281cd35587ae86667b41849efc89093db9fa79cc271e8edfd",
+		"Models/Floor/Textures/rune_b_color.png": "ebbaaa1e2a5b4ee2f4496483f1b8d14fa8d870a021029cbe4d6b3abbe4ccff19",
+		"Models/Floor/Textures/rune_b_normal.png": "76944f0bc81a92b281cd35587ae86667b41849efc89093db9fa79cc271e8edfd",
+		"Models/Floor/Textures/rune_c_color.png": "62bda3d25bfaa45384030d9535c257bf89601b875371b8123d711a06f8c992da",
+		"Models/Floor/Textures/rune_c_normal.png": "76944f0bc81a92b281cd35587ae86667b41849efc89093db9fa79cc271e8edfd",
+		"Models/Object/Animations/grass_sway.anim.json": "4e67f17d2eadf33ad37d210b2b1e39bbdf23714e8d8b14e1056507678585d399",
+		"Models/Object/Meshs/barrel.mesh.json": "b337e72ac697eb18d9c176c1c6aa62fd2c3303d1a73358233155c47abcf6caa2",
+		"Models/Object/Meshs/chest.mesh.json": "fd5772e0b40a7c20b8dee88d4064dd0d94cb652b682677ebffbd04b9e5c3d09d",
+		"Models/Object/Meshs/decal_moss.mesh.json": "1d8b5aa475d709b0c2aa3476c81e41de89a31aa7b3321d77e6d4f2482df96026",
+		"Models/Object/Meshs/decal_rune.mesh.json": "b2f160c1167ede8020c157ef1c87fd3102ef217a55417fcddd0c675443bc7718",
+		"Models/Object/Meshs/grass_tuft.mesh.json": "0c4784c9bbd7af30f138f49e682b915b1ab2f79dcb37e5819111fa4a97e970d1",
+		"Models/Object/Meshs/stairs_down.mesh.json": "a19e58cf16308bcbeb9e9f459f55ede3c92db4c4205a6468f041864f0ed3ba27",
+		"Models/Object/Meshs/stairs_up.mesh.json": "8cdba98e5e0cfb9851838fe6e14ccf86e55c620cf0032ea95e31c07bb99594ab",
+		"Models/Object/Meshs/stream_half.mesh.json": "b729cb1bdff483399f4c04b349ae37c259a86690fefd054bd06d0a2c8a61c4e6",
+		"Models/Object/Meshs/stream_shell.mesh.json": "0ecef8a2b6269f027d9af45c770f70200f2027de7485b6e2e6b9b205a2731c53",
+		"Models/Object/Meshs/stream_strip.mesh.json": "1569bc7cc6ba8bb3cb219719b41a46aa1371a11159a2cc608c63aaf0e42f7d0a",
+		"Models/Object/Meshs/torch.mesh.json": "9abc6bf2450dec6ebfe08a7fcb14ac2bcc49a0df0345919db57d9b89c956adfa",
+		"Models/Object/Textures/flame_a_color.png": "0bbe3dcfccb1bd0cbe09d733de1cbbc38d5995a62f84f10a27f6988c1ebb7068",
+		"Models/Object/Textures/flame_a_normal.png": "416a273fb32977a57980d69ef3b4f8e767fd1f1015fc5c6be93197ab915cfd18",
+		"Models/Object/Textures/flame_b_color.png": "ee8c6b7240ad55f3d60895ef9deb20fbd084c148dfb0b29c1e9985f15f0612d9",
+		"Models/Object/Textures/flame_b_normal.png": "416a273fb32977a57980d69ef3b4f8e767fd1f1015fc5c6be93197ab915cfd18",
+		"Models/Object/Textures/flame_c_color.png": "3519ff59a1471d4704eda81038a49bc9789f9f4316511c0ac16ce55170256d21",
+		"Models/Object/Textures/flame_c_normal.png": "416a273fb32977a57980d69ef3b4f8e767fd1f1015fc5c6be93197ab915cfd18",
+		"Models/Object/Textures/grass_blades_color.png": "8b86556ff564ce2c72b1d985eb3b3c756208d14d2b8a7739cac8b9cba8135f83",
+		"Models/Object/Textures/grass_blades_normal.png": "5c84bc6cd3fc85153964879ccd42f3e27c00471954a86800c91f0e7057913df6",
+		"Models/Object/Textures/moss_patch_color.png": "ac1668d08ac359480dfaec1a0425aa7089e590cd6956dd585aaa51ec7ddb2e57",
+		"Models/Object/Textures/moss_patch_normal.png": "7e4b5e8e49b733df4747a6a0a44c042ebc8288e7649a57331dc6ee389e0edc1d",
+		"Models/Object/Textures/step_stone_color.png": "e9df2b32173d6d2e3ad72710054e2b384eddb752d8fc7c75c0d837f2cd0cc65c",
+		"Models/Object/Textures/step_stone_normal.png": "24949f197f76dc15adc9a6ba9c4e4df376db7226a1b86f1a6f9788fe21b63fde",
+		"Models/Object/Textures/stream_line_color.png": "0fd0664a747d95678c0958bb695b2ef2fbf34e58ecba17bc405fb2c7ed00fe38",
+		"Models/Object/Textures/stream_line_normal.png": "ea15969362514eee9df32f746769c3f7d655675689f91d0225baf798d6ac3a62",
+		"Models/Object/Textures/stream_rise_color.png": "2fd25296f6d0cbbbaf6557435b5a42999eeceed845660c276f4886d93e18ad14",
+		"Models/Object/Textures/stream_rise_normal.png": "c7252440778b3eeaa28f3fdee8c3d5d48013281cca7cd917c45318fcdb949ec1",
+		"Models/Object/Textures/void_color.png": "5848ad2f0b3b116bbdcef826615d09364970b5124d666ce1abf9ee8b10f9fd36",
+		"Models/Object/Textures/void_normal.png": "75dd10c19da9c854c8a26620fc7ce7e0788684b2f474afda20e0a8ccbcde8629",
+		"Models/Particle/Textures/dust_mote_color.png": "34399e03b12edfb883e7f0fa73627330d06255fda119337be102b8eeeb0e14d2",
+		"Models/Particle/Textures/dust_mote_normal.png": "57e65954db64fb1990fbbb744be92983a6b71f9abadb443b2e01e9eb75eafb21",
+		"Models/Particle/Textures/glow_soft_color.png": "c3c156feb8492967dd732882dad5d16718e3c6d6241e714aa5f9d1c4dbf1d66b",
+		"Models/Particle/Textures/glow_soft_normal.png": "05ab8f18a74566086ff67380d6284bcda971a9a6d5c4529270673d84b999c0bf",
+		"Models/Particle/Textures/smoke_a_color.png": "574d9ced55a14259ef19565072154357a79d43cd32cbe3612a14282da7092fc2",
+		"Models/Particle/Textures/smoke_a_normal.png": "c30db73c1be571de127546d872c812f03150e1ca73dddbbf3c662abfa20eb643",
+		"Models/Particle/Textures/smoke_b_color.png": "388f2b36d5da524710e488703d6998c8185e8f9b0d76164f82d99a4902ee3c54",
+		"Models/Particle/Textures/smoke_b_normal.png": "c30db73c1be571de127546d872c812f03150e1ca73dddbbf3c662abfa20eb643",
+		"Models/Particle/Textures/spark_ember_color.png": "d1e3da2cd7ce9874df3c31f4b5b4fd8b97f039487adaaf96d0f374252fa4efab",
+		"Models/Particle/Textures/spark_ember_normal.png": "57e65954db64fb1990fbbb744be92983a6b71f9abadb443b2e01e9eb75eafb21",
+		"Models/Particle/dust.particle.json": "d455500a66f398a207250cf16122942db176eaf2222fc4e9834ee4be3eef38ac",
+		"Models/Particle/mist.particle.json": "66c4330999d95cb8b31374fe0cb75b263b7b2978475dab9a4daed8fd38cc488c",
+		"Models/Particle/torch_fire.particle.json": "65adbf3013c780036008b99a1f34e6fc5eb9e611d90b29b4f69ac85b6465421f",
+		"Models/Pole/Meshs/pillar.mesh.json": "f42be98c198aa2d9a758b68eb7ec457dc7675602884b7d62d1481df39eaaf478",
+		"Models/Wall/Meshs/opening_arch.mesh.json": "ac94e36661d06d54c73a66c55218d9b33905c6ce28c45006845e0a68ed9d4408",
+		"Models/Wall/Meshs/wall_arch.mesh.json": "dd74aa1564ac987e39780a5d125439ec622a98c4026e53fb6c59cea109413d19",
+		"Models/Wall/Meshs/wall_brick.mesh.json": "93a96f2f70b874704351686f6303f426452e11c15f8a6e9d39f988e1e7c58328",
+		"Models/Wall/Meshs/wall_brick_door.mesh.json": "648e0f96298d22a4bea72fdfd722fd213c28dc76cd3466ac9b28e32367b0483a",
+		"Models/Wall/Meshs/wall_door.mesh.json": "6cb176662b71b5f1edef97c01ead683261c6afbe8e14867ce2023c8df385e536",
+		"Models/Wall/Meshs/wall_plain.mesh.json": "8542e044cd836a5cc5afa5f098736229a1027d99f4b17cb3223cd3e55ec2879c",
+		"Models/Wall/Meshs/wall_upper.mesh.json": "a850b0ca4536dbecf4e077e11dad8e3b68d591c0e6ec27e93032deec27fe4bb4",
+		"Models/Wall/Textures/trim_stone_color.png": "dc3cfcc42ac21e41cd31232191e0be1a7d9e5d58afd48fc94b67e9dbf9bd90ff",
+		"Models/Wall/Textures/trim_stone_normal.png": "1227635ea6739273f128cd29961cfd0aa694732820e4073c23f3e6e6a586af70",
+		"Models/Wall/Textures/wall_brick_b_color.png": "997727c42845bab8287215cce1f9f3e0114cbb85b0e3b305c478da0ec7758c9e",
+		"Models/Wall/Textures/wall_brick_b_normal.png": "6fd012623657e46be88ef63ab1cc44e51875a13460aa457c5a8e849d9ff4a194",
+		"Models/Wall/Textures/wall_brick_color.png": "885c509c51b64492f64f091c69a62c1afa14fe89e818987190ff694f3f4fc260",
+		"Models/Wall/Textures/wall_brick_normal.png": "dedcf0b9bb8fd50db94800e21d9a4ea595632d21ac5d31028e0c8f03ea9b2d56",
+		"Models/Wall/Textures/wall_stone_b_color.png": "b64809beec2f60048a1f111a067b8b90a268626a7bd6fecd71e40ebd5261e726",
+		"Models/Wall/Textures/wall_stone_b_normal.png": "86cd1fe6ae527594867c8276ad237ec154b6cd8ad8a9d1a3292f279cc3daceb3",
+		"Models/Wall/Textures/wall_stone_c_color.png": "888adc06445c26c5af323208431d173cf43183a78ad85c089d93b39351e4f560",
+		"Models/Wall/Textures/wall_stone_c_normal.png": "09d1fa988d225f9e4a79d68d7ff03f7e074ff7e8d1857ee0179199c7c2ca172a",
+		"Models/Wall/Textures/wall_stone_color.png": "20c1e3a11990f5bcac49a8a80e2bda8b9c1d784e0691c1de31229a9d460d9476",
+		"Models/Wall/Textures/wall_stone_normal.png": "6ca4bbecbc70723311f4def855b578b13986a6d81549beea65ce449a51be6402"
+	}
+}

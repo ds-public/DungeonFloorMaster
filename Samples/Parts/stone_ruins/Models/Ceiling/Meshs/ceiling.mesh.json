@@ -1,0 +1,15 @@
+{
+	"type": "dungeonModel",
+	"formatVersion": 1,
+	"name": "ceiling",
+	"surfaces": [
+		{
+			"material": "ceiling_stone",
+			"position": [-2.5,5,-2.5,2.5,5,-2.5,2.5,5,2.5,-2.5,5,2.5],
+			"normal": [0,-1,0,0,-1,0,0,-1,0,0,-1,0],
+			"uv": [0,0,1,0,1,1,0,1],
+			"shade": [0.8,0.8,0.8,0.8],
+			"triangles": [0,1,2,0,2,3]
+		}
+	]
+}

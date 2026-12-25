@@ -1,0 +1,24 @@
+{
+	"type": "dungeonAnimation",
+	"formatVersion": 1,
+	"name": "gate_close",
+	"description": "格子戸を落とす。床で小さく弾む",
+	"target": "gate",
+	"action": "close",
+	"duration": 0.9,
+	"loop": false,
+	"stagger": false,
+	"tracks": [
+		{
+			"property": "position",
+			"node": "Grille",
+			"keys": [
+				{ "time": 0, "value": [ 0, 2.9, 0 ], "ease": "Linear" },
+				{ "time": 0.9, "value": [ 0, 0, 0 ], "ease": "OutBounce" }
+			]
+		}
+	],
+	"events": [
+		{ "time": 0.33, "name": "GateHitFloor" }
+	]
+}

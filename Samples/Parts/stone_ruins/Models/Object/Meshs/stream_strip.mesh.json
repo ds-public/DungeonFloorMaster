@@ -1,0 +1,15 @@
+{
+	"type": "dungeonModel",
+	"formatVersion": 1,
+	"name": "stream_strip",
+	"surfaces": [
+		{
+			"material": "stream_line",
+			"position": [-0.625,-2.5,0,0.625,-2.5,0,0.625,2.5,0,-0.625,2.5,0],
+			"normal": [0,0,1,0,0,1,0,0,1,0,0,1],
+			"uv": [0,0,1,0,1,2,0,2],
+			"shade": [1,1,1,1],
+			"triangles": [0,1,2,0,2,3]
+		}
+	]
+}

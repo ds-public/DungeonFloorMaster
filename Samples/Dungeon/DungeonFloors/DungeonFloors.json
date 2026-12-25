@@ -1,0 +1,14 @@
+{
+	"type": "dungeonFloorProject",
+	"formatVersion": 1,
+	"name": "見本のダンジョン",
+	"maxPropsPerCell": 16,
+	"partSets": [
+		{ "name": "stone_ruins", "path": "../../Parts/stone_ruins" },
+		{ "name": "forest", "path": "../../Parts/forest" }
+	],
+	"effects": [
+		{ "id": "mist", "name": "漂う霧（エフェクト）", "memo": "ゲーム側（Unity）で表示する霧の目印。本ツールでは、枠と名前だけを示す", "size": [ 3.0, 1.0, 3.0 ] }
+	],
+	"floors": [ "floor_001", "floor_002", "floor_003", "floor_004" ]
+}

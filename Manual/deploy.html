@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>ゲーム用に書き出す - DungeonFloorMaster ユーザーズマニュアル</title>
+	<link rel="icon" href="../dungeon_floor_master/gui/dungeon_floor_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../dungeon_floor_master/gui/dungeon_floor_master.png" alt="">
+		<strong>DungeonFloorMaster</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で確認して直す</a></li>
+				<li><a href="ai.html">AI にフロアを頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="deploy.html" aria-current="page">ゲーム用に書き出す</a></li>
+				<li><a href="samples.html">見本</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>ゲーム用に書き出す</h1>
+			<p>編集用のデータは、そのままではゲームに入れず、書き出したものを使います。</p>
+			<h2 id="how">書き出す</h2>
+			<p>画面では、「ファイル」の「ゲーム用に書き出す」で、フォルダを選びます。コマンドでは次のとおりです。フォルダがなければ作ります。</p>
+			<pre><code>.\dfm.bat --project Samples\Dungeon deploy --to ..\MapData</code></pre>
+			<ul>
+				<li>先に検査し、エラーがあれば、何も書かずに止まります。</li>
+				<li>同じフォルダへもう 1 度書き出すと、変わったファイルだけを更新し、なくなったフロアのファイルを消します。ほかのファイルには触れません。</li>
+				<li>書き出したファイルを手で直すと、次の書き出しは上書きを防ぐために止まります。直すときは、編集用のデータを直してください。</li>
+			</ul>
+			<h2 id="files">できるファイル</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>ファイル</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>DungeonFloorList.json</code></td><td>フロアの一覧と、ファイルの場所</td></tr>
+						<tr><td><code>Floors\floor_001.json</code></td><td>フロアのデータ。読みやすく、動作を確かめやすい</td></tr>
+						<tr><td><code>Floors\floor_001.bytes</code></td><td>同じ内容のバイナリ。小さく、速く読める</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>片方だけでよい場合は、コマンドで <code>--format json</code> か <code>--format binary</code> を付けます。</p>
+			<h2 id="game">ゲームで読む</h2>
+			<ul>
+				<li>ゲーム側の読み込みと表示のプログラムは、このツールに含まれません。形式は <code>documents\03-DataFormat.md</code> と <code>documents\09-Deploy.md</code>、表示の決まりは <code>documents\04-Rules.md</code> に示します。</li>
+				<li>3D モデルは含まれません。DungeonModelMaster から書き出したものを使い、スロットにある <code>セット名/パーツ名</code> で対応させます。</li>
+				<li>松明の台座と炎のような親子は解消され、それぞれの位置が直接入ります。</li>
+				<li>壁の置物を X 軸か Z 軸で回すと、その置物と子には <code>posture</code>（傾きを含めた向き）が付きます。付いていれば、<code>rotation</code> の代わりに使います。バイナリの版は 5 です。</li>
+			</ul>
+		</main>
+	</div>
+</body>
+</html>

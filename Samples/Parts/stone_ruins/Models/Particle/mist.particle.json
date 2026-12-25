@@ -1,0 +1,41 @@
+{
+	"type": "dungeonParticle",
+	"formatVersion": 1,
+	"id": "mist",
+	"description": "床を這う薄い霧。1 マス分",
+	"behaviors": [
+		{
+			"name": "drift",
+			"seed": 3,
+			"emitters": [
+				{
+					"name": "Mist",
+					"textures": [ "smoke_a", "smoke_b" ],
+					"frames": "random",
+					"blend": "alpha",
+					"facing": "camera",
+					"rate": 4,
+					"position": [ 0, 0.35, 0 ],
+					"shape": { "kind": "box", "size": [ 4, 0.3, 4 ] },
+					"lifetime": [ 7, 10 ],
+					"direction": [ 1, 0, 0.3 ],
+					"spread": 60,
+					"speed": [ 0.05, 0.14 ],
+					"gravity": [ 0, 0, 0 ],
+					"drag": 0,
+					"sway": { "amount": 0.3, "cycle": 9 },
+					"size": [ 1.1, 1.7 ],
+					"aspect": 1.7,
+					"rotation": [ -15, 15 ],
+					"spin": [ -3, 3 ],
+					"color": "#E4F0F4",
+					"sizeOverLife": [ [ 0, 0.8 ], [ 1, 1.25 ] ],
+					"colorOverLife": [],
+					"opacityOverLife": [ [ 0, 0 ], [ 0.3, 0.3 ], [ 0.7, 0.3 ], [ 1, 0 ] ],
+					"glow": 0
+				}
+			],
+			"lights": []
+		}
+	]
+}

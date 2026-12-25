@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>困ったとき - DungeonFloorMaster ユーザーズマニュアル</title>
+	<link rel="icon" href="../dungeon_floor_master/gui/dungeon_floor_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../dungeon_floor_master/gui/dungeon_floor_master.png" alt="">
+		<strong>DungeonFloorMaster</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で確認して直す</a></li>
+				<li><a href="ai.html">AI にフロアを頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="deploy.html">ゲーム用に書き出す</a></li>
+				<li><a href="samples.html">見本</a></li>
+				<li><a href="trouble.html" aria-current="page">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>困ったとき</h1>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>状況</th><th>対処</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>Run setup.bat first.</code> と表示される</td><td><code>setup.bat</code> を実行する。フォルダを移動した後や、Python を更新した後にも起きる</td></tr>
+						<tr><td><code>Python 3.15 is required.</code> と表示される</td><td>Python 3.15 を導入して PATH に登録し、<code>setup.bat</code> をもう一度実行する</td></tr>
+						<tr><td><code>Setup failed.</code> と表示される</td><td>インターネット接続を確かめ、<code>setup.bat</code> をもう一度実行する</td></tr>
+						<tr><td>画面が開かない、プレビューが映らない</td><td>グラフィックスのドライバーを更新する。プロジェクトを開いた後の異常は、プロジェクトの <code>.DungeonFloorMaster\gui.log</code> に残る</td></tr>
+						<tr><td>「プロジェクトが見つかりません」と表示される</td><td><code>DungeonFloors</code> フォルダのある場所を指定する</td></tr>
+						<tr><td>パーツが、目立つ色の箱で表示される</td><td>パーツセットの場所が変わっている。「ファイル」の「パーツセットとエフェクト」で直す</td></tr>
+						<tr><td>パーツセットを登録できない</td><td><code>parts.json</code> のあるフォルダを選ぶ。プロジェクトと同じドライブに置く</td></tr>
+						<tr><td>編集できない</td><td>「AI が作業中です」と表示されていれば、終わるのを待つか、「強制解除」を押す</td></tr>
+						<tr><td>「別の画面で開いています」と表示される</td><td>同じプロジェクトは、1 つの画面でだけ開ける。先に開いた画面を使う</td></tr>
+						<tr><td>画面で変えた内容が、AI に伝わらない</td><td>AI が読むのは保存した内容だけ。<kbd>Ctrl</kbd>＋<kbd>S</kbd> で保存する</td></tr>
+						<tr><td>保存する前に、異常終了した</td><td>同じプロジェクトを開き、バックアップを「読み込む」。最後にバックアップを取ったときの変更に戻る。間隔は「ファイル」の「バックアップ間隔」で選ぶ（始めは 10 分）</td></tr>
+						<tr><td>壁を変えると、置物の位置が合わないと知らせる</td><td>「位置を合わせる」を押すと、新しい壁の表面に合わせて動かす</td></tr>
+						<tr><td>「置物をこれ以上追加できません」と表示される</td><td>そのグリッドの置物が、最大数に達している。そのグリッドの床か置物をプレビューでクリックし、右の「置物の数」で確かめ、不要なものを消す。最大数は、プロジェクトを作った後は変えられない</td></tr>
+						<tr><td>書き出しが止まる</td><td>表示された場所のエラーを直す。書き出し先のファイルを手で変えている場合は、そのファイルを移すか消す</td></tr>
+						<tr><td>PowerShell で <code>#</code> や日本語が文字化けする</td><td>ファイルを UTF-8 で保存する</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="license">ライセンス</h2>
+			<p>このソフトウェアは MIT ライセンスで公開しています。全文は、「ヘルプ」の「このソフトウェアについて」か、ツールのフォルダにある <code>LICENSE.ja.txt</code>（日本語の参考訳）と <code>LICENSE.txt</code>（英語の原文）で読めます。</p>
+			<p>Copyright (c) 2026 DS-Works</p>
+		</main>
+	</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+	"type": "dungeonModel",
+	"formatVersion": 1,
+	"name": "floor_seal",
+	"surfaces": [
+		{
+			"material": "floor_seal",
+			"position": [-2.5,0,2.5,2.5,0,2.5,2.5,0,-2.5,-2.5,0,-2.5],
+			"normal": [0,1,0,0,1,0,0,1,0,0,1,0],
+			"uv": [0,0,1,0,1,1,0,1],
+			"shade": [1,1,1,1],
+			"triangles": [0,1,2,0,2,3]
+		}
+	]
+}

@@ -1,0 +1,24 @@
+{
+	"type": "dungeonAnimation",
+	"formatVersion": 1,
+	"name": "floor_rune_cycle",
+	"description": "紋様が 2 秒ごとに切り替わる",
+	"target": "floor_rune",
+	"action": "cycle",
+	"duration": 6,
+	"loop": true,
+	"stagger": false,
+	"tracks": [
+		{
+			"property": "material",
+			"node": "Rune",
+			"slot": "surface",
+			"keys": [
+				{ "time": 0, "value": "rune_a" },
+				{ "time": 2, "value": "rune_b" },
+				{ "time": 4, "value": "rune_c" }
+			]
+		}
+	],
+	"events": []
+}

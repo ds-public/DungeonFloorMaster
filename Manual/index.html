@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>はじめに - DungeonFloorMaster ユーザーズマニュアル</title>
+	<link rel="icon" href="../dungeon_floor_master/gui/dungeon_floor_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../dungeon_floor_master/gui/dungeon_floor_master.png" alt="">
+		<strong>DungeonFloorMaster</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html" aria-current="page">はじめに</a></li>
+				<li><a href="gui.html">画面で確認して直す</a></li>
+				<li><a href="ai.html">AI にフロアを頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="deploy.html">ゲーム用に書き出す</a></li>
+				<li><a href="samples.html">見本</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>はじめに</h1>
+			<p>DungeonFloorMaster は、グリッドで作られた迷宮を歩く 3D ダンジョン RPG の、マップデータを作るツールです。壁、扉、床、天井、階段、置物など、遊んでいる間に変わらないものを、フロア（階層）ごとに配置します。</p>
+			<p>基本の使い方は、<strong>AI がフロアの雛形を作り、人間が確認して直す</strong>ことです。AI は専用のコマンドで作り、人間は画面の地図と 3D のプレビューで確かめます。人間が画面だけで作ることもできます。</p>
+			<figure>
+				<a href="images/window.png"><img src="images/window.png" alt="主画面。左にスロットの一覧、中央にプレビューと地図、右に選んだパーツの設定が並ぶ"></a>
+				<figcaption>主画面。見本の「地下1階」を開いたところ</figcaption>
+			</figure>
+			<h2 id="setup">導入</h2>
+			<p>必要なものは、Windows 11、Python 3.15、OpenGL 3.3 以上に対応したグラフィックス、インターネット接続です。</p>
+			<ol>
+				<li><a href="https://www.python.org/">Python</a> 3.15 を導入し、PATH に登録します。</li>
+				<li>このツールのフォルダにある <code>setup.bat</code> をダブルクリックします。このフォルダの中だけに、必要なライブラリを導入します。</li>
+				<li><code>Setup completed.</code> と表示されれば終わりです。</li>
+			</ol>
+			<p>フォルダを移動した場合と、Python を更新した場合は、<code>setup.bat</code> をもう一度実行してください。</p>
+			<h2 id="start">見本を開く</h2>
+			<p><code>Samples</code> の中の <code>Dungeon</code> フォルダを、<code>dfm-gui.bat</code> へドラッグします。PowerShell では、ツールのフォルダで次を実行します。</p>
+			<pre><code>.\dfm-gui.bat Samples\Dungeon</code></pre>
+			<p>プレビューを 1 度クリックすると、<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> で中を歩けます。次からは <code>dfm-gui.bat</code> をダブルクリックするだけで、前回のプロジェクトが開きます。</p>
+			<p class="note">変更は、<kbd>Ctrl</kbd>＋<kbd>S</kbd> を押すまでファイルに保存しません。見本を残したまま変更も保存したい場合は、<code>Samples</code> フォルダごと複製したものを開いてください。</p>
+			<h2 id="flow">作業の流れ</h2>
+			<ol>
+				<li><strong>フロアのテーマを決め、AI に頼む。</strong> <a href="ai.html">AI にフロアを頼む</a></li>
+				<li><strong>人間が画面で確かめ、直す。</strong> <a href="gui.html">画面で確認して直す</a></li>
+				<li><strong>納得できるまで、AI への指示と確認を繰り返す。</strong> AI の変更は、開いている画面に自動で反映されます。</li>
+				<li><strong>書き出す。</strong> <a href="deploy.html">ゲーム用に書き出す</a></li>
+			</ol>
+			<h2 id="words">用語</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>名前</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>プロジェクト</td><td>1 つのゲームのマップをまとめたフォルダ。中の <code>DungeonFloors</code> にデータが入る</td></tr>
+						<tr><td>フロア</td><td>1 つの階層。4×4 から 128×128 グリッド。1 グリッドは 5 m 四方</td></tr>
+						<tr><td>パーツセット</td><td>壁や床などの 3D モデルの集まり。DungeonModelMaster で作る。見本用に、石の遺跡と森のものが <code>Samples\Parts</code> にある</td></tr>
+						<tr><td>スロット</td><td>そのフロアで使うパーツに付けた番号。地図には番号だけを置くため、スロットのパーツを差し替えると、使っている場所がすべて変わる</td></tr>
+						<tr><td>置物</td><td>樽、松明、階段、苔の模様、炎や霧など、グリッドの中の好きな位置に置くもの。通行は妨げない</td></tr>
+						<tr><td>環境ゾーン</td><td>光、フォグ、空の設定を分けるための区分。グリッドごとに番号を塗る</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>宝箱、スイッチ、敵など、遊んでいる間に変わるものと、階段やワープで移動する仕組みは、このツールでは扱いません。</p>
+		</main>
+	</div>
+</body>
+</html>

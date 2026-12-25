@@ -1,0 +1,126 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "DungeonFloorMaster のプロジェクト",
+	"type": "object",
+	"properties": {
+		"type": {
+			"const": "dungeonFloorProject"
+		},
+		"formatVersion": {
+			"const": 1
+		},
+		"name": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 64
+		},
+		"maxPropsPerCell": {
+			"type": "integer",
+			"minimum": 4,
+			"maximum": 64,
+			"default": 16
+		},
+		"partSets": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"path": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"required": [
+					"name",
+					"path"
+				],
+				"additionalProperties": false
+			}
+		},
+		"effects": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"memo": {
+						"type": "string",
+						"maxLength": 1000
+					},
+					"size": {
+						"type": "array",
+						"minItems": 3,
+						"maxItems": 3,
+						"items": {
+							"type": "number",
+							"minimum": 0.01,
+							"maximum": 100
+						}
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"size"
+				],
+				"additionalProperties": false
+			}
+		},
+		"preview": {
+			"type": "object",
+			"properties": {
+				"size": {
+					"type": "array",
+					"minItems": 2,
+					"maxItems": 2,
+					"items": {
+						"type": "integer",
+						"minimum": 16,
+						"maximum": 16384
+					}
+				},
+				"fov": {
+					"type": "number",
+					"minimum": 20,
+					"maximum": 120
+				}
+			},
+			"required": [
+				"size",
+				"fov"
+			],
+			"additionalProperties": false
+		},
+		"floors": {
+			"type": "array",
+			"uniqueItems": true,
+			"items": {
+				"type": "string",
+				"pattern": "^[A-Za-z0-9_-]{1,64}$"
+			}
+		}
+	},
+	"required": [
+		"type",
+		"formatVersion",
+		"name",
+		"partSets",
+		"effects",
+		"floors"
+	],
+	"additionalProperties": false
+}

@@ -1,0 +1,1311 @@
+{
+	"type": "dungeonPartList",
+	"formatVersion": 1,
+	"set": "forest",
+	"description": "森。土手と並木、草の床、木、低木、草、キノコ",
+	"cell": { "size": 5.0, "height": 5.0 },
+	"materials": [
+		{
+			"id": "bank_soil",
+			"color": "Models/Wall/Textures/bank_soil_color.png",
+			"normal": "Models/Wall/Textures/bank_soil_normal.png",
+			"size": [ 5, 1.5625 ],
+			"variants": []
+		},
+		{
+			"id": "grass_ground",
+			"color": "Models/Floor/Textures/grass_ground_color.png",
+			"normal": "Models/Floor/Textures/grass_ground_normal.png",
+			"size": [ 5, 5 ],
+			"variants": []
+		},
+		{
+			"id": "path_ground",
+			"color": "Models/Floor/Textures/path_ground_color.png",
+			"normal": "Models/Floor/Textures/path_ground_normal.png",
+			"size": [ 5, 5 ],
+			"variants": []
+		},
+		{
+			"id": "bough",
+			"color": "Models/Object/Textures/bough_color.png",
+			"normal": "Models/Object/Textures/bough_normal.png",
+			"size": [ 5, 2.5 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "mushroom_brown",
+			"color": "Models/Object/Textures/mushroom_brown_color.png",
+			"normal": "Models/Object/Textures/mushroom_brown_normal.png",
+			"size": [ 0.5, 0.5 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "bush",
+			"color": "Models/Object/Textures/bush_color.png",
+			"normal": "Models/Object/Textures/bush_normal.png",
+			"size": [ 2, 1.5 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "crown",
+			"color": "Models/Object/Textures/crown_color.png",
+			"normal": "Models/Object/Textures/crown_normal.png",
+			"size": [ 5, 3.75 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "tree_fir",
+			"color": "Models/Object/Textures/tree_fir_color.png",
+			"normal": "Models/Object/Textures/tree_fir_normal.png",
+			"size": [ 4.5, 6 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "bush_flower",
+			"color": "Models/Object/Textures/bush_flower_color.png",
+			"normal": "Models/Object/Textures/bush_flower_normal.png",
+			"size": [ 2, 1.5 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "mushroom",
+			"color": "Models/Object/Textures/mushroom_color.png",
+			"normal": "Models/Object/Textures/mushroom_normal.png",
+			"size": [ 0.5, 0.5 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "tree_round",
+			"color": "Models/Object/Textures/tree_round_color.png",
+			"normal": "Models/Object/Textures/tree_round_normal.png",
+			"size": [ 4.5, 6 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "tree_tall",
+			"color": "Models/Object/Textures/tree_tall_color.png",
+			"normal": "Models/Object/Textures/tree_tall_normal.png",
+			"size": [ 4.5, 6 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "crown_top",
+			"color": "Models/Object/Textures/crown_top_color.png",
+			"normal": "Models/Object/Textures/crown_top_normal.png",
+			"size": [ 5, 3.75 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "grass_tuft",
+			"color": "Models/Object/Textures/grass_tuft_color.png",
+			"normal": "Models/Object/Textures/grass_tuft_normal.png",
+			"size": [ 1.2, 0.9 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "bark",
+			"color": "Models/Object/Textures/bark_color.png",
+			"normal": "Models/Object/Textures/bark_normal.png",
+			"size": [ 2, 4 ],
+			"variants": []
+		},
+		{
+			"id": "forest_line",
+			"color": "Models/Backdrop/Textures/forest_line_color.png",
+			"normal": "Models/Backdrop/Textures/forest_line_normal.png",
+			"size": [ 20, 10 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "mountains",
+			"color": "Models/Backdrop/Textures/mountains_color.png",
+			"normal": "Models/Backdrop/Textures/mountains_normal.png",
+			"size": [ 20, 5 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "leaf_green",
+			"name": "緑の葉",
+			"memo": "木から散る緑の葉。「動かし方」は「葉」が合う",
+			"color": "Models/Overlay/Textures/leaf_green_color.png",
+			"normal": "Models/Overlay/Textures/leaf_green_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "leaf_yellow",
+			"name": "黄色の葉",
+			"memo": "秋の黄色い葉。「動かし方」は「葉」が合う",
+			"color": "Models/Overlay/Textures/leaf_yellow_color.png",
+			"normal": "Models/Overlay/Textures/leaf_yellow_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "leaf_red",
+			"name": "赤い葉",
+			"memo": "秋の赤い葉。「動かし方」は「葉」が合う",
+			"color": "Models/Overlay/Textures/leaf_red_color.png",
+			"normal": "Models/Overlay/Textures/leaf_red_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "petal",
+			"name": "桜の花びら",
+			"memo": "春に散る花びら。「動かし方」は「葉」が合う",
+			"color": "Models/Overlay/Textures/petal_color.png",
+			"normal": "Models/Overlay/Textures/petal_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "clip",
+			"variants": []
+		},
+		{
+			"id": "snow",
+			"name": "雪",
+			"memo": "雪の粒。「動かし方」は「雪」が合う",
+			"color": "Models/Overlay/Textures/snow_color.png",
+			"normal": "Models/Overlay/Textures/snow_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "spore",
+			"name": "胞子",
+			"memo": "漂う胞子や、蛍の光。「動かし方」は「胞子」が合う",
+			"color": "Models/Overlay/Textures/spore_color.png",
+			"normal": "Models/Overlay/Textures/spore_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "blend",
+			"glow": 1,
+			"variants": []
+		}
+	],
+	"parts": [
+		{
+			"id": "bank_face",
+			"name": "土手の斜面",
+			"memo": "土手の斜面だけの部品。\n「低木の土手」などの壁に使われている。",
+			"kind": "wall",
+			"description": "土手の斜面。wall_bank などの部品",
+			"mesh": "Models/Wall/Meshs/bank_face.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.0 ], "max": [ 2.5, 1.2, 0.9467 ] },
+			"triangles": 168,
+			"materials": [ "bank_soil" ],
+			"slots": { "surface": "bank_soil" },
+			"surface": 0.9
+		},
+		{
+			"id": "bank_hump",
+			"name": "土手の角の盛り土",
+			"memo": "土手の角をつなぐ、丸い盛り土の部品。",
+			"kind": "pillar",
+			"description": "土手の角をつなぐ、丸い盛り土",
+			"mesh": "Models/Pole/Meshs/bank_hump.mesh.json",
+			"bounds": { "min": [ -0.8774, 0.0, -0.9 ], "max": [ 0.8774, 1.2, 0.9 ] },
+			"triangles": 168,
+			"materials": [ "bank_soil" ],
+			"slots": { "surface": "bank_soil" }
+		},
+		{
+			"id": "ground_grass",
+			"name": "草地（地面だけ）",
+			"memo": "草の株がない、草地だけの地面。",
+			"kind": "floor",
+			"description": "草地だけの床",
+			"mesh": "Models/Floor/Meshs/ground_grass.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.0, 2.5 ] },
+			"triangles": 2,
+			"materials": [ "grass_ground" ],
+			"slots": { "surface": "grass_ground" },
+			"side": "soil_side"
+		},
+		{
+			"id": "ground_path",
+			"name": "小道（地面だけ）",
+			"memo": "小道の地面だけの部品。",
+			"kind": "floor",
+			"description": "小道だけの床",
+			"mesh": "Models/Floor/Meshs/ground_path.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.5, 0.0, 2.5 ] },
+			"triangles": 2,
+			"materials": [ "path_ground" ],
+			"slots": { "surface": "path_ground" },
+			"side": "soil_side"
+		},
+		{
+			"id": "raised_ground",
+			"name": "土手の上の地面",
+			"memo": "土手の上の高さにある、でこぼこした地面。\n「外側」のマスの部品。",
+			"kind": "floor",
+			"description": "土手の上の高さの、でこぼこした地面。外側のマスの部品",
+			"mesh": "Models/Floor/Meshs/raised_ground.mesh.json",
+			"bounds": { "min": [ -2.5, 1.2, -2.5 ], "max": [ 2.5, 1.557, 2.5 ] },
+			"triangles": 128,
+			"materials": [ "grass_ground" ],
+			"slots": { "surface": "grass_ground" },
+			"side": "soil_side"
+		},
+		{
+			"id": "board_bough",
+			"name": "枝葉の板",
+			"memo": "頭上に張り出す枝葉の絵の部品。",
+			"kind": "object",
+			"description": "張り出す枝葉の板",
+			"mesh": "Models/Object/Meshs/board_bough.mesh.json",
+			"bounds": { "min": [ -2.5, -2.5, 0.0 ], "max": [ 2.5, 0.0, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "bough" ],
+			"slots": { "surface": "bough" }
+		},
+		{
+			"id": "board_brown",
+			"name": "茶色いキノコの板",
+			"memo": "茶色いキノコの絵の部品。",
+			"kind": "object",
+			"description": "茶色のキノコの板",
+			"mesh": "Models/Object/Meshs/board_brown.mesh.json",
+			"bounds": { "min": [ -0.16, 0.0, 0.0 ], "max": [ 0.16, 0.32, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "mushroom_brown" ],
+			"slots": { "surface": "mushroom_brown" }
+		},
+		{
+			"id": "board_bush",
+			"name": "低木の板",
+			"memo": "低木の絵の部品。",
+			"kind": "object",
+			"description": "低木の板",
+			"mesh": "Models/Object/Meshs/board_bush.mesh.json",
+			"bounds": { "min": [ -1.0, 0.0, 0.0 ], "max": [ 1.0, 1.5, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "bush" ],
+			"slots": { "surface": "bush" }
+		},
+		{
+			"id": "board_crown",
+			"name": "太い木の葉の板",
+			"memo": "太い木の葉の絵の部品。",
+			"kind": "object",
+			"description": "太い木の葉の板",
+			"mesh": "Models/Object/Meshs/board_crown.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.0 ], "max": [ 2.5, 3.75, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "crown" ],
+			"slots": { "surface": "crown" }
+		},
+		{
+			"id": "board_fir",
+			"name": "針葉樹の板",
+			"memo": "針葉樹の絵の部品。",
+			"kind": "object",
+			"description": "針葉樹の板",
+			"mesh": "Models/Object/Meshs/board_fir.mesh.json",
+			"bounds": { "min": [ -2.25, 0.0, 0.0 ], "max": [ 2.25, 6.0, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "tree_fir" ],
+			"slots": { "surface": "tree_fir" }
+		},
+		{
+			"id": "board_flower",
+			"name": "花の咲く低木の板",
+			"memo": "花の咲く低木の絵の部品。",
+			"kind": "object",
+			"description": "花の咲く低木の板",
+			"mesh": "Models/Object/Meshs/board_flower.mesh.json",
+			"bounds": { "min": [ -1.0, 0.0, 0.0 ], "max": [ 1.0, 1.5, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "bush_flower" ],
+			"slots": { "surface": "bush_flower" }
+		},
+		{
+			"id": "board_mushroom",
+			"name": "赤いキノコの板",
+			"memo": "赤いキノコの絵の部品。",
+			"kind": "object",
+			"description": "赤いキノコの板",
+			"mesh": "Models/Object/Meshs/board_mushroom.mesh.json",
+			"bounds": { "min": [ -0.2, 0.0, 0.0 ], "max": [ 0.2, 0.4, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "mushroom" ],
+			"slots": { "surface": "mushroom" }
+		},
+		{
+			"id": "board_round",
+			"name": "丸い木の板",
+			"memo": "中くらいの木の絵の部品。",
+			"kind": "object",
+			"description": "中木の板",
+			"mesh": "Models/Object/Meshs/board_round.mesh.json",
+			"bounds": { "min": [ -2.25, 0.0, 0.0 ], "max": [ 2.25, 6.0, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "tree_round" ],
+			"slots": { "surface": "tree_round" }
+		},
+		{
+			"id": "board_tall",
+			"name": "幹の長い木の板",
+			"memo": "幹の長い、中くらいの木の絵の部品。",
+			"kind": "object",
+			"description": "幹の長い中木の板",
+			"mesh": "Models/Object/Meshs/board_tall.mesh.json",
+			"bounds": { "min": [ -2.25, 0.0, 0.0 ], "max": [ 2.25, 6.0, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "tree_tall" ],
+			"slots": { "surface": "tree_tall" }
+		},
+		{
+			"id": "board_top",
+			"name": "太い木の上の葉の板",
+			"memo": "太い木の、上側の葉の絵の部品。",
+			"kind": "object",
+			"description": "太い木の、上側の葉の板",
+			"mesh": "Models/Object/Meshs/board_top.mesh.json",
+			"bounds": { "min": [ -2.5, 0.0, 0.0 ], "max": [ 2.5, 3.4, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "crown_top" ],
+			"slots": { "surface": "crown_top" }
+		},
+		{
+			"id": "board_tuft",
+			"name": "草の株の板",
+			"memo": "草の株の絵の部品。",
+			"kind": "object",
+			"description": "草の株の板",
+			"mesh": "Models/Object/Meshs/board_tuft.mesh.json",
+			"bounds": { "min": [ -0.6, 0.0, 0.0 ], "max": [ 0.6, 0.9, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "grass_tuft" ],
+			"slots": { "surface": "grass_tuft" }
+		},
+		{
+			"id": "board_tuft_low",
+			"name": "低い草の板",
+			"memo": "背の低い草の絵の部品。",
+			"kind": "object",
+			"description": "背の低い草の板",
+			"mesh": "Models/Object/Meshs/board_tuft_low.mesh.json",
+			"bounds": { "min": [ -0.35, 0.0, 0.0 ], "max": [ 0.35, 0.4, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "grass_tuft" ],
+			"slots": { "surface": "grass_tuft" }
+		},
+		{
+			"id": "trunk_big",
+			"name": "太い木の幹",
+			"memo": "太い木の幹だけの部品。葉は付いていない。",
+			"kind": "object",
+			"description": "太い木の幹",
+			"mesh": "Models/Object/Meshs/trunk_big.mesh.json",
+			"bounds": { "min": [ -0.9229, 0.0, -0.9644 ], "max": [ 0.9666, 7.0, 0.8168 ] },
+			"triangles": 252,
+			"materials": [ "bark" ],
+			"slots": { "bark": "bark" }
+		},
+		{
+			"id": "trunk_old",
+			"name": "ねじれた古木の幹",
+			"memo": "根が広がり、ねじれた太い幹。葉は付いていない。",
+			"kind": "object",
+			"description": "根の広がった、ねじれた太い幹",
+			"mesh": "Models/Object/Meshs/trunk_old.mesh.json",
+			"bounds": { "min": [ -1.4141, 0.0, -1.1822 ], "max": [ 1.418, 7.0, 1.4693 ] },
+			"triangles": 270,
+			"materials": [ "bark" ],
+			"slots": { "bark": "bark" }
+		},
+		{
+			"id": "soil_side",
+			"name": "土の側面",
+			"memo": "床に開いた穴の、内側に見える土。\n床に自動で付くので、直接は置かない。",
+			"kind": "floorSide",
+			"description": "床の側面の土",
+			"mesh": "Models/Floor/Meshs/soil_side.mesh.json",
+			"bounds": { "min": [ -2.5, -5.0, 0.0 ], "max": [ 2.5, 0.0, 0.0 ] },
+			"triangles": 4,
+			"materials": [ "path_ground" ],
+			"slots": { "wall": "path_ground", "trim": "path_ground" }
+		},
+		{
+			"id": "wall_bank",
+			"name": "低木の土手",
+			"memo": "低木の茂る土手。森の道の壁になる。",
+			"kind": "wall",
+			"description": "低木の茂る土手の壁",
+			"bounds": { "min": [ -2.5, 0.0, -1.05 ], "max": [ 2.57, 2.55, 1.62 ] },
+			"triangles": 192,
+			"assembly": [
+				{ "node": "Bank", "part": "bank_face", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "TuftA",
+					"part": "board_tuft",
+					"position": [ -1.7, 0, 0.95 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "TuftB",
+					"part": "board_tuft_low",
+					"position": [ 0.5, 0, 1.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "TuftC",
+					"part": "board_tuft",
+					"position": [ 1.9, 0.5, 0.5 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "BushA",
+					"part": "board_bush",
+					"position": [ -1.3, 1.0, 0.1 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				},
+				{
+					"node": "BushB",
+					"part": "board_flower",
+					"position": [ 1.2, 1.05, 0.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				},
+				{
+					"node": "TuftD",
+					"part": "board_tuft",
+					"position": [ 0, 1.15, 0.15 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				}
+			],
+			"animations": [],
+			"surface": 0.9
+		},
+		{
+			"id": "wall_firs",
+			"name": "針葉樹の土手",
+			"memo": "針葉樹の並ぶ土手。森の道の壁になる。",
+			"kind": "wall",
+			"description": "針葉樹の並ぶ土手の壁",
+			"bounds": { "min": [ -3.79, 0.0, -2.79 ], "max": [ 3.49, 7.1, 2.19 ] },
+			"triangles": 192,
+			"assembly": [
+				{ "node": "Bank", "part": "bank_face", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "TuftA",
+					"part": "board_tuft",
+					"position": [ -1.7, 0, 0.95 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "TuftB",
+					"part": "board_tuft_low",
+					"position": [ 0.5, 0, 1.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "TuftC",
+					"part": "board_tuft",
+					"position": [ 1.9, 0.5, 0.5 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "TreeA",
+					"part": "board_fir",
+					"position": [ -1.4, 1.1, -0.4 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "TreeB",
+					"part": "board_fir",
+					"position": [ 1.1, 1.0, -0.2 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "Bush",
+					"part": "board_bush",
+					"position": [ 2.0, 1.0, 0.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				}
+			],
+			"animations": [],
+			"surface": 0.9
+		},
+		{
+			"id": "wall_trees",
+			"name": "並木の土手",
+			"memo": "木の並ぶ土手。森の道の壁になる。",
+			"kind": "wall",
+			"description": "並木のある土手の壁",
+			"bounds": { "min": [ -3.59, 0.0, -2.99 ], "max": [ 3.89, 7.1, 2.09 ] },
+			"triangles": 192,
+			"assembly": [
+				{ "node": "Bank", "part": "bank_face", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "TuftA",
+					"part": "board_tuft",
+					"position": [ -1.7, 0, 0.95 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "TuftB",
+					"part": "board_tuft_low",
+					"position": [ 0.5, 0, 1.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "TuftC",
+					"part": "board_tuft",
+					"position": [ 1.9, 0.5, 0.5 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "TreeA",
+					"part": "board_round",
+					"position": [ -1.2, 1.1, -0.3 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "TreeB",
+					"part": "board_tall",
+					"position": [ 1.5, 1.1, -0.6 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "Bush",
+					"part": "board_bush",
+					"position": [ 0.4, 1.0, 0.1 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				}
+			],
+			"animations": [],
+			"surface": 0.9
+		},
+		{
+			"id": "pillar_bush",
+			"name": "角の低木",
+			"memo": "土手の角に生える低木。柱として置く。",
+			"kind": "pillar",
+			"description": "土手の角の低木",
+			"bounds": { "min": [ -1.05, 0.0, -1.05 ], "max": [ 1.05, 2.5, 1.05 ] },
+			"triangles": 172,
+			"assembly": [
+				{ "node": "Hump", "part": "bank_hump", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Bush",
+					"part": "board_bush",
+					"position": [ 0, 1.0, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				}
+			],
+			"animations": []
+		},
+		{
+			"id": "pillar_tree",
+			"name": "角の太い木",
+			"memo": "土手の角に立つ太い木。柱として置く。",
+			"kind": "pillar",
+			"description": "土手の角に立つ太い木",
+			"bounds": { "min": [ -3.6, 0.0, -3.6 ], "max": [ 3.5, 9.0, 3.3 ] },
+			"triangles": 440,
+			"assembly": [
+				{ "node": "Hump", "part": "bank_hump", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "Trunk", "part": "trunk_big", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Crown1",
+					"part": "board_crown",
+					"position": [ 0.0, 4.9, 0.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown2",
+					"part": "board_crown",
+					"position": [ -1.0, 4.1, 0.5 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown3",
+					"part": "board_crown",
+					"position": [ 0.9, 4.3, 0.7 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown4",
+					"part": "board_crown",
+					"position": [ 0.2, 4.0, -1.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Top",
+					"part": "board_top",
+					"position": [ 0, 5.6, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				}
+			],
+			"animations": []
+		},
+		{
+			"id": "floor_grass",
+			"name": "草の茂る床",
+			"memo": "草の株が生えた草地の床。",
+			"kind": "floor",
+			"description": "草の茂る床",
+			"bounds": { "min": [ -2.59, 0.0, -2.5 ], "max": [ 2.5, 0.4, 2.59 ] },
+			"triangles": 26,
+			"assembly": [
+				{ "node": "Ground", "part": "ground_grass", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Tuft1",
+					"part": "board_tuft_low",
+					"position": [ -1.9, 0, -1.6 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "Tuft2",
+					"part": "board_tuft_low",
+					"position": [ 1.6, 0, -2.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "Tuft3",
+					"part": "board_tuft_low",
+					"position": [ 2.1, 0, 0.9 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "Tuft4",
+					"part": "board_tuft_low",
+					"position": [ -1.2, 0, 1.9 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "Tuft5",
+					"part": "board_tuft_low",
+					"position": [ -2.2, 0, 0.4 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "Tuft6",
+					"part": "board_tuft_low",
+					"position": [ 0.7, 0, 2.2 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				}
+			],
+			"animations": [],
+			"side": "soil_side"
+		},
+		{
+			"id": "floor_path",
+			"name": "小道の床",
+			"memo": "森の中を通る小道の床。",
+			"kind": "floor",
+			"description": "小道の床",
+			"bounds": { "min": [ -2.5, 0.0, -2.5 ], "max": [ 2.59, 0.4, 2.5 ] },
+			"triangles": 10,
+			"assembly": [
+				{ "node": "Ground", "part": "ground_path", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Tuft1",
+					"part": "board_tuft_low",
+					"position": [ -2.1, 0, -1.9 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				},
+				{
+					"node": "Tuft2",
+					"part": "board_tuft_low",
+					"position": [ 2.2, 0, 1.7 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.04, "cycle": 3 }
+				}
+			],
+			"animations": [],
+			"side": "soil_side"
+		},
+		{
+			"id": "outside_big",
+			"name": "外側：太い木",
+			"memo": "マップの外側に並べる、太い木のあるマス。",
+			"kind": "floor",
+			"description": "外側のマス。太い木",
+			"bounds": { "min": [ -3.8, 1.2, -3.8 ], "max": [ 3.68, 10.0, 3.44 ] },
+			"triangles": 426,
+			"assembly": [
+				{ "node": "Ground", "part": "raised_ground", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{ "node": "Trunk", "part": "trunk_old", "position": [ 0, 1.2, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Crown1",
+					"part": "board_crown",
+					"position": [ 0.0, 5.9, 0.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown2",
+					"part": "board_crown",
+					"position": [ -1.2, 5.1, 0.6 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown3",
+					"part": "board_crown",
+					"position": [ 1.08, 5.3, 0.84 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown4",
+					"part": "board_crown",
+					"position": [ 0.24, 5.0, -1.2 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Top",
+					"part": "board_top",
+					"position": [ 0, 6.6, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Bush",
+					"part": "board_bush",
+					"position": [ 1.6, 1.2, 1.4 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				},
+				{
+					"node": "Tuft",
+					"part": "board_tuft",
+					"position": [ -1.6, 1.2, 1.2 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				}
+			],
+			"animations": [],
+			"side": "soil_side"
+		},
+		{
+			"id": "outside_firs",
+			"name": "外側：針葉樹の林",
+			"memo": "マップの外側に並べる、針葉樹の林のマス。",
+			"kind": "floor",
+			"description": "外側のマス。針葉樹の林",
+			"bounds": { "min": [ -3.69, 1.2, -3.39 ], "max": [ 3.59, 7.45, 3.99 ] },
+			"triangles": 144,
+			"assembly": [
+				{ "node": "Ground", "part": "raised_ground", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Fir1",
+					"part": "board_fir",
+					"position": [ -1.3, 1.45, 0.7 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "Fir2",
+					"part": "board_fir",
+					"position": [ 1.2, 1.45, -1.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "Fir3",
+					"part": "board_fir",
+					"position": [ 0.6, 1.22, 1.6 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "Bush4",
+					"part": "board_bush",
+					"position": [ -0.8, 1.22, -1.7 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				}
+			],
+			"animations": [],
+			"side": "soil_side"
+		},
+		{
+			"id": "outside_glade",
+			"name": "外側：低木と草",
+			"memo": "マップの外側に並べる、低木と草のマス。\n木のない、開けた場所になる。",
+			"kind": "floor",
+			"description": "外側のマス。低木と草",
+			"bounds": { "min": [ -2.5, 1.2, -2.5 ], "max": [ 2.57, 2.95, 2.5 ] },
+			"triangles": 148,
+			"assembly": [
+				{ "node": "Ground", "part": "raised_ground", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Flower1",
+					"part": "board_flower",
+					"position": [ -1.0, 1.45, 0.4 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				},
+				{
+					"node": "Bush2",
+					"part": "board_bush",
+					"position": [ 1.4, 1.45, -0.9 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				},
+				{
+					"node": "Tuft3",
+					"part": "board_tuft",
+					"position": [ 0.6, 1.45, 1.5 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "Tuft4",
+					"part": "board_tuft",
+					"position": [ -1.6, 1.22, -1.5 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "Tuft5",
+					"part": "board_tuft",
+					"position": [ 1.9, 1.22, 0.8 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				}
+			],
+			"animations": [],
+			"side": "soil_side"
+		},
+		{
+			"id": "outside_grove",
+			"name": "外側：木立",
+			"memo": "マップの外側に並べる、中くらいの木と低木のマス。",
+			"kind": "floor",
+			"description": "外側のマス。中木と低木",
+			"bounds": { "min": [ -3.49, 1.2, -3.39 ], "max": [ 3.69, 7.45, 3.29 ] },
+			"triangles": 144,
+			"assembly": [
+				{ "node": "Ground", "part": "raised_ground", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Round1",
+					"part": "board_round",
+					"position": [ -1.1, 1.45, -1.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "Tall2",
+					"part": "board_tall",
+					"position": [ 1.3, 1.45, 0.9 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				},
+				{
+					"node": "Bush3",
+					"part": "board_bush",
+					"position": [ 1.2, 1.45, -1.5 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				},
+				{
+					"node": "Tuft4",
+					"part": "board_tuft",
+					"position": [ -1.5, 1.45, 1.4 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				}
+			],
+			"animations": [],
+			"side": "soil_side"
+		},
+		{
+			"id": "ceiling_bough",
+			"name": "頭上の枝葉",
+			"memo": "頭上に張り出す枝葉。隙間から空が見える。\n木立の中の道に使う。",
+			"kind": "ceiling",
+			"description": "頭上に張り出す枝葉。空が見える",
+			"bounds": { "min": [ -3.52, 3.2, -3.82 ], "max": [ 3.62, 6.2, 4.52 ] },
+			"triangles": 12,
+			"assembly": [
+				{
+					"node": "A",
+					"part": "board_bough",
+					"position": [ -0.9, 5.7, -1.2 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.12, "cycle": 5 }
+				},
+				{
+					"node": "B",
+					"part": "board_bough",
+					"position": [ 1.0, 6.0, 0.6 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.12, "cycle": 5 }
+				},
+				{
+					"node": "C",
+					"part": "board_bough",
+					"position": [ -0.4, 6.2, 1.9 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.12, "cycle": 5 }
+				}
+			],
+			"animations": [],
+			"openAbove": true
+		},
+		{
+			"id": "bush",
+			"name": "低木",
+			"memo": "葉の茂った低木。",
+			"kind": "object",
+			"description": "低木",
+			"bounds": { "min": [ -1.05, 0.0, -1.05 ], "max": [ 1.05, 1.5, 1.05 ] },
+			"triangles": 4,
+			"assembly": [
+				{
+					"node": "Bush",
+					"part": "board_bush",
+					"position": [ 0, 0, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				}
+			],
+			"animations": []
+		},
+		{
+			"id": "bush_flower",
+			"name": "花の咲く低木",
+			"memo": "花の咲いた低木。\n緑の多い場所の彩りに使う。",
+			"kind": "object",
+			"description": "花の咲く低木",
+			"bounds": { "min": [ -1.05, 0.0, -1.05 ], "max": [ 1.05, 1.5, 1.05 ] },
+			"triangles": 4,
+			"assembly": [
+				{
+					"node": "Bush",
+					"part": "board_flower",
+					"position": [ 0, 0, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.05, "cycle": 4 }
+				}
+			],
+			"animations": []
+		},
+		{
+			"id": "grass",
+			"name": "草の株",
+			"memo": "置物として置く草の株。",
+			"kind": "object",
+			"description": "草の株",
+			"bounds": { "min": [ -0.92, 0.0, -0.82 ], "max": [ 0.97, 0.9, 0.82 ] },
+			"triangles": 12,
+			"assembly": [
+				{
+					"node": "A",
+					"part": "board_tuft",
+					"position": [ -0.25, 0, 0.1 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "B",
+					"part": "board_tuft",
+					"position": [ 0.3, 0, -0.15 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				},
+				{
+					"node": "C",
+					"part": "board_tuft_low",
+					"position": [ 0, 0, 0.4 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.07, "cycle": 3 }
+				}
+			],
+			"animations": []
+		},
+		{
+			"id": "mushrooms",
+			"name": "キノコの群れ",
+			"memo": "まとまって生えたキノコ。\n木の根元などに置く。",
+			"kind": "object",
+			"description": "キノコの群れ",
+			"bounds": { "min": [ -0.46, 0.0, -0.6 ], "max": [ 0.56, 0.4, 0.46 ] },
+			"triangles": 16,
+			"assembly": [
+				{ "node": "A", "part": "board_mushroom", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ], "facing": "upright" },
+				{ "node": "B", "part": "board_brown", "position": [ 0.4, 0, 0.15 ], "rotation": [ 0, 0, 0 ], "facing": "upright" },
+				{ "node": "C", "part": "board_brown", "position": [ -0.3, 0, 0.3 ], "rotation": [ 0, 0, 0 ], "facing": "upright" },
+				{ "node": "D", "part": "board_mushroom", "position": [ 0.15, 0, -0.4 ], "rotation": [ 0, 0, 0 ], "facing": "upright" }
+			],
+			"animations": []
+		},
+		{
+			"id": "tree_big",
+			"name": "太い木",
+			"memo": "幹の太い大きな木。\n広場の目印に使う。",
+			"kind": "object",
+			"description": "太い木",
+			"bounds": { "min": [ -3.8, 0.0, -3.8 ], "max": [ 3.68, 8.8, 3.44 ] },
+			"triangles": 290,
+			"assembly": [
+				{ "node": "Trunk", "part": "trunk_old", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+				{
+					"node": "Crown1",
+					"part": "board_crown",
+					"position": [ 0.0, 4.7, 0.0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown2",
+					"part": "board_crown",
+					"position": [ -1.2, 3.9, 0.6 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown3",
+					"part": "board_crown",
+					"position": [ 1.08, 4.1, 0.84 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Crown4",
+					"part": "board_crown",
+					"position": [ 0.24, 3.8, -1.2 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				},
+				{
+					"node": "Top",
+					"part": "board_top",
+					"position": [ 0, 5.4, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.1, "cycle": 6 }
+				}
+			],
+			"animations": []
+		},
+		{
+			"id": "tree_fir",
+			"name": "針葉樹",
+			"memo": "先のとがった針葉樹。",
+			"kind": "object",
+			"description": "針葉樹",
+			"bounds": { "min": [ -2.39, 0.0, -2.39 ], "max": [ 2.39, 6.0, 2.39 ] },
+			"triangles": 4,
+			"assembly": [
+				{
+					"node": "Tree",
+					"part": "board_fir",
+					"position": [ 0, 0, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				}
+			],
+			"animations": []
+		},
+		{
+			"id": "tree_round",
+			"name": "丸く茂る木",
+			"memo": "葉が丸く茂った木。",
+			"kind": "object",
+			"description": "丸く茂る木",
+			"bounds": { "min": [ -2.39, 0.0, -2.39 ], "max": [ 2.39, 6.0, 2.39 ] },
+			"triangles": 4,
+			"assembly": [
+				{
+					"node": "Tree",
+					"part": "board_round",
+					"position": [ 0, 0, 0 ],
+					"rotation": [ 0, 0, 0 ],
+					"facing": "upright",
+					"sway": { "amount": 0.14, "cycle": 5.5 }
+				}
+			],
+			"animations": []
+		}
+	],
+	"particles": [],
+	"backdrops": [ "forest_line", "mountains" ],
+	"overlays": [ "leaf_green", "leaf_yellow", "leaf_red", "petal", "snow", "spore" ],
+	"files": {
+		"Models/Backdrop/Textures/forest_line_color.png": "c0d46f19c10c8a0f1f010c3030e5c568b5be26a5c3ad6298f778277301e84103",
+		"Models/Backdrop/Textures/forest_line_normal.png": "d7fae9161af2e352e97b34c6d1c03dbc0f2d28677df19cea785d3570da4588d6",
+		"Models/Backdrop/Textures/mountains_color.png": "5c7873ee08cd9e58d775eaa7ed6f8784beb6912ba309b3aef450f8023c5b6299",
+		"Models/Backdrop/Textures/mountains_normal.png": "69ec4c9203dfacfe1a60600fd534ebee2eafe756b5afd5c8a9d4adb5202abf6e",
+		"Models/Floor/Meshs/ground_grass.mesh.json": "ca29171d63e98f94c2026dd2f1cbcbccf3d3747fdeff50fbb0264d06a1360eba",
+		"Models/Floor/Meshs/ground_path.mesh.json": "41e0bff8084daad85202c6de23a19cb207fa93dc5808dadc99d79be6e9d7a6e6",
+		"Models/Floor/Meshs/raised_ground.mesh.json": "ad9d230854cb6278855ff732b082c4554c66613bc894862992f3c80e5e8e98d8",
+		"Models/Floor/Meshs/soil_side.mesh.json": "0e11e8836124a091fd7a9067fbea9fed7a03fffbb4fe299226d43811aaedf538",
+		"Models/Floor/Textures/grass_ground_color.png": "fba29f1d6dae78627bd0e5da19588f3b16a068ff66b92cfd0f1c81fd633a24a2",
+		"Models/Floor/Textures/grass_ground_normal.png": "2bab989ac21463203f3d5c40767fdcf6325e9a8be9a4020191c10126d9791989",
+		"Models/Floor/Textures/path_ground_color.png": "d90db580eb7416bb2592d20fcf745a4b7df791f20faa22ae6ba258f80a7cbc4f",
+		"Models/Floor/Textures/path_ground_normal.png": "ae1e0f4149dc0339576d188c0375341bf7cfce828f2c23c5e1fb83729c879c6d",
+		"Models/Object/Meshs/board_bough.mesh.json": "ca26edf46c09395c3d39b8c184fb3aa890efb9dfe731eb02bba13da5a9faa611",
+		"Models/Object/Meshs/board_brown.mesh.json": "4a29e2ee423270eb67959a0529582122c765d25fbdec9cacbc7f5298a0c08977",
+		"Models/Object/Meshs/board_bush.mesh.json": "80bd0eb1e2c78e247d5ec63b75b9cc14b71b08b76697f77473da5aba4af555b0",
+		"Models/Object/Meshs/board_crown.mesh.json": "92df0bd4741fc8bbc745368a0329bf9b73db41dc8988314155a830654936f0b5",
+		"Models/Object/Meshs/board_fir.mesh.json": "2ff44d000d26db3ce3520c2500a26d920859db42225078c9768969bcbd340354",
+		"Models/Object/Meshs/board_flower.mesh.json": "4483c325ddc22547c11162cd9ed7fe111167a4a0ec2db8dc3996e4cf6f093e31",
+		"Models/Object/Meshs/board_mushroom.mesh.json": "f66db784751d6e17da08ce666fea46506b685d8f5b2dd47c9feb5404b7ca4a8a",
+		"Models/Object/Meshs/board_round.mesh.json": "ce61955b61c00d07a65092f9a834930035e2eefede9fcf95910d772f39de6b6b",
+		"Models/Object/Meshs/board_tall.mesh.json": "59778cc9e7f5367a908c21bb7126fb1f50c7ab1d1f21269d9c3259bc44a5b36d",
+		"Models/Object/Meshs/board_top.mesh.json": "707cfad95aea34caf7c3c1101ecf3b7ed81ebc4323f8a40e3ee7222c0e19fe06",
+		"Models/Object/Meshs/board_tuft.mesh.json": "f8240d79f79720c82444e6b1b475dc05af2c4157ae823b79357cb82efb26e645",
+		"Models/Object/Meshs/board_tuft_low.mesh.json": "65682dbdc4ecbc92f4be4b26303c68fdb981050f16a2f0bfd51234453c6b46ff",
+		"Models/Object/Meshs/trunk_big.mesh.json": "9dcdba876b6f2c9a976497c074e6c80df071922dd5465f9615e8631970bbd0b1",
+		"Models/Object/Meshs/trunk_old.mesh.json": "998d6ab62b02e7b28b0d414f72cbcc2d96bddf7891e907622e0e1921b428142f",
+		"Models/Object/Textures/bark_color.png": "13d7ba499d326aa2bbda941fdf41cb6e7d32eeee4a16cb041543f17009a083da",
+		"Models/Object/Textures/bark_normal.png": "4470e75e0b95ba1b1a7692a69f0f8aa28e269a632f9f0fba78d13ec1cf6739d7",
+		"Models/Object/Textures/bough_color.png": "d3581f2f5a0fe4be445c3fa26796e075dbd08ecc0c5b3fb0eb8f4270a8eb79bb",
+		"Models/Object/Textures/bough_normal.png": "99ffc41ff97d774525f23456d06a05253b5feed9be90fae6dd19a0868e1a003e",
+		"Models/Object/Textures/bush_color.png": "6dcc49ebd9f771ba0da8bb28d1aa01191d5dc68cc469c773480ca874ffbae6d3",
+		"Models/Object/Textures/bush_flower_color.png": "38260f7f3b65c5d6816a420bc099d5748d2baffe19dc9dd1c31b12e541d1bddb",
+		"Models/Object/Textures/bush_flower_normal.png": "c7f167273b1af1115d7acc1992e9e26582c1726843d8925a6d795422ba3e58f9",
+		"Models/Object/Textures/bush_normal.png": "c7f167273b1af1115d7acc1992e9e26582c1726843d8925a6d795422ba3e58f9",
+		"Models/Object/Textures/crown_color.png": "370193d0f6a51ec9911737caaaad75fa9be4ad9ba9a7e5f9a6cfa93b3625a5a0",
+		"Models/Object/Textures/crown_normal.png": "fec6c9e1406d6f63dcc7e205270a1b853164af591d34829f1b4234e1183e3f97",
+		"Models/Object/Textures/crown_top_color.png": "0226cd77d934ff71cc10ba9979634ba482cf83798a86c7e64b4962c7dc310b3d",
+		"Models/Object/Textures/crown_top_normal.png": "fec6c9e1406d6f63dcc7e205270a1b853164af591d34829f1b4234e1183e3f97",
+		"Models/Object/Textures/grass_tuft_color.png": "aab42fdc4f512451aade5d23718eaf0acce84596cc16349ee4d8d4b983699efc",
+		"Models/Object/Textures/grass_tuft_normal.png": "c7f167273b1af1115d7acc1992e9e26582c1726843d8925a6d795422ba3e58f9",
+		"Models/Object/Textures/mushroom_brown_color.png": "493773c334293bd8112667f2624b615f2581667aa71036457275a5481bf950d7",
+		"Models/Object/Textures/mushroom_brown_normal.png": "af0081431517f9ce11569eeffdd6fbb696a12ec20da46ec26ce1e842c9bef4a1",
+		"Models/Object/Textures/mushroom_color.png": "40f19bb4ca296853ab0b68c7135e180e5c6462507375be38e6fa7e71a8512c44",
+		"Models/Object/Textures/mushroom_normal.png": "8425c880b481c1301beb72c77e9c015a896ae5c8b0dd2b1c417eb733edf9f8c1",
+		"Models/Object/Textures/tree_fir_color.png": "7de81c0f14dded3d6754b8e0b9220d4e3aad576f1c7bb8d1f99c425726540ace",
+		"Models/Object/Textures/tree_fir_normal.png": "439e5987ca8697cb5b59a25a74f2af94f4dd04697ced87bac798b807499b181d",
+		"Models/Object/Textures/tree_round_color.png": "f62aea2970a4861870963e4fc29f76b3fa3bd25b5cda67b54537c98dd6ffe306",
+		"Models/Object/Textures/tree_round_normal.png": "439e5987ca8697cb5b59a25a74f2af94f4dd04697ced87bac798b807499b181d",
+		"Models/Object/Textures/tree_tall_color.png": "f6b53c4a767255d87d25309f4c6c46a443278912978ae4cd999d4e3d1d1d1f68",
+		"Models/Object/Textures/tree_tall_normal.png": "439e5987ca8697cb5b59a25a74f2af94f4dd04697ced87bac798b807499b181d",
+		"Models/Overlay/Textures/leaf_green_color.png": "59c4b6ee4648b66802aaecda13c20d58804f097d84f3c121ae5fbcf181ee22ba",
+		"Models/Overlay/Textures/leaf_green_normal.png": "c30db73c1be571de127546d872c812f03150e1ca73dddbbf3c662abfa20eb643",
+		"Models/Overlay/Textures/leaf_red_color.png": "e930eba86578366f32a7b525bf0986cf1f1c1c1d23641a004183e9ccf9b39773",
+		"Models/Overlay/Textures/leaf_red_normal.png": "c30db73c1be571de127546d872c812f03150e1ca73dddbbf3c662abfa20eb643",
+		"Models/Overlay/Textures/leaf_yellow_color.png": "a83a7027676f6c7273650f5eab47d5dd144fb5e8f44a50a09454e6c3ea90b22e",
+		"Models/Overlay/Textures/leaf_yellow_normal.png": "c30db73c1be571de127546d872c812f03150e1ca73dddbbf3c662abfa20eb643",
+		"Models/Overlay/Textures/petal_color.png": "538f765a0bd94ff71a17ea462a03b8f40097178ab302ab8a7d7d50421fba3b30",
+		"Models/Overlay/Textures/petal_normal.png": "c30db73c1be571de127546d872c812f03150e1ca73dddbbf3c662abfa20eb643",
+		"Models/Overlay/Textures/snow_color.png": "ad3a42185ed992df60de5714a1269627782e13e13fe4202ef3c37815fa6e9053",
+		"Models/Overlay/Textures/snow_normal.png": "05ab8f18a74566086ff67380d6284bcda971a9a6d5c4529270673d84b999c0bf",
+		"Models/Overlay/Textures/spore_color.png": "de34e5aa5acc3d5f642d8c642df7ae816440c58cc7d573a72f55954abe7d8837",
+		"Models/Overlay/Textures/spore_normal.png": "05ab8f18a74566086ff67380d6284bcda971a9a6d5c4529270673d84b999c0bf",
+		"Models/Pole/Meshs/bank_hump.mesh.json": "0d3343aefe75c8b6636b21c71030a5bf4ea18b432eecb0c7bfa6c48532a68bf4",
+		"Models/Wall/Meshs/bank_face.mesh.json": "90a3284190db4a5c87e1eb764636a98090a028456adbdacdfc5d9050df9e084b",
+		"Models/Wall/Textures/bank_soil_color.png": "c04ba7622bc7687c066f404cdd9bbd23dd69c6e0965be72ab4dbcab18b9d8ba8",
+		"Models/Wall/Textures/bank_soil_normal.png": "87e438af6e88600df65bcbe17317cbc0639c430f43d1e540bc37b73608606111"
+	}
+}

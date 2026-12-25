@@ -1,0 +1,59 @@
+{
+	"type": "dungeonAnimation",
+	"formatVersion": 1,
+	"name": "grass_sway",
+	"description": "草が風に揺れる",
+	"target": "grass",
+	"action": "sway",
+	"duration": 4,
+	"loop": true,
+	"stagger": true,
+	"tracks": [
+		{
+			"property": "rotation",
+			"node": "Tuft1",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, -1.8 ], "ease": "Linear" },
+				{ "time": 1.6, "value": [ 0, 0, 4.6 ], "ease": "InOutQuad" },
+				{ "time": 4, "value": [ 0, 0, -1.8 ], "ease": "InOutQuad" }
+			]
+		},
+		{
+			"property": "rotation",
+			"node": "Tuft2",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, -2.1 ], "ease": "Linear" },
+				{ "time": 1.78, "value": [ 0, 0, 5.2 ], "ease": "InOutQuad" },
+				{ "time": 4, "value": [ 0, 0, -2.1 ], "ease": "InOutQuad" }
+			]
+		},
+		{
+			"property": "rotation",
+			"node": "Tuft3",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, -2.3 ], "ease": "Linear" },
+				{ "time": 1.96, "value": [ 0, 0, 5.8 ], "ease": "InOutQuad" },
+				{ "time": 4, "value": [ 0, 0, -2.3 ], "ease": "InOutQuad" }
+			]
+		},
+		{
+			"property": "rotation",
+			"node": "Tuft4",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, -1.8 ], "ease": "Linear" },
+				{ "time": 2.14, "value": [ 0, 0, 4.5 ], "ease": "InOutQuad" },
+				{ "time": 4, "value": [ 0, 0, -1.8 ], "ease": "InOutQuad" }
+			]
+		},
+		{
+			"property": "rotation",
+			"node": "Tuft5",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, -1.7 ], "ease": "Linear" },
+				{ "time": 2.32, "value": [ 0, 0, 4.1 ], "ease": "InOutQuad" },
+				{ "time": 4, "value": [ 0, 0, -1.7 ], "ease": "InOutQuad" }
+			]
+		}
+	],
+	"events": []
+}

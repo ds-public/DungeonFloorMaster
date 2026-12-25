@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>見本 - DungeonFloorMaster ユーザーズマニュアル</title>
+	<link rel="icon" href="../dungeon_floor_master/gui/dungeon_floor_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../dungeon_floor_master/gui/dungeon_floor_master.png" alt="">
+		<strong>DungeonFloorMaster</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で確認して直す</a></li>
+				<li><a href="ai.html">AI にフロアを頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="deploy.html">ゲーム用に書き出す</a></li>
+				<li><a href="samples.html" aria-current="page">見本</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>見本</h1>
+			<p><code>Samples\Dungeon</code> に、石の遺跡の 3 つのフロアと、森のフロアがあります。どれも AI がコマンドで作りました。</p>
+			<pre><code>.\dfm-gui.bat Samples\Dungeon</code></pre>
+			<h2 id="b1">地下1階</h2>
+			<p>祭壇を中心に、東西の通路が巡るフロアです。</p>
+			<figure>
+				<a href="images/floor_1.png"><img src="images/floor_1.png" alt="地下1階の地図"></a>
+				<figcaption>地図。茶色が扉、緑が通り抜けられるアーチや隠し通路</figcaption>
+			</figure>
+			<figure>
+				<a href="images/view_1.png"><img src="images/view_1.png" alt="松明のある通路と扉"></a>
+				<figcaption>グリッド 9,9 から北を見たところ</figcaption>
+			</figure>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>場所</th><th>見どころ</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>10,0 と 17,9</td><td>上りと下りの階段</td></tr>
+						<tr><td>9,12 の北</td><td>祭壇の間。吹き抜け、格子の天井、模様の変わる床、専用の環境ゾーン</td></tr>
+						<tr><td>3,10</td><td>橋</td></tr>
+						<tr><td>16,4</td><td>穴</td></tr>
+						<tr><td>4,8</td><td>アーチの奥が通れる、隠し部屋。床に属性 <code>secret</code> を付けてある</td></tr>
+						<tr><td>15,11 の南</td><td>南からだけ通れる一方通行の壁</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="b2">地下2階</h2>
+			<p>階段の部屋から、穴の部屋、奥の広間を通り、抜け道で最初の部屋へ戻るフロアです。緑に光る胞子が漂っています。</p>
+			<figure>
+				<a href="images/floor_2.png"><img src="images/floor_2.png" alt="地下2階の地図"></a>
+				<figcaption>地図。色の付いた範囲が環境ゾーン</figcaption>
+			</figure>
+			<figure>
+				<a href="images/view_2.png"><img src="images/view_2.png" alt="霧の漂う穴の部屋"></a>
+				<figcaption>グリッド 8,3 から西を見たところ</figcaption>
+			</figure>
+			<figure>
+				<a href="images/view_4.png"><img src="images/view_4.png" alt="光が流れる床と柱"></a>
+				<figcaption>グリッド 8,13 から西を見たところ。光は床の溝を流れ、柱を昇る</figcaption>
+			</figure>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>場所</th><th>見どころ</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>17,9</td><td>上りの階段。地下1階の下り階段とつながる位置にある</td></tr>
+						<tr><td>6,4 と 6,5</td><td>大きな穴に架かる橋。周りには霧を置いてある</td></tr>
+						<tr><td>5,13</td><td>広間の中央の、模様の変わる床</td></tr>
+						<tr><td>5,8 から 5,15</td><td>光が溝を流れ続ける床。広間の中央から四方へ向きを変えて置いてある。広間の 4 本の柱では、光が昇る</td></tr>
+						<tr><td>15,4</td><td>光が中央から四方へ流れる床</td></tr>
+						<tr><td>15,7 の南</td><td>北からだけ通れる一方通行の壁</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="ground">地上</h2>
+			<p>森に囲まれた、屋外の遺跡の庭です。プレビューの上で時間帯を選ぶと、朝、昼、夕、夜が切り替わります。雪が降っています。南東の祠の中だけは、時刻によらず同じ明るさで、雪も降りません。</p>
+			<figure>
+				<a href="images/view_3.png"><img src="images/view_3.png" alt="朝、昼、夕、夜の庭"></a>
+				<figcaption>グリッド 8,3 から北を見たところ。左上から、朝、昼、夕、夜</figcaption>
+			</figure>
+			<h2 id="forest">森</h2>
+			<p>土手と並木に囲まれた小道が、木立と草地をつなぐ、屋外のフロアです。歩ける範囲の外側にも、木や茂みが並びます。葉と草は風で揺れ、画面の手前を木の葉が舞います。</p>
+			<figure>
+				<a href="images/view_5.png"><img src="images/view_5.png" alt="森の草地と小道"></a>
+				<figcaption>左上から、グリッド 3,14 の北、グリッド 3,16 の東、グリッド 13,9 の東、グリッド 9,11 の西（いずれも昼）</figcaption>
+			</figure>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>場所</th><th>見どころ</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>6,1</td><td>南の端。ここから北へ、小道をたどれる</td></tr>
+						<tr><td>3,7、15,11、3,17、16,17、17,4</td><td>太い木のある草地。周りに、低木、草、キノコを置いてある</td></tr>
+						<tr><td>8,3、7,7、10,11 など</td><td>枝葉が頭上に張り出す小道</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="parts">見本のパーツ</h2>
+			<p><code>Samples\Parts</code> の <code>stone_ruins</code> と <code>forest</code> は、DungeonModelMaster で作った石の遺跡と森のパーツセットです。新しいプロジェクトでも使えます。フォルダごと好きな場所へ複製して構いません。中のファイルは直接書き換えず、直すときは DungeonModelMaster で作り直したものと差し替えてください。</p>
+		</main>
+	</div>
+</body>
+</html>

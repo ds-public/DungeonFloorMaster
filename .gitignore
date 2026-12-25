@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# 秘密情報
+.env
+.env.*
+
+# AI が検証作業のために作るファイル。繰り返し使う開発用のものだけを管理する
+/ai_temporary/*
+!/ai_temporary/tests/
+!/ai_temporary/tools/
+!/ai_temporary/requirements-dev.txt
+
+# 作業状態、履歴、個人用の表示設定
+.DungeonFloorMaster/
+
+# Claude Code の、利用者ごとの設定
+/.claude/settings.local.json

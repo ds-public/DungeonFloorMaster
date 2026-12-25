@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>AI にフロアを頼む - DungeonFloorMaster ユーザーズマニュアル</title>
+	<link rel="icon" href="../dungeon_floor_master/gui/dungeon_floor_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../dungeon_floor_master/gui/dungeon_floor_master.png" alt="">
+		<strong>DungeonFloorMaster</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で確認して直す</a></li>
+				<li><a href="ai.html" aria-current="page">AI にフロアを頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="deploy.html">ゲーム用に書き出す</a></li>
+				<li><a href="samples.html">見本</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>AI にフロアを頼む</h1>
+			<p>Claude Code など、コマンドを実行できる AI にフロアの作成を頼めます。ツール自体に AI は入っていません。</p>
+			<h2 id="first">最初の頼み方</h2>
+			<p>ツールの場所、最初に読むもの、データを置く場所、使うパーツセット、フロアのテーマを伝えます。</p>
+			<blockquote>「（このフォルダの場所）\dfm.bat」で、ダンジョンのフロアを作ってください。最初に、同じフォルダの Manual\commands.html を読んで、使い方を確かめてください。<br>プロジェクトは「（データを置く場所）\MyDungeon」に作り、パーツは Samples\Parts\stone_ruins を使います。<br>「地下1階」は 20×20 グリッドの、水の枯れた地下神殿です。入口の階段から中央の祭壇の間まで、遠回りの道と近道を 1 本ずつ作ってください。松明は、曲がり角と扉の近くに置いてください。</blockquote>
+			<p>次のことを伝えると、意図に近いフロアになります。</p>
+			<ul>
+				<li>フロアの大きさと、階段の位置</li>
+				<li>部屋の数と役割、部屋のつながり方</li>
+				<li>行き止まり、一方通行、隠し部屋などの仕掛け</li>
+				<li>明るさや雰囲気、置物の多さ</li>
+			</ul>
+			<h2 id="revise">直してもらう</h2>
+			<p>画面で確かめて、気になったところを言葉で伝えます。</p>
+			<blockquote>今見ている部屋を、もう少し広くして、奥の壁に松明を 2 つ加えてください。ほかの部屋は変えないでください。</blockquote>
+			<ul>
+				<li>「今見ている部屋」「選んでいる壁」で通じます。AI は、画面で開いているフロア、現在地、選択中の場所を読めます。</li>
+				<li>座標でも指せます。地図の下と左の目盛りが X と Y です。</li>
+				<li>画面は開いたままで構いません。AI の変更は、自動で画面に反映されます。AI が読むのは保存した内容だけなので、<strong>頼む前に <kbd>Ctrl</kbd>＋<kbd>S</kbd> で保存してください</strong>。</li>
+				<li>AI の変更が気に入らなければ、<kbd>Ctrl</kbd>＋<kbd>Z</kbd> か、「プロジェクト設定」の「履歴」で戻せます。</li>
+			</ul>
+			<h2 id="ask">「保存していない変更があります」と尋ねられたら</h2>
+			<p>保存していない変更がある間に AI が作業を始めようとすると、画面に確認が出ます。答えるまで、AI は待ちます。</p>
+			<ul>
+				<li><strong>保存して始める</strong>: 変更を保存してから、AI が作業します。</li>
+				<li><strong>保存せずに始める</strong>: 変更は画面から消え、AI は最後に保存した内容から作業します。</li>
+				<li><strong>始めさせない</strong>: AI の作業を断ります。続けたいときは、もう一度 AI に頼んでください。</li>
+			</ul>
+			<p>90 秒答えないと、AI は作業をやめて知らせます。</p>
+			<h2 id="lock">「AI が作業中です」と表示されたら</h2>
+			<p>AI の作業中は、人間は編集できません。地図を見ることと、プレビューを歩くことはできます。作業が終わると元に戻ります。</p>
+			<p>AI が途中で止まったときは、「強制解除」を押すと編集できます。その後、AI は作業を始め直すまで、データを変更できません。</p>
+		</main>
+	</div>
+</body>
+</html>

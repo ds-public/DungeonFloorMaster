@@ -5,13 +5,14 @@ import sys
 import traceback
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, QTimer
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from ..errors import ToolError
 from ..files import STATE, project as projects
 from . import placement, theme
+from .preferences import preferences
 from .preview import surface
 from .session import Session
 from .tips import Tips
@@ -68,7 +69,7 @@ def main(argv=None):
 	surface()
 	separate()
 	app = QApplication(sys.argv[:1])
-	settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "DungeonFloorMaster", "DungeonFloorMaster")
+	settings = preferences()
 	prepare(app, settings.value("theme", theme.DEFAULT, str))
 	Tips.enabled = settings.value("tips", True, bool)
 	place = {}

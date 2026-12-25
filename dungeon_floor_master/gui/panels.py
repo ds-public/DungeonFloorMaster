@@ -6,7 +6,7 @@ from dungeon_kit import daytime
 from dungeon_kit.render import Renderer
 from PySide6.QtCore import QMimeData, QPoint, QPointF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QDrag, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
-from PySide6.QtWidgets import QCheckBox, QColorDialog, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 from ..errors import ToolError
 from ..files import history
@@ -16,6 +16,7 @@ from ..preview.library import Library
 from . import theme, tips
 from .fields import Choice, Decimal, Whole
 from .dialogs import FACES, KINDS, PLACES, PartDialog, ask, buttons, loops
+from .qt_dialogs import ColorDialog
 from .session import CARRY, NONE, STAIRS, SWAPS
 
 ICON = 48
@@ -856,7 +857,7 @@ class ColorButton(QPushButton):
 		self.setStyleSheet(f"background: {color}; color: {'black' if QColor(color).lightness() > 130 else 'white'};")
 
 	def _ask(self):
-		found = QColorDialog.getColor(QColor(self.color), self, "色")
+		found = ColorDialog.getColor(QColor(self.color), self, "色")
 		if found.isValid():
 			self.changed(found.name().upper())
 

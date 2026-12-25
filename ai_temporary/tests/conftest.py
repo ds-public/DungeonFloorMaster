@@ -35,6 +35,20 @@ def put_set(folder, **options):
 	return folder
 
 
+@pytest.fixture(scope="session", autouse=True)
+def isolated_session(tmp_path_factory):
+	"""試験の後始末で遅れて閉じる画面も、利用者の設定に書かないようにする。"""
+	with pytest.MonkeyPatch.context() as patch:
+		patch.setenv("DFM_SYSTEM", str(tmp_path_factory.mktemp("session") / ".system"))
+		yield
+
+
+@pytest.fixture(autouse=True)
+def isolated_system(tmp_path_factory, monkeypatch):
+	"""利用者の設定を読み書きしない。"""
+	monkeypatch.setenv("DFM_SYSTEM", str(tmp_path_factory.mktemp("system") / ".system"))
+
+
 @pytest.fixture
 def parts(tmp_path):
 	return put_set(tmp_path / "sets" / "test_set")

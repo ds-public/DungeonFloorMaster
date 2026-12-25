@@ -4,13 +4,14 @@ import argparse
 import math
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget
 
 from ..errors import ToolError
 from ..files import project as projects
 from ..floor import inspect, model, operations
 from . import theme, tips
 from .fields import Choice, Decimal, Whole
+from .qt_dialogs import FileDialog
 from .session import STAIRS
 
 FACES = {"north": "北", "east": "東", "south": "南", "west": "西"}
@@ -65,7 +66,7 @@ def ask(parent, title, text, value=""):
 
 
 def ask_folder(parent, title, start=""):
-	return QFileDialog.getExistingDirectory(parent, title, str(start)) or None
+	return FileDialog.getExistingDirectory(parent, title, str(start)) or None
 
 
 class OperationDialog(QDialog):

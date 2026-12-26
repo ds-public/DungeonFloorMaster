@@ -1,23 +1,21 @@
-"""左右の領域（フロアの一覧、スロットの一覧、選択中の内容）と、フロア設定（フロア、環境）、プロジェクト設定の「履歴」の中身。"""
+"""左右の領域（フロアの一覧、スロットの一覧、選択中の内容）と、フロア設定、プロジェクト設定の「履歴」の中身。"""
 
 import os
 
-from dungeon_kit import daytime
 from dungeon_kit.render import Renderer
-from PySide6.QtCore import QMimeData, QPoint, QPointF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QMimeData, QPoint, QPointF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QCursor, QDrag, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
-from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 from ..errors import ToolError
 from ..files import history
 from ..floor.fields import NAME_LIMIT
-from ..floor import cells, environment, family, inspect, model, operations, screen
+from ..floor import cells, environment, family, inspect, model, operations
 from ..preview import plan, thumbs
 from ..preview.library import Library
 from . import theme, tips
 from .fields import Choice, Decimal, Whole
-from .dialogs import FACES, KINDS, PLACES, ChangeSet, NewFloor, PartDialog, ask, buttons, loops
-from .qt_dialogs import ColorDialog
+from .dialogs import FACES, KINDS, PLACES, ChangeSet, NewFloor, PartDialog, ask, loops
 from .session import CARRY, NONE, STAIRS, SWAPS
 
 ICON = 48
@@ -25,17 +23,7 @@ ROLE = Qt.ItemDataRole.UserRole
 ANCHORS = {"floor": "床", "ceiling": "天井", **{k: v + "の壁" for k, v in FACES.items()}}
 AXES = {"x": "X（壁に沿った水平）", "y": "Y（上下）", "z": "Z（壁の法線）"}
 SOURCES = {"ai": "AI", "human": "人間", "outside": "ツールの外"}
-GROUPS = {"light": "カンテラ", "ambient": "環境光", "sun": "太陽と月（天井のない場所）", "fog": "フォグ", "sky": "空", "tone": "画面全体の色味", "screen": "画面全体の演出（内容は「フロア」）"}
-ITEMS = {
-	"on": "使う", "kind": "種類", "color": "色", "power": "強さ", "range": "届く距離（m）", "angle": "広がり（度）", "offset": "右、上、前へのずれ（m）", "start": "始まり（m）", "end": "終わり（m）",
-	"top": "天頂の色", "horizon": "地平の色", "darkStart": "闇の始まり（m）", "darkEnd": "闇の終わり（m）",
-	"yaw": "方角（北 0、右回り）", "pitch": "高さ（度）", "reach": "見える距離の倍率", "mist": "霞の濃さ", "tint": "掛ける色", "layers": "背景の絵",
-	"saturation": "鮮やかさ", "brightness": "明るさ", "contrast": "明暗の差",
-	"texture": "絵", "bottom": "下端の高さ", "repeat": "1 周の繰り返し", "turn": "回す角度（度）", "haze": "フォグの色の割合", "far": "山などの遠景",
-}
-CHOICES = {"point": "全方向", "spot": "前方", "dark": "闇", "sky": "空", "backdrop": "空と背景の絵"}
 TIMES = {"morning": "朝", "day": "昼", "evening": "夕", "night": "夜"}
-TIME = {"custom": "カスタム（時刻によらない）", "clock": "ゲームの時刻に従う", **{k: v + "に固定" for k, v in TIMES.items()}}
 
 
 def slim(widget):
@@ -76,6 +64,13 @@ def part_text(session, kind, number):
 		return f"{number}　" + ({"floor": "穴", "ceiling": "吹き抜け"}.get(kind, "なし") if number == 0 else "")
 	text = " + ".join(part_name(session, n) for n in (entry["part"], entry.get("door")) if n)
 	return f"{number}　{text}" + ("" if session.project.parts.find(entry["part"]) or kind == "prop" and session.view.props[number] == "effect" else "（見つかりません）")
+
+
+def airs(session):
+	"""今のフロアで選べる環境の (識別名, 表示用の名前, 説明)。番号の順に並べる。"""
+	floor, parts = session.floor, session.project.parts
+	known = environment.known(floor, parts)
+	return [(i, known[i]["name"], known[i].get("memo", "")) if i in known else (i, f"{i}（見つかりません）", "") for i in environment.listing(floor, parts)]
 
 
 class Section(QWidget):
@@ -544,7 +539,7 @@ class SlotList(QWidget):
 		turn = {"floor": f"向き {session.turn * 90} 度（T で回す）", "ceiling": f"向き {session.turn * 90} 度（T で回す）", "stairs": f"進む向き {FACES[model.WALLS[session.turn]]}（T で回す）", "prop": "プレビューの床、天井、壁へドラッグすると、その場所に置く。丸い印へドラッグすると、その置物に付ける", "zone": "プレビューへドラッグすると、プレイヤーのいるグリッドの環境を差し替える"}
 		self.hint.setText(turn.get(session.tool, ""))
 		self.hint.setVisible(session.tool in turn)
-		state = None if session.floor is None else (kind, session.tool == "stairs", repr(session.floor.environments if kind == "zone" else session.floor.slots[kind]))
+		state = None if session.floor is None else (kind, session.tool == "stairs", repr(airs(session) if kind == "zone" else session.floor.slots[kind]))
 		if force or state != getattr(self, "state", 0):
 			self.state, self.shown = state, kind
 			self._fill(kind)
@@ -563,8 +558,8 @@ class SlotList(QWidget):
 			if session.floor is None:
 				return
 			if kind == "zone":
-				for i, zone in enumerate(session.floor.environments):
-					self._item(i, f"{i}　{zone['name']}", swatch(plan.ZONES[(i - 1) % len(plan.ZONES)] if i else plan.GROUND), zone.get("memo", ""))
+				for i, (name, text, memo) in enumerate(airs(session)):
+					self._item(i, f"{i}　{text}", swatch(plan.ZONES[(i - 1) % len(plan.ZONES)] if i else plan.GROUND), "\n".join(filter(None, (name, memo))))
 				return
 			if kind != "prop":
 				self._item(0, part_text(session, kind, 0), QIcon())
@@ -588,7 +583,12 @@ class SlotList(QWidget):
 
 	def _menu(self, pos):
 		item, kind = self.list.itemAt(pos), self.kind()
-		if item is None or kind == "zone" or item.data(ROLE) == NONE or item.data(ROLE) == 0 and kind != "prop" or self.session.locked:
+		if item and kind == "zone" and not self.session.locked:
+			menu = self.zone_menu(item.data(ROLE))
+			if menu:
+				menu.exec(self.list.mapToGlobal(pos))
+			return
+		if item is None or item.data(ROLE) == NONE or item.data(ROLE) == 0 and kind != "prop" or self.session.locked:
 			return
 		i, menu = item.data(ROLE), QMenu(self)
 		menu.addAction("パーツの差し替え…", lambda: self.assign(i))
@@ -596,6 +596,21 @@ class SlotList(QWidget):
 		menu.addAction("空にする", lambda: self.session.edit(("slot clear", {"kind": kind, "number": i})))
 		tips.describe_menu(menu, tips.SLOT_MENU)
 		menu.exec(self.list.mapToGlobal(pos))
+
+	def zone_menu(self, number):
+		"""番号の環境を、ほかの環境に差し替えるメニュー。まだ使っていない番号にはない。"""
+		session = self.session
+		if number >= len(session.floor.environments):
+			return None
+		menu = QMenu(self)
+		inner = menu.addMenu("環境の差し替え")
+		for name, text, memo in airs(session):
+			if name != session.floor.environments[number] and name in environment.known(session.floor, session.project.parts):
+				action = inner.addAction(text, lambda name=name: session.edit(("environment use", {"index": number, "id": name})))
+				action.setToolTip("\n".join(filter(None, (name, memo))))
+		inner.setEnabled(bool(inner.actions()))
+		tips.describe_menu(menu, tips.SLOT_MENU)
+		return menu
 
 	def assign(self, number):
 		if self.session.floor and not self.session.locked and (number or self.kind() == "prop"):
@@ -1004,398 +1019,8 @@ class SelectionPanel(QWidget):
 			self.form.labelForField(w).setText(text)
 
 
-class ColorButton(QPushButton):
-	def __init__(self, changed):
-		super().__init__()
-		self.changed = changed
-		self.clicked.connect(self._ask)
-
-	def set(self, color):
-		self.color = color
-		self.setText(color)
-		self.setStyleSheet(f"background: {color}; color: {'black' if QColor(color).lightness() > 130 else 'white'};")
-
-	def _ask(self):
-		found = ColorDialog.getColor(QColor(self.color), self, "色")
-		if found.isValid():
-			self.changed(found.name().upper())
-
-
-class LayerDialog(QDialog):
-	"""背景の絵の 1 枚の設定。"""
-
-	def __init__(self, parent, layer, names):
-		super().__init__(parent)
-		self.setWindowTitle("背景の絵")
-		self.values = environment.full_layer(layer)
-		form = QFormLayout(self)
-		self.texture = Choice()
-		self.texture.addItems(names if self.values["texture"] in names or not self.values["texture"] else [self.values["texture"], *names])
-		self.texture.setCurrentIndex(max(0, self.texture.findText(self.values["texture"])))
-		tips.put(self.texture, tips.LAYER["texture"])
-		form.addRow(ITEMS["texture"], self.texture)
-		self.values["texture"] = self.texture.currentText()
-		self.texture.textActivated.connect(lambda v: self._put("texture", v))
-		for key, (kind, _, limit) in environment.LAYER.items():
-			if kind == "flag":
-				field = QCheckBox("高さを、地平からの角度（度）で決める", checked=self.values[key])
-				field.toggled.connect(lambda v, k=key: self._put(k, v))
-			elif kind == "color":
-				field = ColorButton(lambda v, k=key: (self._put(k, v), self.color.set(v)))
-				field.set(self.values[key])
-				self.color = field
-			elif kind in ("number", "integer"):
-				field = number(*limit, .05 if limit[1] <= 1 else 1, 0 if kind == "integer" else 2)
-				field.setValue(self.values[key])
-				field.valueChanged.connect(lambda v, k=key: self._put(k, plain(round(v, 2))))
-			else:
-				continue
-			tips.put(field, tips.LAYER[key])
-			form.addRow({"top": "上端の高さ", "repeat": "1 周の繰り返し（0 は自動）"}.get(key, ITEMS[key]), field)
-		form.addRow(buttons(self))
-		tips.describe(self)
-
-	def _put(self, key, value):
-		self.values[key] = value
-
-
-class LayerList(QWidget):
-	"""背景の絵の一覧。奥から順に並べる。"""
-
-	def __init__(self, names, changed):
-		super().__init__()
-		self.names, self.changed, self.layers = names, changed, []
-		self.items = QListWidget()
-		self.items.setFixedHeight(84)
-		self.items.itemDoubleClicked.connect(self.edit)
-		line = QHBoxLayout()
-		for text, run in (("追加", self.add), ("設定…", self.edit), ("奥へ", self.back), ("削除", self.remove)):
-			line.addWidget(QPushButton(text, clicked=lambda _=False, run=run: run()))
-		box = QVBoxLayout(self)
-		box.setContentsMargins(0, 0, 0, 0)
-		box.addWidget(self.items)
-		box.addLayout(line)
-		tips.describe(self, tips.LAYERS)
-		tips.put(self.items, tips.LAYER_LIST)
-
-	def show_layers(self, layers):
-		row, self.layers = self.items.currentRow(), [environment.full_layer(v) for v in layers]
-		self.items.clear()
-		self.items.addItems([f"{v['texture'].partition('/')[2]}　{v['bottom']}～{v['top']} {'度' if v['far'] else 'm'}" for v in self.layers])
-		self.items.setCurrentRow(min(max(0, row), len(self.layers) - 1))
-
-	def _ask(self, layer):
-		dialog = LayerDialog(self, layer, self.names())
-		return dialog.values if dialog.exec() and dialog.values["texture"] else None
-
-	def add(self):
-		if len(self.layers) < environment.LAYERS:
-			found = self._ask({})
-			if found:
-				self.changed([*self.layers, found])
-
-	def edit(self, *_):
-		row = self.items.currentRow()
-		if row >= 0:
-			found = self._ask(self.layers[row])
-			if found:
-				self.changed([*self.layers[:row], found, *self.layers[row + 1:]])
-
-	def back(self):
-		row = self.items.currentRow()
-		if row > 0:
-			layers = list(self.layers)
-			layers[row - 1:row + 1] = layers[row], layers[row - 1]
-			self.items.setCurrentRow(row - 1)
-			self.changed(layers)
-
-	def remove(self):
-		row = self.items.currentRow()
-		if row >= 0:
-			self.changed(self.layers[:row] + self.layers[row + 1:])
-
-
-class ZonePanel(QWidget):
-	"""環境の設定。項目は environment.SPEC から作る。
-
-	「変える設定」で時間帯を選ぶと、同じ入力欄で、その時間帯だけの値を変えられる。
-	"""
-
-	def __init__(self, session):
-		super().__init__()
-		self.session, self.fields, self.waiting, self.seen = session, {}, {}, None
-		self.index = Choice()
-		self.index.activated.connect(self.load)
-		self.name = QLineEdit(maxLength=64)
-		self.id, self.memo = QLineEdit(maxLength=64), QLineEdit(maxLength=environment.MEMO_LIMIT)
-		self.texts = {"id": self.id, "name": self.name, "memo": self.memo}
-		for key, field in self.texts.items():
-			field.editingFinished.connect(lambda k=key, w=field: self._set(k, w.text()) if w.text() != self._zone().get(k, "") else None)
-		# 値を続けて変えたときは、1 件の変更にまとめる
-		self.timer = QTimer(self, singleShot=True, interval=150, timeout=self.apply)
-		line = QHBoxLayout()
-		line.addWidget(self.index, 1)
-		self.more = QPushButton("追加…", clicked=self.add)
-		line.addWidget(self.more)
-		self.delete = QPushButton("削除", clicked=self.remove)
-		line.addWidget(self.delete)
-		box = QVBoxLayout(self)
-		box.addLayout(line)
-		form = QFormLayout()
-		form.addRow("識別子", self.id)
-		form.addRow("名前", self.name)
-		form.addRow("説明", self.memo)
-		self.time, self.part = Choice(), Choice()
-		for k, v in TIME.items():
-			self.time.addItem(v, k)
-		self.time.activated.connect(lambda _: self._set("time", self.time.currentData(), True))
-		self.part.addItem("カスタム（全時間帯の元）", "")
-		for k, v in TIMES.items():
-			self.part.addItem(v, k)
-		self.part.activated.connect(self._turn)
-		form.addRow("時間帯", self.time)
-		form.addRow("変える設定", self.part)
-		box.addLayout(form)
-		for group, items in environment.SPEC.items():
-			frame = QGroupBox(GROUPS[group])
-			form = QFormLayout(frame, rowWrapPolicy=QFormLayout.RowWrapPolicy.WrapLongRows)
-			for key, (kind, _, limit) in items.items():
-				form.addRow(ITEMS[key], self._field(f"{group}.{key}", kind, limit))
-			box.addWidget(frame)
-		box.addStretch()
-		session.floorOpened.connect(self.load)
-		session.floorChanged.connect(self.load)
-		session.selectionChanged.connect(self._follow)
-		self.load()
-		self._follow()
-
-	def describe(self):
-		tips.describe(self, fields=tips.ZONE_FIELDS)
-		for path, (_, parts, back) in self.fields.items():
-			tips.put(back, tips.RESTORE)
-			for part in parts:
-				tips.put(part, tips.ZONE[path])
-
-	def _field(self, path, kind, limit):
-		"""値の入力と、0 番と同じに戻すボタン。"""
-		if kind == "flag":
-			field = QCheckBox()
-			field.toggled.connect(lambda v: self._set(path, v))
-			show, parts = field.setChecked, [field]
-		elif kind == "choice":
-			field = Choice()
-			for v in limit:
-				field.addItem(CHOICES[v], v)
-			field.activated.connect(lambda _: self._set(path, field.currentData()))
-			show, parts = lambda v: field.setCurrentIndex(field.findData(v)), [field]
-		elif kind == "color":
-			field = ColorButton(lambda v: self._set(path, v))
-			show, parts = field.set, [field]
-		elif kind == "number":
-			field = number(*limit, .1 if limit[1] <= 20 else 1, 2, lambda v: self._set(path, plain(v)))
-			show, parts = field.setValue, [field]
-		elif kind == "layers":
-			field = LayerList(lambda: [n for n in self.session.project.parts.textures or () if self.session.usable(n)], lambda v: self._set(path, v))
-			show, parts = field.show_layers, [field]
-		else:
-			parts = [number(*limit, .1, 2, lambda _: self._set(path, [plain(w.value()) for w in parts])) for _ in range(3)]
-			show = lambda v: [w.setValue(i) for w, i in zip(parts, v)]
-		back = QPushButton("戻す", clicked=lambda: self._set(path, None))
-		back.setMaximumWidth(48)
-		self.fields[path] = show, parts, back
-		out = QWidget()
-		line = QHBoxLayout(out)
-		line.setContentsMargins(0, 0, 0, 0)
-		for w in parts:
-			line.addWidget(w, 1)
-		line.addWidget(back)
-		return out
-
-	def _zone(self):
-		return self.session.floor.environments[max(0, self.index.currentIndex())]
-
-	def _follow(self):
-		"""グリッドを選び直したら、そのグリッドの環境を表示する。編集しただけでは切り替えない。"""
-		session = self.session
-		if session.floor and session.rect and self.seen != (session.name, session.rect):
-			self.seen = session.name, list(session.rect)
-			self.show_zone(session.floor.grid["zone"][session.rect[1]][session.rect[0]])
-
-	def show_zone(self, index):
-		if self.index.currentIndex() != index:
-			self.apply()
-			self.index.setCurrentIndex(index)
-			self.load()
-
-	def _turn(self, *_):
-		"""変える時間帯を選び直す。"""
-		self.apply()
-		if self.part.currentData():
-			self.session.set_clock(self.part.currentData())
-		self.load()
-
-	def load(self, *_):
-		floor = self.session.floor
-		self.setEnabled(floor is not None and not self.session.locked)
-		if floor is None or self.waiting:
-			return
-		index = min(max(0, self.index.currentIndex()), len(floor.environments) - 1)
-		with quiet(self.index):
-			self.index.clear()
-			self.index.addItems([f"{i}　{z['name']}" for i, z in enumerate(floor.environments)])
-			self.index.setCurrentIndex(index)
-		self.delete.setEnabled(index > 0)
-		for key, field in self.texts.items():
-			field.setText(floor.environments[index].get(key, ""))
-			# 長い文は、先頭から見せる
-			field.setCursorPosition(0)
-		full, own = environment.resolve(floor.environments, index), floor.environments[index]
-		with quiet(self.time):
-			self.time.setCurrentIndex(self.time.findData(full["time"]))
-		time = self.part.currentData()
-		if time:
-			# その時間帯の、実際に使う値を見せる。変えた項目だけ、戻せるようにする
-			own = own.get("times", {}).get(time, {})
-			values = [daytime.PRESETS[time], full["times"].get(time, {})]
-			for source in values:
-				for group, items in source.items():
-					full[group].update(items)
-		for path, (show, parts, back) in self.fields.items():
-			group, _, key = path.partition(".")
-			with quiet(*parts):
-				show(full[group][key])
-			back.setEnabled(key in own.get(group, {}) if index or time else full[group][key] != environment.SPEC[group][key][1])
-
-	def _set(self, path, value, whole=False):
-		time = "" if whole or path in self.texts else self.part.currentData()
-		self.waiting[f"times.{time}.{path}" if time else path] = value
-		self.timer.start()
-
-	def apply(self):
-		self.timer.stop()
-		items, self.waiting = self.waiting, {}
-		if items and self.session.edit(("environment set", {"index": self.index.currentIndex(), "items": items})) is None:
-			self.load()
-
-	def add(self):
-		name = ask(self, "環境の追加", "名前")
-		# 識別子は仮に付け、後から変えられるようにする
-		used = [z["id"] for z in self.session.floor.environments]
-		if name and self.session.edit(("environment add", {"id": environment.free_id(used, f"environment_{len(used)}"), "items": {"name": name}})):
-			self.show_zone(len(self.session.floor.environments) - 1)
-
-	def remove(self):
-		self.session.edit(("environment remove", {"index": self.index.currentIndex()}))
-
-
-class ScreenBox(QGroupBox):
-	"""画面全体の演出。値を続けて変えたときは、1 件の変更にまとめる。"""
-
-	MOTIONS = {"leaf": "葉（揺れながら落ちる）", "snow": "雪（まっすぐ落ちる）", "spore": "胞子（漂って明滅する）"}
-	ITEMS = {"density": "見える数", "size": "大きさ（奥、手前）", "speed": "速さ", "wind": "横へ流す（負で左）", "color": "掛ける色", "glow": "光らせる強さ"}
-
-	def __init__(self, session):
-		super().__init__("画面全体の演出", checkable=True)
-		self.session, self.fields, self.waiting = session, {}, {}
-		self.timer = QTimer(self, singleShot=True, interval=150, timeout=self.apply)
-		self.toggled.connect(self._switch)
-		self.pictures = QListWidget()
-		self.pictures.setFixedHeight(112)
-		self.pictures.itemChanged.connect(self._pick)
-		self.motion = Choice()
-		for k, v in self.MOTIONS.items():
-			self.motion.addItem(v, k)
-		self.motion.activated.connect(self._move)
-		form = QFormLayout(self, rowWrapPolicy=QFormLayout.RowWrapPolicy.WrapLongRows)
-		form.addRow("絵", self.pictures)
-		form.addRow("動かし方", self.motion)
-		for key, (kind, limit) in screen.SPEC.items():
-			if kind == "color":
-				field = ColorButton(lambda v, k=key: self._set(k, v))
-				self.fields[key] = field.set, [field]
-			elif kind == "pair":
-				pair = [number(*limit, .005, 3, lambda _, k=key: self._set(k, [plain(round(w.value(), 3)) for w in self.fields[k][1]])) for _ in range(2)]
-				self.fields[key] = lambda v, pair=pair: [w.setValue(i) for w, i in zip(pair, v)], pair
-			else:
-				field = number(*limit, .1, 0 if kind == "integer" else 2, lambda v, k=key: self._set(k, plain(round(v, 2))))
-				self.fields[key] = field.setValue, [field]
-			row = QHBoxLayout()
-			for w in self.fields[key][1]:
-				row.addWidget(w)
-			form.addRow(self.ITEMS[key], row)
-
-	def describe(self):
-		tips.put(self, tips.SCREEN_TITLE)
-		tips.put(self.pictures, tips.SCREEN["pictures"])
-		tips.put(self.motion, tips.SCREEN["motion"])
-		for key, (_, parts) in self.fields.items():
-			for part in parts:
-				tips.put(part, tips.SCREEN[key])
-
-	def _names(self):
-		"""選べる絵。使っているものは、見つからなくても並べる。"""
-		value = self.session.floor.screen
-		return list(dict.fromkeys([*(value["texture"] if value else ()), *filter(self.session.usable, self.session.project.parts.overlays)]))
-
-	def _switch(self, on):
-		self.timer.stop()
-		self.waiting = {}
-		if not on:
-			self.session.edit(("screen", {"clear": True}))
-		elif self._names():
-			self.session.edit(("screen", {"texture": self._names()[:1], "motion": "leaf"}))
-		else:
-			self.session.notice.emit("画面に降らせる絵が、このフロアのパーツセットにありません")
-		self.load()
-
-	def _pick(self, _):
-		rows = [self.pictures.item(i) for i in range(self.pictures.count())]
-		self._set("texture", [r.data(ROLE) for r in rows if r.checkState() == Qt.CheckState.Checked])
-
-	def _move(self, _):
-		"""ほかの入力欄も合う値に変わるため、すぐに反映する。"""
-		self._set("motion", self.motion.currentData())
-		self.apply()
-
-	def _set(self, key, value):
-		self.waiting[key] = value
-		self.timer.start()
-
-	def apply(self):
-		self.timer.stop()
-		items, self.waiting = self.waiting, {}
-		if items and self.session.floor.screen:
-			self.session.edit(("screen", items))
-			self.load()
-
-	def load(self):
-		if self.waiting:
-			return
-		value, names = self.session.floor.screen, self._names()
-		with quiet(self, self.pictures, self.motion, *(w for _, parts in self.fields.values() for w in parts)):
-			self.setChecked(bool(value))
-			# 並びが変わらなければ作り直さず、選んでいる行を保つ
-			if [self.pictures.item(i).data(ROLE) for i in range(self.pictures.count())] != sorted(names):
-				self.pictures.clear()
-				for name in sorted(names):
-					item = QListWidgetItem()
-					item.setData(ROLE, name)
-					self.pictures.addItem(item)
-			for i in range(self.pictures.count()):
-				item = self.pictures.item(i)
-				path = item.data(ROLE)
-				found = (self.session.project.parts.textures or {}).get(path) or {}
-				item.setText(found.get("name") or path)
-				item.setToolTip("\n".join(filter(None, (path, found.get("name"), found.get("memo")))))
-				item.setCheckState(Qt.CheckState.Checked if value and item.data(ROLE) in value["texture"] else Qt.CheckState.Unchecked)
-			full = value or screen.full({"texture": [], "motion": "leaf"})
-			self.motion.setCurrentIndex(self.motion.findData(full["motion"]))
-			for key, (show, _) in self.fields.items():
-				show(full[key])
-
-
 class FloorPanel(QWidget):
-	"""フロアの名前、パーツセット、大きさ、つながり、上の段の壁、説明。"""
+	"""フロアの名前、パーツセット、基本の環境、大きさ、つながり、上の段の壁、説明。"""
 
 	def __init__(self, session):
 		super().__init__()
@@ -1439,6 +1064,9 @@ class FloorPanel(QWidget):
 		form.addRow("フロア名", named)
 		form.addRow(self.notice)
 		form.addRow("パーツセット", used)
+		self.air = Choice()
+		self.air.activated.connect(lambda _: self.session.edit(("environment use", {"index": 0, "id": self.air.currentData()})))
+		form.addRow("基本の環境", self.air)
 		form.addRow("フロアサイズ", size)
 		for box in self.loops.values():
 			form.addRow(box)
@@ -1448,16 +1076,12 @@ class FloorPanel(QWidget):
 			around.addWidget(w, stretch)
 		form.addRow("外側に並べる床", around)
 		form.addRow("説明", self.description)
-		self.screen = ScreenBox(session)
-		self.screen.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
-		form.addRow(self.screen)
 		session.floorOpened.connect(self.load)
 		session.floorChanged.connect(self.load)
 		self.load()
 
 	def describe(self):
 		tips.describe(self, tips.FLOOR, fields=tips.FLOOR_FIELDS)
-		self.screen.describe()
 
 	def _set(self, items):
 		self.session.edit(("floor set", {"items": items}))
@@ -1509,7 +1133,7 @@ class FloorPanel(QWidget):
 		self.setEnabled(floor is not None and not self.session.locked)
 		if floor is None:
 			return
-		with quiet(self.name, self.width_, self.height_, *self.loops.values(), self.upper, self.outside, self.seed, self.description):
+		with quiet(self.name, self.width_, self.height_, *self.loops.values(), self.air, self.upper, self.outside, self.seed, self.description):
 			self.part_set.setText(self.session.project.parts.set_label(floor.part_set) if floor.part_set else "（なし）")
 			# ほかの項目を変えたときに、入力の途中の名前と大きさを消さない
 			known = (self.session.name, floor.id), (self.session.name, floor.width, floor.height)
@@ -1521,6 +1145,11 @@ class FloorPanel(QWidget):
 			self.known = known
 			for k, box in self.loops.items():
 				box.setChecked(floor.loop[k])
+			self.air.clear()
+			for i, (name, text, memo) in enumerate(airs(self.session)):
+				self.air.addItem(text, name)
+				self.air.setItemData(i, "\n".join(filter(None, (name, memo))), Qt.ItemDataRole.ToolTipRole)
+			self.air.setCurrentIndex(0)
 			self.upper.clear()
 			self.upper.addItem("0　なし", 0)
 			for i, entry in enumerate(floor.slots["wall"]):
@@ -1531,7 +1160,6 @@ class FloorPanel(QWidget):
 			self.seed.setValue(floor.outside["seed"] if floor.outside else 1)
 			self.description.setText(floor.description)
 		self._check()
-		self.screen.load()
 
 
 class HistoryPanel(QWidget):

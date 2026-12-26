@@ -10,14 +10,23 @@ import zlib
 
 import pytest
 from conftest import ROOT, put_set
+from dungeon_kit import daytime
 from test_editing import SLOTS, randomize
 
 from dungeon_floor_master.errors import ToolError
-from dungeon_floor_master.floor import binary, model, screen
+from dungeon_floor_master.files import deploy
+from dungeon_floor_master.floor import binary, environment, model
 
 
-def without_description(floor):
-	return {**floor.to_json(), "description": ""}
+def airs(floor):
+	"""番号ごとに違う環境を持たせた、組み込み用の (環境, 演出)。奇数番だけに、2 種類の演出を付ける。"""
+	made = [{"id": e, "name": f"{e} の名前", "memo": "説明", "time": ("clock", "custom", "night")[i % 3], "fog": {"end": 30 + i % 4}, "times": {"night": {"fog": {"color": f"#0000{i:02d}"}}},
+		**({"screen": {"texture": ["葉", "b"][:i % 2 + 1], "motion": ("leaf", "snow")[i % 4 // 2], "size": [0.01, 0.055], "wind": -0.25}} if i % 2 else {})} for i, e in enumerate(floor.environments)]
+	return environment.packed(environment.of_set("s", made), daytime.PRESETS)
+
+
+def encoded(floor):
+	return binary.encode(floor, *airs(floor))
 
 
 def small():
@@ -36,8 +45,6 @@ def rich(seed, width=9, height=7):
 	f.loop, f.upper_wall, f.description = {"x": bool(seed & 1), "y": bool(seed & 2)}, 4, "説明"
 	if seed % 3:
 		f.outside = {"weights": {str(i): 1000 if i == 1 else i for i in range(1, seed % 3 + 1)}, "seed": [1, 2 ** 31 - 1][seed % 2]}
-	if seed % 2:
-		f.screen = screen.full({"texture": ["s/葉", "s/b"][:seed % 3 + 1], "motion": screen.MOTIONS[seed % 3], "wind": -0.25})
 	for i, place in enumerate(model.PLACES):
 		x, y = i % width, i // width
 		f.grid["cells"][y][x] = 1
@@ -62,7 +69,7 @@ def full():
 	f.loop, f.upper_wall = {"x": True, "y": True}, 15
 	for kind, high in model.SLOTS.items():
 		f.slots[kind] = [*([None] if kind != "prop" else []), *({"part": f"set/{kind}_{i}"} for i in range(0 if kind == "prop" else 1, high + 1))]
-	f.environments += [{"name": str(i)} for i in range(1, 16)]
+	f.environments += [str(i) for i in range(1, 16)]
 	f.outside = {"weights": {str(i): 1000 for i in range(1, 16)}, "seed": 0}
 	for y in range(128):
 		for x in range(128):
@@ -81,9 +88,9 @@ FLOORS = {"small": small, "full": full, **{f"rich{i}": lambda i=i: rich(i) for i
 def test_binary_round_trip(name):
 	floor = FLOORS[name]()
 	start = time.perf_counter()
-	data = binary.encode(floor)
-	assert binary.decode(data).to_json() == without_description(floor)
-	assert binary.encode(binary.decode(data)) == data
+	data = encoded(floor)
+	assert deploy.game_json(*binary.decode(data)) == {**deploy.game_json(floor, *airs(floor)), "description": ""}
+	assert binary.encode(*binary.decode(data)) == data
 	assert time.perf_counter() - start < 3
 
 
@@ -94,7 +101,7 @@ def test_sizes():
 
 
 def test_binary_rejects_damage():
-	data = binary.encode(rich(1))
+	data = encoded(rich(1))
 	for i in range(0, len(data), 7):
 		with pytest.raises(ToolError):
 			binary.decode(data[:i] + bytes([data[i] ^ 1]) + data[i + 1:])
@@ -111,7 +118,7 @@ def test_binary_limits():
 	floor = small()
 	floor.faces[0, 0, "floor"] = {"attributes": {"a": "あ" * 30000}}
 	with pytest.raises(ToolError) as e:
-		binary.encode(floor)
+		encoded(floor)
 	assert e.value.code == "limit"
 
 
@@ -126,15 +133,15 @@ def test_csharp_reads_the_same(tmp_path):
 	args, floors = [], {}
 	for name, make in FLOORS.items():
 		floors[name] = make()
-		(tmp_path / f"{name}.bytes").write_bytes(binary.encode(floors[name]))
+		(tmp_path / f"{name}.bytes").write_bytes(encoded(floors[name]))
 		args += [str(tmp_path / f"{name}.bytes"), str(tmp_path / f"{name}.json")]
 	run = subprocess.run(["dotnet", str(tmp_path / "out/FloorReader.dll"), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
 	assert run.returncode == 0, run.stderr
 	for name, floor in floors.items():
-		expected = {k: v for k, v in floor.to_json().items() if k not in ("type", "formatVersion", "description")}
+		expected = {k: v for k, v in deploy.game_json(floor, *airs(floor)).items() if k not in ("type", "formatVersion", "description")}
 		assert json.loads((tmp_path / f"{name}.json").read_text(encoding="utf-8")) == expected, name
 	# 壊れたファイルは読まない
-	good = binary.encode(small())
+	good = encoded(small())
 	(tmp_path / "bad.bytes").write_bytes(good[:-1] + bytes([good[-1] ^ 1]))
 	assert subprocess.run(["dotnet", str(tmp_path / "out/FloorReader.dll"), str(tmp_path / "bad.bytes"), str(tmp_path / "bad.json")], capture_output=True).returncode != 0
 
@@ -167,9 +174,12 @@ def test_deploy(ok, dfm, root, game, snapshot):
 	listing = json.loads(out["DungeonFloorList.json"])
 	assert [f["id"] for f in listing["floors"]] == ["地下1階", "b"]
 	assert listing["files"] == {k: hashlib.sha256(v).hexdigest() for k, v in out.items() if k != "DungeonFloorList.json"}
-	# ゲーム用の形式には、パーツセットの項目を加えない
-	assert out["Floors/floor_001.json"].decode() == (root / "DungeonFloors/Floors/floor_001.floor.json").read_text(encoding="utf-8").replace('\t"partSet": "test_set",\n', "")
-	assert binary.decode(out["Floors/floor_001.bytes"]).to_json() == json.loads(out["Floors/floor_001.json"])
+	# ゲーム用の形式には、パーツセットの項目を加えず、環境は、識別名の代わりに中身を書く
+	made, source = json.loads(out["Floors/floor_001.json"]), json.loads((root / "DungeonFloors/Floors/floor_001.floor.json").read_text(encoding="utf-8"))
+	assert source.pop("partSet") == "test_set" and source.pop("environments") == ["base"]
+	zone, = made.pop("environments")
+	assert zone == {k: v for k, v in environment.base().items() if k != "times"} and made == source
+	assert deploy.game_json(*binary.decode(out["Floors/floor_001.bytes"])) == json.loads(out["Floors/floor_001.json"])
 	assert snapshot() == before
 	again = ok("deploy", "--to", game)
 	assert again["written"] == again["removed"] == [] and files(game) == out

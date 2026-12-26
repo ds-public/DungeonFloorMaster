@@ -40,44 +40,7 @@
 		]
 	},
 	"upperWall": 6,
-	"environments": [
-		{
-			"id": "base",
-			"name": "石の遺跡",
-			"memo": "フロア全体の基本の環境。カンテラの暖かい光が周りを照らし、遠くは黒い闇に溶け込む",
-			"time": "custom",
-			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
-			"ambient": { "color": "#C8E0E0", "power": 0.38 },
-			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
-			"fog": { "on": true, "color": "#000000", "start": 5, "end": 27, "reach": 1 },
-			"sky": {
-				"kind": "dark",
-				"top": "#0B1230",
-				"horizon": "#232B42",
-				"darkStart": 3.5,
-				"darkEnd": 10,
-				"mist": 0.4,
-				"tint": "#FFFFFF",
-				"layers": []
-			},
-			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" }
-		},
-		{
-			"id": "altar",
-			"name": "祭壇の間",
-			"memo": "北の祭壇の間に使う、神聖で冷たい雰囲気の環境。カンテラの光を弱め、青い環境光と、紺色のフォグに包む",
-			"light": { "power": 0.6 },
-			"ambient": { "color": "#6FA8D8", "power": 0.5 },
-			"fog": { "color": "#0A1A26", "end": 20 }
-		},
-		{
-			"id": "dim",
-			"name": "薄暗い部屋",
-			"memo": "東西の部屋に使う、暗い環境。カンテラの光と環境光を弱め、部屋に置いた灯りを目立たせる",
-			"light": { "power": 0.35 },
-			"ambient": { "power": 0.16 }
-		}
-	],
+	"environments": [ "ruins", "altar", "dim" ],
 	"cells": [
 		"########....########",
 		"########....########",

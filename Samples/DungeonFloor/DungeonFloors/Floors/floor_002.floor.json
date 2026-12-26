@@ -42,54 +42,7 @@
 		]
 	},
 	"upperWall": 6,
-	"screen": {
-		"texture": [ "stone_ruins/spore" ],
-		"motion": "spore",
-		"density": 50,
-		"size": [ 0.03, 0.12 ],
-		"speed": 1,
-		"wind": 0.05,
-		"color": "#C8FF90",
-		"glow": 1.2
-	},
-	"environments": [
-		{
-			"id": "base",
-			"name": "遺跡の奥",
-			"memo": "フロア全体の基本の環境。カンテラの暖かい光が周りを照らし、遠くは黒い闇に溶け込む",
-			"time": "custom",
-			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
-			"ambient": { "color": "#C8E0E0", "power": 0.38 },
-			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
-			"fog": { "on": true, "color": "#000000", "start": 5, "end": 27, "reach": 1 },
-			"sky": {
-				"kind": "dark",
-				"top": "#0B1230",
-				"horizon": "#232B42",
-				"darkStart": 3.5,
-				"darkEnd": 10,
-				"mist": 0.4,
-				"tint": "#FFFFFF",
-				"layers": []
-			},
-			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" }
-		},
-		{
-			"id": "hall",
-			"name": "広間",
-			"memo": "奥の広間に使う環境。カンテラの光を少し弱め、環境光を少し強めて、床の溝を流れる光と、柱を昇る光を見せる",
-			"light": { "power": 1 },
-			"ambient": { "power": 0.45 }
-		},
-		{
-			"id": "abyss",
-			"name": "奈落の穴",
-			"memo": "大きな穴の部屋に使う、冷たい雰囲気の環境。青く強めの環境光と、青黒いフォグで、穴の深さを感じさせる",
-			"light": { "power": 0.8 },
-			"ambient": { "color": "#6FA8D8", "power": 0.7 },
-			"fog": { "color": "#06121C", "start": 8 }
-		}
-	],
+	"environments": [ "depths", "hall", "abyss" ],
 	"cells": [
 		"####################",
 		"####################",

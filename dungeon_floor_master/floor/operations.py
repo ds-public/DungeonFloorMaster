@@ -67,11 +67,6 @@ def _weights(value):
 	return out
 
 
-def _pair(value):
-	parts = value.split(",")
-	return [_number(v) for v in parts] if len(parts) == 2 else _bad(value, "小,大")
-
-
 def _object(value):
 	"""値は JSON として読み、読めなければ文字列とする。"""
 	key, sign, text = value.partition("=")
@@ -97,8 +92,6 @@ PLACE = Type("X,Y,場所", _place, _is_place)
 PLACES = Type("X,Y,場所 …", _place, lambda v: isinstance(v, list) and all(map(_is_place, v)))
 TEXTS = Type("文字列 …", str, lambda v: isinstance(v, list) and all(isinstance(i, str) for i in v))
 WEIGHTS = Type("番号:割合,…", _weights, lambda v: isinstance(v, dict))
-NAMES = Type("セット名/テクスチャ名,…", lambda v: v.split(","), lambda v: isinstance(v, list) and all(isinstance(i, str) for i in v))
-PAIR = Type("小,大", _pair, lambda v: isinstance(v, list) and len(v) == 2 and all(map(fields.is_number, v)))
 OBJECT = Type("名前=値 …", _object, lambda v: isinstance(v, dict))
 
 
@@ -131,9 +124,12 @@ def _slot_set(floor, parts, kind, number, part, door=None, animation=None):
 	return edit.set_slot(floor, kind, number, {"part": part, **({"door": door} if door else {}), **({} if animation is None else {"animation": animation})})
 
 
-def _swap_environment(floor, parts, a, b):
-	edit.swap_environment(floor, a, b, parts.presets)
-	return {}
+def _with_parts(action):
+	"""edit の、パーツの情報も使う関数。"""
+	def run(floor, parts, **k):
+		action(floor, parts, **k)
+		return {}
+	return run
 
 
 def _plain(action):
@@ -161,7 +157,7 @@ OPERATIONS = {
 	"ground mix": Operation("床を、割合に従って混ぜる", _mix("floor"), *MIX),
 	"ceiling": Operation("天井の変更。0 で吹き抜けになる", _surface("ceiling"), *SURFACE),
 	"ceiling mix": Operation("天井を、割合に従って混ぜる", _mix("ceiling"), *MIX),
-	"zone": Operation("環境ゾーンの番号の変更", cells.zone, rect, Param("set", INTEGER, "環境ゾーンの番号", required=True)),
+	"zone": Operation("グリッドの環境の変更", cells.zone, rect, Param("set", INTEGER, "環境の番号。environment list で調べる", required=True)),
 	"pillar": Operation("柱の変更。既定では角を囲むグリッドのすべてに置く", cells.pillar, Param("corner", CELL, "角。0,0 がフロアの南西の角", positional=True), Param("slot", INTEGER, "番号。0 で消す", required=True), Param("oneSide", PLACE, "1 か所だけを変える。例: 3,4,NE")),
 	"pillar auto": Operation("必要な角に柱を置く", cells.pillar_auto, Param("rect", RECT, "範囲。省略時は全体"), Param("slot", INTEGER, "番号", required=True), Param("ratio", NUMBER, "壁に接するほかの角にも混ぜる割合。0～1", default=0), seed),
 	"prop add": Operation("置物を置く。壁では、表面に接する位置に、部屋の内側を向けて置く", cells.prop_add, Param("at", CELL, "グリッド。parent を指定するときは省く", positional=True), Param("slot", INTEGER, "番号", required=True), Param("anchor", TEXT, "基準の位置。省略時は floor"), *PROP, fills=True),
@@ -180,13 +176,9 @@ OPERATIONS = {
 	"slot swap": Operation("番号の入れ替え。見た目は変わらない", _plain(edit.swap_slot), Param("kind", KIND, required=True, positional=True), Param("a", INTEGER, required=True, positional=True), Param("b", INTEGER, required=True, positional=True)),
 	"floor set": Operation("loop.x、loop.y、upperWall、description の変更", _plain(edit.set_values), Param("items", OBJECT, required=True), command=False),
 	"outside": Operation("使わないグリッドと、フロアの端の外に並べる床の指定。表示だけで、通行には影響しない", _plain(edit.set_outside), Param("weights", WEIGHTS, "floor の番号と割合。例: 2:3,3:1"), Param("seed", INTEGER, "並びを決める数。同じ数なら、いつも同じ並びになる"), Param("clear", FLAG, "指定を取り除き、何も表示しない")),
-	"screen": Operation("画面の最も手前に降らせる、葉、雪、胞子などの設定。表示だけで、通行には影響しない", _plain(edit.set_screen), Param("texture", NAMES, "絵。複数を混ぜられる。例: forest/leaf_green,forest/leaf_yellow"), Param("motion", TEXT, "動かし方。leaf、snow、spore のどれか。変えると、指定しない density、size、glow も、その動きに合わせる"),
-		Param("density", INTEGER, "画面の中に同時に見える数。1～300"), Param("size", PAIR, "奥の粒と手前の粒の大きさ。画面の高さに対する割合"), Param("speed", NUMBER, "速さの倍率"), Param("wind", NUMBER, "横へ流れる強さ。負で左"), Param("color", TEXT, "絵に掛ける色"), Param("glow", NUMBER, "周りの明るさによらず光らせる強さ"), Param("clear", FLAG, "取り除く")),
 	"floor resize": Operation("東と北の端を広げる、縮める", lambda floor, parts, size, force=False: edit.resize(floor, *size, force), Param("size", CELL, required=True), Param("force", FLAG), command=False),
-	"environment set": Operation("環境ゾーンの項目の変更", _plain(edit.set_environment), Param("index", INTEGER, required=True), Param("items", OBJECT, "id、name、memo、fog.end のような項目名と値。null で 0 番と同じに戻す", required=True), command=False),
-	"environment add": Operation("環境ゾーンの追加", _plain(edit.add_environment), Param("id", TEXT, "識別子。ほかの環境と重ねられない", required=True), Param("items", OBJECT, "name（表示する名前）、memo（説明）、fog.end のような項目名と値", default={}), command=False),
-	"environment swap": Operation("環境ゾーンの番号の入れ替え。見た目は変わらない", _swap_environment, Param("a", INTEGER, required=True), Param("b", INTEGER, required=True), command=False),
-	"environment remove": Operation("環境ゾーンの削除", _plain(edit.remove_environment), Param("index", INTEGER, required=True), command=False),
+	"environment use": Operation("番号の環境を、パーツセットのほかの環境に差し替える。塗ってあるグリッドも、その環境になる", _with_parts(edit.use_environment), Param("index", INTEGER, "番号。0 は、フロアの基本の環境", required=True, positional=True), Param("id", TEXT, "環境の識別名", required=True, positional=True)),
+	"environment swap": Operation("環境の番号の入れ替え。見た目は変わらない", _with_parts(edit.swap_environment), Param("a", INTEGER, required=True, positional=True), Param("b", INTEGER, required=True, positional=True)),
 }
 
 

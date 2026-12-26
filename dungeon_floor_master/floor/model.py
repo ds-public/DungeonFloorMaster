@@ -4,7 +4,7 @@ import copy
 import re
 
 from ..errors import ToolError
-from . import environment, fields, screen
+from . import environment, fields, legacy
 
 TYPE, VERSION = "dungeonFloor", 1
 LOW, HIGH = 4, 128
@@ -17,7 +17,7 @@ AXES = ("x", "y", "z")		# 壁の置物を回す軸。置物自身の、壁に沿
 # スロットの種類 → 番号の上限
 SLOTS = {"wall": 15, "floor": 15, "ceiling": 15, "pillar": 15, "prop": 254}
 KEYS = ("type", "formatVersion", "id", "description", "size", "loop", "slots", "upperWall", "environments", *GRIDS, "props", "faces")
-OPTIONAL = ("partSet", "outside", "screen")
+OPTIONAL = ("partSet", "outside")
 # 縮尺は 0.1 刻みで入力する。親子を解消した値を表せるよう、データにはより細かい値も認める
 # 1 グリッドに置ける置物の最大数の、選べる範囲と既定値。プロジェクトを作るときに決める
 CROWD, CROWD_DEFAULT = (4, 64), 16
@@ -49,7 +49,7 @@ class Floor:
 	part_set は、このフロアで使うパーツセットの名前。まだ決まっていなければ None とする。
 	slots は種類ごとの一覧で、空の番号は None、それ以外は {part, door?, animation?} とする。
 	outside は、使わないグリッドと、フロアの端の外に並べる床の {weights: {番号の文字列: 割合}, seed}。なければ None とする。
-	screen は、画面全体の演出（screen.full の値）。なければ None とする。
+	environments は、使う環境の識別名を番号の順に並べたもの。中身は、パーツセットが持つ。
 	animation がなければパーツの既定の動きを再生し、空の文字列なら再生しない。
 	faces は (x, y, 場所) → {passable?, animation?, attributes?} とする。
 	"""
@@ -60,8 +60,8 @@ class Floor:
 		self.loop = {"x": False, "y": False}
 		self.slots = {k: [] if k == "prop" else [None] for k in SLOTS}
 		self.upper_wall, self.part_set = 0, None
-		self.outside = self.screen = None
-		self.environments = [environment.base()]
+		self.outside = None
+		self.environments = ["base"]
 		self.grid = {k: [bytearray(width) for _ in range(height)] for k in GRIDS}
 		self.props, self.faces = [], {}
 
@@ -109,9 +109,7 @@ class Floor:
 		out["upperWall"] = self.upper_wall
 		if self.outside:
 			out["outside"] = {"weights": dict(sorted(self.outside["weights"].items(), key=lambda i: int(i[0]))), "seed": self.outside["seed"]}
-		if self.screen:
-			out["screen"] = screen.full(self.screen)
-		out["environments"] = environment.compact(self.environments)
+		out["environments"] = list(self.environments)
 		for k in GRIDS:
 			out[k] = ["".join("#."[v] if k == "cells" else _DIGITS[v] for v in row) for row in self.grid[k]]
 		out["props"] = [tidy_prop(p) for p in self.props]
@@ -128,6 +126,8 @@ class Floor:
 		issues = []
 		if isinstance(value, dict) and value.get("type") == TYPE and fields.is_integer(value.get("formatVersion")) and value["formatVersion"] > VERSION:
 			raise ToolError("version_newer", "新しい版の本ツールで作られたフロアです。本ツールを更新してください", label)
+		if legacy.outdated(value):
+			raise ToolError("environment_old", "環境の設定をフロアに保存していた、以前の形のフロアです。環境は、パーツセットに保存する形に変わりました。dfm environment convert で、環境をパーツセットへ移してください", label)
 		floor = _read(cls, value, issues)
 		if issues:
 			raise ToolError("format_invalid", "フロアのデータに誤りがあります", label, issues[:100])
@@ -192,8 +192,13 @@ def _read(cls, value, issues):
 	if fields.keys(value["slots"], "slots", SLOTS, (), issues):
 		for kind in SLOTS:
 			_read_slots(floor, kind, value["slots"][kind], issues)
-	environment.check(value["environments"], issues)
-	floor.environments = copy.deepcopy(environment.fill(value["environments"]))
+	found = value["environments"]
+	if not isinstance(found, list) or not 1 <= len(found) <= environment.LIMIT or len({str(v) for v in found}) != len(found):
+		fields.problem(issues, "environments", f"環境の識別名を、重複なしで 1～{environment.LIMIT} 個並べてください")
+	else:
+		for i, name in enumerate(found):
+			fields.name(name, f"environments[{i}]", issues)
+		floor.environments = list(found)
 	_read_grids(floor, value, issues)
 	_read_props(floor, value["props"], issues)
 	_read_faces(floor, value["faces"], issues)
@@ -205,10 +210,6 @@ def _read(cls, value, issues):
 	if "outside" in value:
 		check_outside(floor, value["outside"], issues)
 		floor.outside = copy.deepcopy(value["outside"])
-	if "screen" in value:
-		start = len(issues)
-		screen.check(value["screen"], issues)
-		floor.screen = screen.full(value["screen"]) if len(issues) == start else None
 	if "partSet" not in value:
 		# 以前の版のフロアには、記録がない
 		from . import partset
@@ -322,7 +323,7 @@ def _read_grids(floor, value, issues):
 		return
 	for k in GRIDS:
 		kind = slot_of(k)
-		known = set(range(len(floor.environments) if isinstance(floor.environments, list) else 0)) if k == "zone" else {0} | {i for i, s in enumerate(floor.slots[kind]) if s} if kind else None
+		known = set(range(len(found) if isinstance(found := value["environments"], list) else 0)) if k == "zone" else {0} | {i for i, s in enumerate(floor.slots[kind]) if s} if kind else None
 		for y, row in enumerate(floor.grid[k]):
 			if known is not None and not set(row) <= known:
 				x = next(i for i, v in enumerate(row) if v not in known)

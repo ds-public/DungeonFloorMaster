@@ -1,9 +1,7 @@
 """フロアを変える操作。どれも Floor をその場で変え、結果の要点を返す。"""
 
-import copy
-
 from ..errors import ToolError
-from . import environment, family, fields, model, screen
+from . import environment, family, fields, model
 
 
 def _checked(issues, message):
@@ -45,22 +43,6 @@ def set_outside(floor, weights=None, seed=None, clear=False):
 	model.check_outside(floor, value, issues)
 	_checked(issues, "外側のグリッドを変えられません")
 	floor.outside = value
-
-
-def set_screen(floor, clear=False, **given):
-	"""画面全体の演出。given は変える項目。"""
-	if clear:
-		if given:
-			raise ToolError("arguments", "clear は、ほかの指定と一緒に使えません")
-		floor.screen = None
-		return
-	missing = [k for k in screen.NEED if k not in given and not floor.screen]
-	if missing:
-		raise ToolError("arguments", f"{'と'.join(missing)} を指定してください。例: --texture forest/leaf_green --motion leaf")
-	value, issues = screen.changed(floor.screen, given), []
-	screen.check(value, issues)
-	_checked(issues, "画面全体の演出を変えられません")
-	floor.screen = screen.full(value)
 
 
 def resize(floor, width, height, force=False):
@@ -145,91 +127,48 @@ def swap_slot(floor, kind, a, b):
 
 
 #-----------------------------------------------------------
-# 環境ゾーン
+# 環境
 
 def _zone(floor, index):
 	if not 0 <= index < len(floor.environments):
-		raise ToolError("not_found", f"環境ゾーン {index} はありません")
+		raise ToolError("not_found", f"このフロアでは、環境 {index} を使っていません", floor.id)
 
 
-def set_environment(floor, index, items):
-	"""items は fog.end や times.night.fog.color のような項目名 → 値。値が None なら、0 番と同じに戻す。"""
+def _renumber(floor, change):
+	table = bytes(change.get(i, i) for i in range(256))
+	floor.grid["zone"] = [row.translate(table) for row in floor.grid["zone"]]
+
+
+def use_environment(floor, parts, index, id):
+	"""番号の環境を、パーツセットのほかの環境に差し替える。塗ってあるグリッドも、その環境になる。
+
+	ほかの番号で使っている環境を選ぶと、1 つにまとめる。0 番を変えたときは、選んだ環境が 0 番になる。
+	"""
 	_zone(floor, index)
-	values = copy.deepcopy(floor.environments)
-	for key, value in items.items():
-		group, _, k = key.partition(".")
-		if key in ("id", "name", "memo", "time"):
-			if value is None:
-				if key in ("id", "name"):
-					raise ToolError("arguments", f"{key} は省けません")
-				values[index].pop(key, None)
-			else:
-				values[index][key] = value
-		elif group == "times":
-			_set_time(values[index], key, value)
-		elif group not in environment.SPEC or k not in environment.SPEC[group]:
-			raise ToolError("arguments", f"知らない項目です: {key}")
-		elif value is None:
-			if index == 0:
-				values[0].setdefault(group, {})[k] = copy.copy(environment.SPEC[group][k][1])
-			else:
-				values[index].get(group, {}).pop(k, None)
-		else:
-			values[index].setdefault(group, {})[k] = value
-	issues = []
-	environment.check(values, issues)
-	_checked(issues, "環境ゾーンを変えられません")
-	floor.environments = environment.compact(values)
+	if id not in environment.known(floor, parts):
+		raise ToolError("not_found", f"パーツセット {floor.part_set} に、環境 {id} はありません", id)
+	if id == floor.environments[index]:
+		return
+	if id not in floor.environments:
+		floor.environments[index] = id
+		return
+	other = floor.environments.index(id)
+	if index == 0:
+		floor.environments[0], floor.environments[other] = id, floor.environments[0]
+	_renumber(floor, {max(index, other): min(index, other)} if 0 in (index, other) else {index: other})
 
 
-def _set_time(zone, key, value):
-	"""時間帯ごとの値。None なら、その時間帯のはじめの値に戻す。"""
-	_, time, group, k = [*key.split("."), "", "", ""][:4]
-	if key.count(".") != 3 or time not in environment.TIMES or k not in environment.SPEC.get(group, {}):
-		raise ToolError("arguments", f"知らない項目です: {key}")
-	own = zone.setdefault("times", {}).setdefault(time, {}).setdefault(group, {})
-	if value is None:
-		own.pop(k, None)
-	else:
-		own[k] = value
-
-
-def add_environment(floor, id, items):
-	"""id は識別子。名前と説明は、items の name と memo で決める。名前を省くと、識別子と同じになる。"""
-	if len(floor.environments) >= environment.LIMIT:
-		raise ToolError("limit", f"環境ゾーンは {environment.LIMIT} 件までです")
-	floor.environments.append({"id": id, "name": id})
-	try:
-		set_environment(floor, len(floor.environments) - 1, items)
-	except ToolError:
-		floor.environments.pop()
-		raise
-	return len(floor.environments) - 1
-
-
-def swap_environment(floor, a, b, presets):
+def swap_environment(floor, parts, a, b):
 	"""番号を入れ替える。グリッドの番号も直し、見た目を変えない。
 
 	0 番を入れ替えるとき、使わないグリッドの番号は変えない。これから作る空間は、新しい 0 番になる。
 	"""
-	_zone(floor, a)
-	_zone(floor, b)
+	environment.enlist(floor, parts, a)
+	environment.enlist(floor, parts, b)
 	if a == b:
 		return
-	floor.environments = environment.exchange(floor.environments, a, b, presets)
+	items = floor.environments
+	items[a], items[b] = items[b], items[a]
 	change, keep = {a: b, b: a}, 0 in (a, b)
 	for row, used in zip(floor.grid["zone"], floor.grid["cells"]):
 		row[:] = bytes(v if keep and not u else change.get(v, v) for v, u in zip(row, used))
-
-
-def remove_environment(floor, index):
-	"""後ろの番号を詰め、グリッドの番号も直す。"""
-	_zone(floor, index)
-	if index == 0:
-		raise ToolError("value_invalid", "0 番は基本の設定なので、消せません")
-	uses = sum(row.count(index) for row in floor.grid["zone"])
-	if uses:
-		raise ToolError("environment_used", f"環境ゾーン {index} は {uses} グリッドで使っているため、消せません")
-	del floor.environments[index]
-	table = bytes(i - 1 if index < i else i for i in range(256))
-	floor.grid["zone"] = [row.translate(table) for row in floor.grid["zone"]]

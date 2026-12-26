@@ -7,10 +7,10 @@ import subprocess
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
-from dungeon_kit import catalog, daytime
+from dungeon_kit import catalog
 
 from ..errors import ToolError
-from ..floor import fields, inspect, model
+from ..floor import environment, fields, inspect, model
 from . import STATE, about, jsonio
 
 TYPE, VERSION = "dungeonFloorProject", 1
@@ -358,18 +358,15 @@ class Project:
 	def parts(self):
 		"""検査に使うパーツの情報。読めないセットは None にする。"""
 		if self._parts is None:
-			sets, labels, textures, overlays, settings = {}, {}, {}, [], self.settings
+			sets, labels, airs, settings = {}, {}, {}, self.settings
 			for item in settings["partSets"]:
 				try:
 					found = self.catalog(item)
 					sets[item["name"]], labels[item["name"]] = parts_of(found), set_label(found, item["name"])
-					# 背景向けの絵を先に並べる
-					materials = {m["id"]: m for m in found["materials"]}
-					overlays += [f"{item['name']}/{n}" for n in found.get("overlays", ())]
-					textures.update({f"{item['name']}/{n}": materials[n] for n in (*found.get("backdrops", ()), *materials)})
+					airs[item["name"]] = environment.of_set(item["name"], found.get("environments"))
 				except ToolError:
 					sets[item["name"]] = None
-			self._parts = inspect.Parts(sets, {e["id"]: e for e in settings["effects"]}, textures, overlays, self.crowd, daytime.PRESETS, labels)
+			self._parts = inspect.Parts(sets, {e["id"]: e for e in settings["effects"]}, airs, self.crowd, labels)
 		return self._parts
 
 

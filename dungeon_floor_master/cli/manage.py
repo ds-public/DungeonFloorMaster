@@ -1,4 +1,4 @@
-"""プロジェクト、フロア、環境ゾーン、作業状態、履歴を変えるコマンド。"""
+"""プロジェクト、フロア、作業状態、履歴を変えるコマンド。"""
 
 import argparse
 import json
@@ -6,8 +6,8 @@ import re
 from pathlib import Path
 
 from ..errors import ToolError
-from ..files import STATE, about, history, lock, project as projects, work
-from ..floor import edit, fields, model, partset
+from ..files import STATE, about, history, jsonio, lock, project as projects, work
+from ..floor import edit, environment, fields, legacy, model, partset
 
 
 def register(b):
@@ -65,23 +65,10 @@ def register(b):
 	p.add_argument("floor")
 	p.add_argument("items", nargs="+", metavar="項目=値")
 
-	b.group("environment", "環境ゾーンの設定")
-	p = b.add("environment set", run_environment_set, "項目の変更", True)
+	p = b.add("environment convert", run_environment_convert, "以前の形のフロアにある環境と画面の演出を、パーツセットへ移すための変換。フロアは、識別名だけを持つ形になる", True)
 	p.add_argument("floor")
-	p.add_argument("index", type=int)
-	p.add_argument("items", nargs="*", metavar="項目=値")
-	p.add_argument("--unset", action="append", default=[], metavar="項目", help="0 番と同じに戻す。0 番では既定値に戻す")
-	p = b.add("environment add", run_environment_add, "環境ゾーンの追加", True)
-	p.add_argument("floor")
-	p.add_argument("id", help="識別子。表示する名前と説明は、name=… と memo=… で付ける")
-	p.add_argument("items", nargs="*", metavar="項目=値")
-	p = b.add("environment swap", run_environment_swap, "環境ゾーンの番号の入れ替え。見た目は変わらない。0 番も入れ替えられる", True)
-	p.add_argument("floor")
-	p.add_argument("a", type=int)
-	p.add_argument("b", type=int)
-	p = b.add("environment remove", run_environment_remove, "使っていない環境ゾーンの削除", True)
-	p.add_argument("floor")
-	p.add_argument("index", type=int)
+	p.add_argument("--out", required=True, metavar="ファイル", help="環境を書き出す JSON。DungeonModelMaster の dmm environment add --file で、パーツセットに加える")
+	p.add_argument("--ids", type=lambda t: t.split(","), metavar="識別名,…", help="環境の新しい識別名。番号の順に、すべて並べる。ほかのフロアから移すものと重ならないようにする")
 
 	b.add("undo", run_undo, "最後の変更を元に戻す", True)
 	b.add("redo", run_redo, "元に戻した変更をやり直す", True)
@@ -297,11 +284,12 @@ def run_floor_new(args, project):
 		floor = model.Floor(args.id, *args.size)
 		if args.slots_from:
 			old = project.load(project.resolve(args.slots_from)).copy()
-			floor.slots, floor.part_set = old.slots, old.part_set
+			floor.slots, floor.part_set, floor.environments = old.slots, old.part_set, old.environments[:1]
 		else:
 			found = project.choose_set(args.set)
 			floor.part_set = found.name
 			missing = partset.fill(floor, projects.parts_of(found.catalog), projects.assignment(found.folder))
+			floor.environments = [_airs(found)[0]]
 	name, settings = project.new_name(), project.settings
 	project.save(name, floor)
 	settings["floors"].append(name)
@@ -313,10 +301,15 @@ def _lacks(floor, missing):
 	return [{"level": "warning", "code": "set_incomplete", "message": f"パーツセット {floor.part_set} に{text}", "target": floor.id} for text in partset.lack(missing)]
 
 
+def _airs(found):
+	"""セットの環境の識別名。"""
+	return [e["id"] for e in environment.of_set(found.name, found.catalog.get("environments"))]
+
+
 def run_floor_part_set(args, project):
 	name = project.resolve(args.floor)
 	floor, found = project.load(name), project.choose_set(args.set)
-	emptied, missing = partset.replace(floor, found.name, projects.parts_of(found.catalog), {m["id"] for m in found.catalog["materials"]}, projects.assignment(found.folder))
+	emptied, missing = partset.replace(floor, found.name, projects.parts_of(found.catalog), _airs(found), projects.assignment(found.folder))
 	project.save(name, floor)
 	return done(f"{floor.id} のパーツセットを {found.name} に変えました" + (f"。使っていないスロット {'、'.join(emptied)} は、同じ識別名のパーツがないため、空にしました" if emptied else ""), _lacks(floor, missing), partSet=found.name, emptied=emptied, missing=missing)
 
@@ -364,29 +357,21 @@ def run_floor_set(args, project):
 
 
 #-----------------------------------------------------------
-# 環境ゾーン
+# 環境
 
-def run_environment_set(args, project):
-	items = {**assignments(args.items), **{k: None for k in args.unset}}
-	if not items:
-		raise ToolError("arguments", "変える項目を指定してください")
-	floor, _ = floor_change(args, project, lambda f: edit.set_environment(f, args.index, items))
-	return done(f"{floor.id} の環境ゾーン {args.index} を変えました", changed=list(items))
-
-
-def run_environment_add(args, project):
-	floor, index = floor_change(args, project, lambda f: edit.add_environment(f, args.id, assignments(args.items)))
-	return done(f"{floor.id} に環境ゾーン {index}（{floor.environments[index]['name']}）を加えました", index=index)
-
-
-def run_environment_swap(args, project):
-	floor, _ = floor_change(args, project, lambda f: edit.swap_environment(f, args.a, args.b, project.parts.presets))
-	return done(f"{floor.id} の環境ゾーン {args.a} と {args.b} を入れ替えました")
-
-
-def run_environment_remove(args, project):
-	floor, _ = floor_change(args, project, lambda f: edit.remove_environment(f, args.index))
-	return done(f"{floor.id} の環境ゾーン {args.index} を消しました")
+def run_environment_convert(args, project):
+	name, out = project.resolve(args.floor), Path(args.out)
+	if out.exists():
+		raise ToolError("already_exists", "書き出し先のファイルが、すでにあります", str(out))
+	path = project.path(name)
+	items, value = legacy.convert(jsonio.parse(project.read(path), project.label(path)), args.ids)
+	project.save(name, model.Floor.from_json(value, project.label(path)))
+	try:
+		if not args.dry_run:
+			out.write_bytes(jsonio.dumps(items).encode("utf-8"))
+	except OSError as e:
+		raise ToolError("write_failed", f"環境を書き出せません: {e}", str(out)) from e
+	return done(f"{args.floor} の環境 {len(items)} 個を {out} に書き出しました。DungeonModelMaster の dmm environment add {value.get('partSet') or '{セット名}'} --file で、パーツセットに加えてから、書き出し直してください", ids=[e["id"] for e in items])
 
 
 #-----------------------------------------------------------

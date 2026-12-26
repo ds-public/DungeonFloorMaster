@@ -8,7 +8,7 @@ from pathlib import Path
 from .. import __version__
 from ..errors import ToolError
 from ..files import changes, lock, project as projects, work
-from ..floor import environment, inspect, model, operations
+from ..floor import inspect, model, operations
 from . import editing, manage, release, study
 
 
@@ -70,8 +70,6 @@ def run_capabilities(args, project):
 			"scale": {"range": list(model.SCALE_INPUT), "step": 0.1},
 		},
 		"operations": operations.describe(),
-		"environment": {g: {k: {"type": t, "default": d, **({"range" if t in ("number", "vector") else "choices": list(r)} if r else {})} for k, (t, d, r) in items.items()} for g, items in environment.SPEC.items()},
-		"environmentTime": {"time": list(environment.TIME), "times": "times.{時間帯}.{組}.{項目} で、時間帯ごとに変える", "layer": {k: {"type": t, "default": d, **({"range": list(r)} if r else {})} for k, (t, d, r) in environment.LAYER.items()}},
 	}
 	return 0, data, [f"{k}\t{v['description']}" for k, v in data["commands"].items()], []
 

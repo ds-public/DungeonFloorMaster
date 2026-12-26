@@ -111,7 +111,7 @@ def test_tilted(floor, seed):
 			assert q["rotation"] == 0 and np.linalg.norm(q["posture"]) == pytest.approx(1, abs=2e-4)
 	assert tilted
 	out = deploy.flattened(floor, PARTS)
-	assert binary.decode(binary.encode(out)).to_json() == {**out.to_json(), "description": ""}
+	assert binary.decode(binary.encode(out, [{"id": "base"}], None))[0].to_json() == {**out.to_json(), "description": ""}
 
 
 @pytest.mark.parametrize("anchor, normal", [("north", (0, 0, -1)), ("east", (-1, 0, 0)), ("south", (0, 0, 1)), ("west", (1, 0, 0))])
@@ -463,9 +463,12 @@ def test_deploy_is_flat(floor, seed):
 	out = deploy.contents(floor, PARTS, "a", ("json", "binary"))
 	value = json.loads(out["Floors/a.json"])
 	assert not any({"id", "parent", "mount"} & set(p) for p in value["props"])
-	again = model.Floor.from_json(value)
+	again = binary.decode(out["Floors/a.bytes"])[0]
+	assert value["environments"][0]["fog"]["end"] == 27
+	for p, q in zip(floor.props, again.props, strict=True):
+		q["id"] = p["id"]
 	same = [np.allclose(a, b, atol=1e-6) for a, b in zip(matrices(floor).values(), matrices(again).values())]
-	assert all(same) and len(same) == len(floor.props) == len(binary.decode(out["Floors/a.bytes"]).props)
+	assert all(same) and len(same) == len(floor.props) == len(binary.decode(out["Floors/a.bytes"])[0].props)
 	exact = family.exact(view(floor))
 	assert max(abs(math.log(p["scale"] / q["scale"])) for p, q in zip(value["props"], exact)) < .001
 

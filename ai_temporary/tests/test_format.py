@@ -8,7 +8,7 @@ from conftest import ROOT
 
 from dungeon_floor_master.errors import ToolError
 from dungeon_floor_master.files import jsonio, project
-from dungeon_floor_master.floor import environment, model, screen
+from dungeon_floor_master.floor import environment, model
 
 
 def paths(value):
@@ -37,7 +37,7 @@ def test_full_floor():
 	f.part_set = "s"
 	for kind, top in model.SLOTS.items():
 		f.slots[kind] = [None] * (kind != "prop") + [{"part": f"s/{kind}{i}"} for i in range(1 if kind != "prop" else 0, top + 1)]
-	f.environments += [{"name": str(i)} for i in range(1, 16)]
+	f.environments += [str(i) for i in range(1, 16)]
 	f.upper_wall = 15
 	for y in range(128):
 		for x in range(128):
@@ -95,35 +95,33 @@ def test_full_floor():
 	(lambda v: v["faces"][0]["attributes"].update(a=None), "faces[0].attributes.a"),
 	(lambda v: v["faces"].append(v["faces"][0]), "faces[3]"),
 	(lambda v: v["faces"].append({"at": [2, 2], "face": "ceiling", "attributes": {"a": 1}}), "faces[3].attributes"),
-	(lambda v: v["environments"][0]["fog"].pop("end"), "environments[0].fog.end"),
-	(lambda v: v["environments"][1]["fog"].update(end=1), "environments[1].fog.end"),
-	(lambda v: v["environments"][1]["fog"].update(color="red"), "environments[1].fog.color"),
-	(lambda v: v["environments"][1].update(id=v["environments"][0]["id"]), "environments[1].id"),
-	(lambda v: v["environments"][1].update(id=1), "environments[1].id"),
-	(lambda v: v["environments"][1].update(memo=1), "environments[1].memo"),
-	(lambda v: v["environments"].extend([{"name": "a"}] * 15), "environments"),
+	(lambda v: v.update(environments=[]), "environments"),
+	(lambda v: v.update(environments="base"), "environments"),
+	(lambda v: v["environments"].__setitem__(1, v["environments"][0]), "environments"),
+	(lambda v: v["environments"].__setitem__(1, 1), "environments[1]"),
+	(lambda v: v["environments"].__setitem__(1, "a/b"), "environments[1]"),
+	(lambda v: v["environments"].extend(f"x{i}" for i in range(15)), "environments"),
 ])
 def test_invalid(example, change, path):
 	change(example)
 	assert path in paths(example)
 
 
-def test_zone_ids():
-	"""識別子のない環境は、名前を識別子とする。重なるときは番号を付け、もとからある識別子は変えない。"""
-	zones = [{"name": "a"}, {"name": "a"}, {"id": "a_2", "name": "b"}, {"name": "a"}]
-	assert [z["id"] for z in environment.fill(zones)] == ["a", "a_3", "a_2", "a_4"] and "id" not in zones[0]
-	assert environment.fill([1]) == [1] and environment.fill(None) is None
+@pytest.mark.parametrize("change", [{"environments": [{"id": "base", "name": "基本"}]}, {"screen": {"texture": ["a/b"], "motion": "leaf"}}])
+def test_old_environments(example, change):
+	"""環境をフロアに保存していた以前の形は、移し方を示して止める。"""
+	with pytest.raises(ToolError) as e:
+		model.Floor.from_json({**example, **change})
+	assert e.value.code == "environment_old"
 
 
 def test_normalizes(example):
 	example["props"][0]["rotation"] = -90
 	example["props"][1]["rotation"] = 360.0
 	example["faces"] = [{"at": [1, 1], "face": "floor"}, *reversed(example["faces"])]
-	example["environments"][1]["fog"]["color"] = example["environments"][0]["fog"]["color"]
 	out = model.Floor.from_json(example).to_json()
 	assert (out["props"][0]["rotation"], out["props"][1]["rotation"]) == (270, 0)
 	assert [(f["at"], f["face"]) for f in out["faces"]] == [([1, 2], "west"), ([2, 2], "north"), ([2, 3], "floor")]
-	assert out["environments"][1]["fog"] == {"start": 2, "end": 16}
 
 
 def test_newer_version(example):
@@ -156,23 +154,7 @@ def test_schema_matches(example):
 	assert tuple(p["faces"]["items"]["properties"]["face"]["enum"]) == model.PLACES
 	around = p["outside"]["properties"]
 	assert (around["seed"]["maximum"], around["weights"]["additionalProperties"]["maximum"]) == (model.ID_LIMIT, model.WEIGHT_LIMIT)
-	fall = p["screen"]["properties"]
-	assert tuple(fall) == screen.KEYS and tuple(p["screen"]["required"]) == screen.NEED and tuple(fall["motion"]["enum"]) == screen.MOTIONS and fall["texture"]["maxItems"] == screen.TEXTURES
-	for k, (kind, limit) in screen.SPEC.items():
-		n = fall[k]["items"] if kind == "pair" else fall[k]
-		assert limit is None or (n["minimum"], n["maximum"]) == limit, k
-	for group, items in environment.SPEC.items():
-		found = p["environments"]["items"]["properties"][group]["properties"]
-		assert list(found) == list(items)
-		for k, (kind, _, limit) in items.items():
-			if kind == "choice":
-				assert tuple(found[k]["enum"]) == limit
-			if kind in ("number", "vector"):
-				n = found[k] if kind == "number" else found[k]["items"]
-				assert (n["minimum"], n["maximum"]) == limit
-	zone = p["environments"]["items"]["properties"]
-	assert tuple(zone["time"]["enum"]) == environment.TIME and tuple(zone["times"]["properties"]) == environment.TIMES
-	assert list(zone["sky"]["properties"]["layers"]["items"]["properties"]) == list(environment.LAYER)
+	assert p["environments"]["maxItems"] == environment.LIMIT
 	for g in model.GRIDS:
 		assert all(re.fullmatch(p[g]["items"]["pattern"], row) for row in example[g])
 

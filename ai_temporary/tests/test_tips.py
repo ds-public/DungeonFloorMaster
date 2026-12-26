@@ -9,7 +9,7 @@ from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QEnterEvent, QHelpEvent, QHoverEvent
 from PySide6.QtWidgets import QApplication, QLabel, QMenu, QMenuBar, QPushButton
 
-from dungeon_floor_master.floor import environment, operations
+from dungeon_floor_master.floor import operations
 from dungeon_floor_master.gui import dialogs, panels, start, tips
 from dungeon_floor_master.gui.tips import Tips
 
@@ -44,10 +44,10 @@ def test_everything_is_described(gui):  # noqa: F811
 	s.edit(("prop add", {"at": [3, 3], "slot": 0, "anchor": "floor"}))
 	s.select([3, 3, 1, 1], None, 0)
 	assert tips.missing(gui) == []
-	assert all(b.tabToolTip(i) for b in (gui.layouts, gui.floor_tabs.tabBar(), gui.tabs.tabBar()) for i in range(b.count()))
+	assert all(b.tabToolTip(i) for b in (gui.layouts, gui.tabs.tabBar()) for i in range(b.count()))
 	for menu in (*(a.menu() for a in gui.menuBar().actions()), gui.floors._menu()):
 		assert [a.text() for a in menu.actions() if not a.isSeparator() and not a.text().startswith("DungeonFloorMaster") and not tips.action_message(a)] == []
-	boxes = [dialogs.PartDialog(gui, s, "wall", 2, lambda *_: None), dialogs.PreviewDialog(gui, s), dialogs.NewFloor(gui, s), dialogs.ChangeSet(gui, s), start.Start([str(s.root)], gui), start.NewProject(gui, s.root), panels.LayerDialog(gui, environment.full_layer({"texture": "test_set/wall"}), ["test_set/wall"]), *(dialogs.OperationDialog(gui, s, n) for n in operations.OPERATIONS)]
+	boxes = [dialogs.PartDialog(gui, s, "wall", 2, lambda *_: None), dialogs.PreviewDialog(gui, s), dialogs.NewFloor(gui, s), dialogs.ChangeSet(gui, s), start.Start([str(s.root)], gui), start.NewProject(gui, s.root), *(dialogs.OperationDialog(gui, s, n) for n in operations.OPERATIONS)]
 	for box in boxes:
 		assert tips.missing(box) == [], box.windowTitle()
 		box.deleteLater()
@@ -75,13 +75,6 @@ def test_tabs_and_borders(gui):  # noqa: F811
 	assert shown(gui) == "地図だけを表示する（Ctrl+3）"
 	enter(gui.pair.handle(1))
 	assert shown(gui) == tips.BORDER
-	gui.open_dialog(gui.floor_setting)
-	box = gui.settings.screen
-	enter(box, (20, 5))
-	assert shown(gui.floor_setting) == tips.SCREEN_TITLE
-	p = QPointF(20, 100)
-	QApplication.sendEvent(box, QHoverEvent(QEvent.Type.HoverMove, p, p, p))
-	assert shown(gui) is None
 
 
 def test_list_waits(gui):  # noqa: F811
@@ -118,7 +111,7 @@ def test_reasons_and_range(gui, ok):  # noqa: F811
 	assert not gui.distance.isEnabled() and "今は使えません: 「表示距離" in tips.message(gui.distance)
 	gui.auto.setChecked(False)
 	assert "今は使えません" not in tips.message(gui.distance)
-	assert "入力できる範囲: 0～20" in tips.message(gui.zones.fields["light.power"][1][0])
+	assert "入力できる範囲: 4～128" in tips.message(gui.settings.width_)
 	ok("work", "begin", "壁を直す")
 	gui.session.poll()
 	assert "AI が作業中" in tips.message(gui.floors.add) and "AI が作業中" in tips.message(gui.selection.place)

@@ -43,7 +43,7 @@ def atmosphere(zone, distance, picture=lambda name: None):
 	light, fog, sky = (zone[k] for k in ("light", "fog", "sky"))
 	out = {
 		"distance": distance, "color": _rgb(light["color"], light["power"] if light["on"] else 0), "range": light["range"], "offset": tuple(light["offset"]),
-		"angle": light["angle"] if light["kind"] == "spot" else 0.0, "fog": (OFF, 2 * OFF), "fogColor": (0, 0, 0), "dark": (OFF, 2 * OFF), "sky": None, "tone": airs.tone(zone["tone"]), "screen": float(zone["screen"]["on"]),
+		"angle": light["angle"] if light["kind"] == "spot" else 0.0, "fog": (OFF, 2 * OFF), "fogColor": (0, 0, 0), "dark": (OFF, 2 * OFF), "sky": None, "tone": airs.tone(zone["tone"]), "fall": zone.get("screen"), "screen": float("screen" in zone),
 	}
 	if fog["on"]:
 		out["fog"], out["fogColor"] = (fog["start"] * distance / fog["end"], distance), _rgb(fog["color"])
@@ -88,6 +88,10 @@ def blend(a, b, t):
 	def mix(x, y):
 		return tuple(mix(i, j) for i, j in zip(x, y)) if isinstance(x, tuple) else x + (y - x) * t
 	out = {k: mix(a[k], b[k]) for k in ("distance", "color", "range", "offset", "angle", "fogColor", "screen")}
+	out["fall"] = b["fall"] or a["fall"]
+	if a["fall"] and b["fall"] and a["fall"] != b["fall"]:
+		# 違う演出の間は、いったん消して替える
+		out["fall"], out["screen"] = (a["fall"], a["screen"] * (1 - 2 * t)) if t < .5 else (b["fall"], b["screen"] * (2 * t - 1))
 	out["fog"] = mix(near(a["fog"], (200.0, 400.0)), near(b["fog"], (200.0, 400.0)))
 	out["dark"] = mix(near(a["dark"], (20.0, 40.0)), near(b["dark"], (20.0, 40.0)))
 	out["tone"] = Tone(*(mix(getattr(a["tone"], k), getattr(b["tone"], k)) for k in ("saturation", "brightness", "contrast", "tint")))
@@ -199,13 +203,7 @@ class Scene:
 		self._collect()
 
 	def _environments(self):
-		found = [environment.resolve(self.floor.environments, i) for i in range(len(self.floor.environments))]
-		self.zones = []
-		for z in found:
-			time = daytime.chosen(z["time"], self.clock)
-			# 画面の演出は本ツールだけの項目のため、時間帯の値をここで重ねる
-			times = {t: {g: v for g, v in own.items() if g != "screen"} for t, own in z["times"].items()}
-			self.zones.append({**daytime.settings(z, time, times), "screen": {**z["screen"], **z["times"].get(time, {}).get("screen", {})}})
+		self.zones = [{**daytime.settings(z, daytime.chosen(z["time"], self.clock), z["times"]), **({"screen": z["screen"]} if "screen" in z else {})} for z in environment.values(self.floor, self.view.parts)]
 		# ゾーンごとの (上からの環境光, 下からの環境光, 太陽の向き, 太陽の色)
 		self.glows = [(*airs.ambient(z["ambient"]), *airs.sun(z["sun"])) for z in self.zones]
 
@@ -596,7 +594,7 @@ class Scene:
 	@property
 	def playing(self):
 		"""アニメーションを再生し続けるものがあるか。"""
-		return self.moving or bool(self.floor.screen and (self.air["screen"] or self.target["screen"]))
+		return self.moving or bool(self.air["screen"] or self.target["screen"])
 
 	@property
 	def changing(self):
@@ -683,7 +681,7 @@ class Scene:
 
 	def _screen(self, light, position, heading, pitch, time, step, aspect):
 		"""画面の最も手前に重ねる粒。明るさは、いるグリッドに合わせる。"""
-		value, level = self.floor.screen, self.air["screen"]
+		value, level = self.air["fall"], self.air["screen"]
 		sheet = self.library.overlay(value["texture"]) if value and level > 0 else None
 		if sheet is None:
 			return None

@@ -46,8 +46,8 @@ class Strings:
 		return b"".join(out)
 
 
-def encode(floor):
-	"""置物の親子は、先に解消しておく。"""
+def encode(floor, zones, screen):
+	"""置物の親子は、先に解消しておく。zones と screen は、environment.packed の値。"""
 	strings = Strings()
 	name = strings(floor.id)
 	slots = []
@@ -89,14 +89,14 @@ def encode(floor):
 	around = sorted((int(k), v) for k, v in floor.outside["weights"].items()) if floor.outside else []
 	outside = [struct.pack("<I", floor.outside["seed"]), *(OUTSIDE.pack(*i) for i in around)] if around else []
 	header = HEADER.pack(MAGIC, VERSION, floor.loop["x"] | floor.loop["y"] << 1, floor.width, floor.height, name, floor.upper_wall, len(around), len(props), len(attributes), len(animations))
-	zones = json.dumps(floor.to_json()["environments"], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-	screen = json.dumps(floor.to_json()["screen"], ensure_ascii=False, separators=(",", ":")).encode("utf-8") if floor.screen else b""
+	zones = json.dumps(zones, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+	screen = json.dumps(screen, ensure_ascii=False, separators=(",", ":")).encode("utf-8") if screen else b""
 	body = b"".join([header, strings.pack(), *slots, *outside, bytes(cells), *props, struct.pack("<I", len(postures)), *postures, *attributes, *animations, struct.pack("<I", len(zones)), zones, struct.pack("<I", len(screen)), screen])
 	return body + struct.pack("<I", zlib.crc32(body))
 
 
 def decode(data):
-	"""バイナリから Floor を作る。description は含まれないため、空になる。"""
+	"""(Floor, 環境の一覧, 画面の演出) を返す。description は含まれないため、空になる。"""
 	if len(data) < HEADER.size + 4 or data[:4] != MAGIC:
 		raise ToolError("binary_invalid", "フロアのバイナリではありません")
 	body, (check,) = data[:-4], struct.unpack("<I", data[-4:])
@@ -156,11 +156,12 @@ def decode(data):
 		x, y, where, _, name = read(ANIMATION.format[1:])
 		floor.faces.setdefault((x, y, model.PLACES[where]), {})["animation"] = strings[name]
 	size, = read("I")
-	floor.environments = json.loads(body[at:at + size].decode("utf-8"))
+	zones, screen = json.loads(body[at:at + size].decode("utf-8")), None
+	floor.environments = [z["id"] for z in zones]
 	at += size
 	size, = read("I")
 	if size:
-		floor.screen = json.loads(body[at:at + size].decode("utf-8"))
+		screen = json.loads(body[at:at + size].decode("utf-8"))
 	if at + size != len(body):
 		raise ToolError("binary_invalid", "フロアのバイナリの長さが合いません")
-	return floor
+	return floor, zones, screen

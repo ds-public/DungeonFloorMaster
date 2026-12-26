@@ -8,7 +8,7 @@ import pytest
 from conftest import catalog
 
 from dungeon_floor_master.errors import ToolError
-from dungeon_floor_master.floor import inspect, model, operations, region, rules, textmap
+from dungeon_floor_master.floor import environment, inspect, model, operations, region, rules, textmap
 
 EXTRA = [("bridge", "floor"), ("grate", "floor"), ("stairs_up", "stairsUp"), ("stairs_down", "stairsDown"), ("moss", "decal"), ("deep", "wall")]
 
@@ -61,7 +61,7 @@ def faces(f, x, y):
 def randomize(f, seed):
 	"""あらゆる項目をでたらめに埋めたフロア。"""
 	r = random.Random(seed)
-	f.environments = [f.environments[0], {"name": "b"}, {"name": "c"}]
+	f.environments = ["base", "b", "c"]
 	for y in range(f.height):
 		for x in range(f.width):
 			used = f.grid["cells"][y][x] = r.random() < .75
@@ -390,6 +390,21 @@ def test_copy_to_other_floor(floor):
 	assert faces(other, 1, 1) == [3, 2, 3, 3] and other.slots["wall"][2] == SLOTS["wall"][2]
 	assert other.slots["prop"] == [SLOTS["prop"][3]] and other.props[0]["slot"] == 0
 	model.Floor.from_json(other.to_json())
+
+
+def test_copy_zones_to_other_floor():
+	"""同じパーツセットのフロアへは、番号を直して環境も写す。違うセットのフロアへは写さない。"""
+	parts = inspect.Parts({"t": PARTS.sets["t"]}, {}, {"t": environment.of_set("t", [{"id": i} for i in "abcd"])})
+	source, target = model.Floor("a", 5, 4), model.Floor("b", 5, 4)
+	source.part_set = target.part_set = "t"
+	source.environments, target.environments = ["a", "b", "c", "gone"], ["c", "d"]
+	source.grid["cells"][0][:4], source.grid["zone"][0][:] = b"\1\1\1\1", bytes([0, 1, 2, 3, 1])
+	other = target.copy()
+	region.copy_region(source, target, parts, [0, 0, 5, 1], [0, 0])
+	assert [target.environments[v] for v in target.grid["zone"][0]] == ["a", "b", "c", "c", "c"]
+	other.part_set, other.grid["zone"][0][:] = "u", bytes([1] * 5)
+	region.copy_region(source, other, parts, [0, 0, 5, 1], [0, 0])
+	assert other.environments == ["c", "d"] and list(other.grid["zone"][0]) == [1] * 5
 
 
 #-----------------------------------------------------------

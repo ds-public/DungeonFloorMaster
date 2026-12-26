@@ -6,7 +6,7 @@ from pathlib import Path
 from dungeon_kit import daytime
 
 from ..errors import ToolError
-from ..floor import binary, rules
+from ..floor import binary, environment, rules
 from . import jsonio
 from .project import digest
 
@@ -24,15 +24,26 @@ def flattened(floor, parts):
 	return out
 
 
+def game_json(floor, zones, screen):
+	"""環境の中身を含む、ゲーム用の JSON。"""
+	out = {}
+	for k, v in floor.to_json().items():
+		if k == "environments" and screen:
+			out["screen"] = screen
+		out[k] = zones if k == "environments" else v
+	return out
+
+
 def contents(floor, parts, name, formats):
-	"""1 フロア分の {相対パス: 内容}。バイナリは読み戻して照合する。"""
+	"""1 フロア分の {相対パス: 内容}。環境は、パーツセットから写す。バイナリは読み戻して照合する。"""
+	zones, screen = environment.packed(environment.values(floor, parts), daytime.PRESETS)
 	floor = flattened(floor, parts)
-	out, value = {}, floor.to_json()
+	out, value = {}, game_json(floor, zones, screen)
 	if "json" in formats:
 		out[f"{FOLDER}/{name}.json"] = jsonio.dumps(value).encode("utf-8")
 	if "binary" in formats:
-		data = binary.encode(floor)
-		if binary.decode(data).to_json() != {**value, "description": ""}:
+		data = binary.encode(floor, zones, screen)
+		if game_json(*binary.decode(data)) != {**value, "description": ""}:
 			raise ToolError("verify_failed", "バイナリを読み戻した内容が、元のフロアと一致しません", floor.id)
 		out[f"{FOLDER}/{name}.bytes"] = data
 	return out

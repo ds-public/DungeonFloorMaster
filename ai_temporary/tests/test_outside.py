@@ -104,10 +104,10 @@ def test_loop_repeats(ok, wood, root):
 def test_binary(wood, ok):
 	ok("outside", F, "--weights", "3:7,2:1000", "--seed", 2 ** 31 - 1)
 	floor = wood()
-	data = binary.encode(floor)
-	assert binary.decode(data).outside == floor.outside
+	data = binary.encode(floor, [{"id": "base"}], None)
+	assert binary.decode(data)[0].outside == floor.outside
 	floor.outside = None
-	assert len(data) - len(binary.encode(floor)) == 4 + 3 * 2
+	assert len(data) - len(binary.encode(floor, [{"id": "base"}], None)) == 4 + 3 * 2
 
 
 def test_diff(ok, wood):
@@ -173,15 +173,6 @@ def test_wind(forest):
 	scene = Scene(project, floor, renderer, (3, 14), 20.0, "day")
 	a, b = (np.asarray(scene.draw(0, 0, (3, 14), time=t), int) for t in (0.0, 1.0))
 	assert scene.playing and (abs(a - b).max(-1) > 8).mean() > .01
-
-
-def test_backdrop_gap(ok, dfm, wood):
-	"""背景の近くの絵が、どれも地面に届かなければ知らせる。遠景は数えない。"""
-	def found(layers):
-		ok("environment", "set", F, 0, "sky.kind=backdrop", "sky.layers=" + json.dumps(layers))
-		return "backdrop_gap" in [i["code"] for i in dfm("check", F)[1]["data"]["issues"]]
-	near, far = {"texture": "test_set/a", "bottom": .9, "top": 10}, {"texture": "test_set/a", "bottom": -2, "top": 10, "far": True}
-	assert found([far, near]) and not found([far]) and not found([far, {**near, "bottom": -.2}]) and not found([near, {**near, "bottom": 0}])
 
 
 def test_no_gap_under_backdrop(forest):

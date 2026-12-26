@@ -34,8 +34,7 @@ def register(b):
 	for name, operation in operations.OPERATIONS.items():
 		if not operation.command:
 			continue
-		head = name.partition(" ")[0]
-		p = b.add(name, run_operation, operation.text, True, joined=head != name and head not in GROUPS)
+		p = b.add(name, run_operation, operation.text, True, joined=" " in name and (name.partition(" ")[0],) not in b.groups)
 		p.set_defaults(operation=name)
 		p.add_argument("floor")
 		for param in operation.params:
@@ -48,7 +47,7 @@ def register(b):
 	p = b.add("map", run_map, "文字の地図")
 	p.add_argument("floor")
 	p.add_argument("--rect", type=reader(operations.RECT), metavar=operations.RECT.label)
-	p.add_argument("--layer", choices=textmap.LAYERS, help="床、天井、柱、環境ゾーンの番号の地図")
+	p.add_argument("--layer", choices=textmap.LAYERS, help="床、天井、柱、環境の番号の地図")
 	b.group("render", "画像の作成")
 	p = b.add("render plan", run_plan, "2D の地図画像")
 	p.add_argument("floor")
@@ -63,7 +62,7 @@ def register(b):
 	p.add_argument("--distance", type=float, help=f"表示距離（m）。{NEAR:.0f}～{FAR:.0f}。省略時はフォグの終わり")
 	p.add_argument("--open", dest="opened", nargs="+", default=[], type=reader(operations.PLACE), metavar=operations.PLACE.label, help="開いておく扉。カメラから見て奥へ開く")
 	p.add_argument("--time", type=float, default=0.0, metavar="秒", help="灯りや草など、続けて再生するアニメーションの時刻")
-	p.add_argument("--clock", choices=environment.TIMES, help="time が clock の環境ゾーンの時間帯。省略時は day")
+	p.add_argument("--clock", choices=environment.TIMES, help="ゲームの時刻に従う環境の時間帯。省略時は day")
 	p.add_argument("--no-effects", action="store_true", help="エフェクトの枠と名前を描かない")
 	p.add_argument("--view", choices=["current"], help="人間と同じ視点にする")
 	p.add_argument("--size", type=_size, metavar="幅x高さ", help="画像の大きさ。省略時は、プロジェクトのプレビューの縦横比で 960x540 に収まる大きさ")

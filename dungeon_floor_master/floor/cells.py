@@ -5,7 +5,7 @@ import math
 import random
 
 from ..errors import ToolError
-from . import family, fields, model, rules
+from . import environment, family, fields, model, rules
 
 ANGLES = {"north": 0, "east": 90, "south": 180, "west": 270}
 
@@ -187,9 +187,8 @@ def surface(floor, parts, kind, rect, slot=None, turn=None):
 
 
 def zone(floor, parts, rect, set):
-	if not 0 <= set < len(floor.environments):
-		fail(f"環境ゾーン {set} はありません", floor.id, "not_found")
 	cells = inside(floor, rect)
+	environment.enlist(floor, parts, set)
 	for x, y in cells:
 		floor.grid["zone"][y][x] = set
 	return {"cells": len(cells)}

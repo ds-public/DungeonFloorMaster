@@ -6,6 +6,7 @@ import random
 
 import numpy as np
 import pytest
+from conftest import air
 from dungeon_kit import animation
 from dungeon_kit.dungeon import Grid
 from dungeon_kit.render import LAMPS, Renderer
@@ -45,9 +46,9 @@ def parts(plain):
 
 
 @pytest.fixture
-def dark(ok, made):
+def dark(ok, made, parts):
 	"""プレイヤーの光と環境光を消した部屋に、松明を 1 つ置く。"""
-	ok("environment", "set", made, 0, "light.on=false", "ambient.power=0", "fog.on=false")
+	air(parts, "base", "light.on=false", "ambient.power=0", "fog.on=false")
 	ok("slot", "set", made, "prop", 1, "test_set/torch", "--animation", "burn")
 	ok("prop", "add", made, "1,0", "--slot", 1)
 	return made
@@ -152,7 +153,7 @@ def test_idle():
 
 def test_flowing_picture(ok, made, plain, opened):
 	"""流れる絵は、動きの指定がなくても動く。流れるパーツがなければ、時刻で変わらない。"""
-	ok("environment", "set", made, 0, "ambient.power=1")
+	air(plain, "base", "ambient.power=1")
 	scene = opened(made, (1, 0))
 	a, b = (np.asarray(scene.draw(0, -30, time=t), int) for t in (0, .3))
 	assert not scene.moving and (a == b).all()
@@ -222,9 +223,9 @@ def test_blend():
 	assert max(blend(a, atmosphere(zones[1], 17.0), .5)["color"]) == 0
 
 
-def test_zone_changes_slowly(ok, made, opened):
+def test_zone_changes_slowly(ok, made, opened, plain):
 	"""ゾーンをまたぐと 0.5 秒で切り替え、その間は遠い方の表示距離で展開する。"""
-	ok("environment", "add", made, "near", "fog.end=12")
+	air(plain, "near", "fog.end=12")
 	ok("zone", made, "--rect", "0,0,3,2", "--set", 1)
 	scene = opened(made, (1, 2))
 	scene.draw(0, now=10.0)
@@ -242,13 +243,13 @@ def test_zone_changes_slowly(ok, made, opened):
 	assert not scene.changing and scene.air["distance"] == 27
 
 
-def test_ambient_follows_the_place(ok, made, opened):
+def test_ambient_follows_the_place(ok, made, opened, plain):
 	"""離れた所からでも、置かれたグリッドのゾーンの環境光で見える。"""
-	ok("environment", "set", made, 0, "light.on=false", "ambient.power=0", "fog.on=false")
+	air(plain, "base", "light.on=false", "ambient.power=0", "fog.on=false")
 	scene = opened(made, (1, 0))
 	doors = {(1, 2, "north"): 1.0}
 	assert mean(scene.draw(0, opened=doors)) == 0
-	ok("environment", "add", made, "red", "ambient.color=#FF0000", "ambient.power=1")
+	air(plain, "red", "light.on=false", "fog.on=false", "ambient.color=#FF0000", "ambient.power=1")
 	ok("zone", made, "--rect", "0,3,3,2", "--set", 1)
 	image = np.asarray(opened(made, (1, 0)).draw(0, opened=doors).convert("RGB"), int)
 	assert image[..., 0].max() > 40 and image[..., 1:].max() == 0 and image[-1].max() == 0
@@ -320,8 +321,8 @@ def test_edit_keeps_lights(ok, dark, opened, root):
 #-----------------------------------------------------------
 # デカールとエフェクト
 
-def test_decal_and_effect_commands(ok, dfm, dark, tmp_path):
-	ok("environment", "set", dark, 0, "light.on=true")
+def test_decal_and_effect_commands(ok, dfm, dark, tmp_path, parts):
+	air(parts, "base", "light.on=true")
 	ok("project", "effect", "add", "mist", "--size", "1,1,1")
 	ok("slot", "set", dark, "prop", 2, "test_set/moss")
 	ok("slot", "set", dark, "prop", 3, "effect/mist")

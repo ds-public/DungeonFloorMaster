@@ -14,7 +14,6 @@ def floors(old, new):
 		_add(out, key, old[key], new[key])
 	_add(out, "partSet", old.get("partSet"), new.get("partSet"))
 	_add(out, "outside", old.get("outside"), new.get("outside"))
-	_add(out, "screen", old.get("screen"), new.get("screen"))
 	for kind in model.SLOTS:
 		_items(out, f"slots.{kind}", old["slots"][kind], new["slots"][kind])
 	_items(out, "environments", old["environments"], new["environments"])

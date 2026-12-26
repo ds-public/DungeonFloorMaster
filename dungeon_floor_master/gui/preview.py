@@ -12,7 +12,7 @@ from PySide6.QtOpenGLWidgets import QOpenGLWidget
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QPushButton, QWidget
 
 from ..errors import ToolError
-from ..floor import cells, family
+from ..floor import cells, environment, family
 from ..layout.arrange import HEADING, NUMBERS, PROP, Layout, aim
 from ..preview.scene import Scene
 from . import moving, theme
@@ -503,7 +503,7 @@ class PreviewView(QOpenGLWidget):
 		self.update()
 
 	def set_distance(self, value):
-		"""表示距離。None なら、環境ゾーンのフォグに合わせる。"""
+		"""表示距離。None なら、環境のフォグに合わせる。"""
 		self.session.distance = value
 		if self.scene:
 			self.scene.wanted = value
@@ -749,7 +749,7 @@ class PreviewView(QOpenGLWidget):
 			return None
 		slot = int(data[2])
 		if session.tool == "zone":
-			return slot if slot < len(session.floor.environments) else None
+			return slot if slot < len(environment.listing(session.floor, session.project.parts)) else None
 		if session.tool in SWAPS:
 			kind = "prop" if session.tool == "stairs" else session.tool
 			return slot if slot == NONE or slot == 0 and kind != "prop" or session.floor.slot(kind, slot) else None

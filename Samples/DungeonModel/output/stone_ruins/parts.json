@@ -832,6 +832,266 @@
 	],
 	"backdrops": [ "forest_line", "mountains" ],
 	"overlays": [ "spore", "snow" ],
+	"environments": [
+		{
+			"id": "ruins",
+			"name": "石の遺跡",
+			"memo": "フロア全体の基本の環境。カンテラの暖かい光が周りを照らし、遠くは黒い闇に溶け込む",
+			"time": "custom",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#C8E0E0", "power": 0.38 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#000000", "start": 5, "end": 27, "reach": 1 },
+			"sky": {
+				"kind": "dark",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": []
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {}
+		},
+		{
+			"id": "altar",
+			"name": "祭壇の間",
+			"memo": "北の祭壇の間に使う、神聖で冷たい雰囲気の環境。カンテラの光を弱め、青い環境光と、紺色のフォグに包む",
+			"time": "custom",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 0.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#6FA8D8", "power": 0.5 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#0A1A26", "start": 5, "end": 20, "reach": 1 },
+			"sky": {
+				"kind": "dark",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": []
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {}
+		},
+		{
+			"id": "dim",
+			"name": "薄暗い部屋",
+			"memo": "東西の部屋に使う、暗い環境。カンテラの光と環境光を弱め、部屋に置いた灯りを目立たせる",
+			"time": "custom",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 0.35, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#C8E0E0", "power": 0.16 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#000000", "start": 5, "end": 27, "reach": 1 },
+			"sky": {
+				"kind": "dark",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": []
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {}
+		},
+		{
+			"id": "depths",
+			"name": "遺跡の奥",
+			"memo": "フロア全体の基本の環境。カンテラの暖かい光が周りを照らし、遠くは黒い闇に溶け込む",
+			"time": "custom",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#C8E0E0", "power": 0.38 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#000000", "start": 5, "end": 27, "reach": 1 },
+			"sky": {
+				"kind": "dark",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": []
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {},
+			"screen": {
+				"texture": [ "spore" ],
+				"motion": "spore",
+				"density": 50,
+				"size": [ 0.03, 0.12 ],
+				"speed": 1,
+				"wind": 0.05,
+				"color": "#C8FF90",
+				"glow": 1.2
+			}
+		},
+		{
+			"id": "hall",
+			"name": "広間",
+			"memo": "奥の広間に使う環境。カンテラの光を少し弱め、環境光を少し強めて、床の溝を流れる光と、柱を昇る光を見せる",
+			"time": "custom",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#C8E0E0", "power": 0.45 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#000000", "start": 5, "end": 27, "reach": 1 },
+			"sky": {
+				"kind": "dark",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": []
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {},
+			"screen": {
+				"texture": [ "spore" ],
+				"motion": "spore",
+				"density": 50,
+				"size": [ 0.03, 0.12 ],
+				"speed": 1,
+				"wind": 0.05,
+				"color": "#C8FF90",
+				"glow": 1.2
+			}
+		},
+		{
+			"id": "abyss",
+			"name": "奈落の穴",
+			"memo": "大きな穴の部屋に使う、冷たい雰囲気の環境。青く強めの環境光と、青黒いフォグで、穴の深さを感じさせる",
+			"time": "custom",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 0.8, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#6FA8D8", "power": 0.7 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#06121C", "start": 8, "end": 27, "reach": 1 },
+			"sky": {
+				"kind": "dark",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": []
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {},
+			"screen": {
+				"texture": [ "spore" ],
+				"motion": "spore",
+				"density": 50,
+				"size": [ 0.03, 0.12 ],
+				"speed": 1,
+				"wind": 0.05,
+				"color": "#C8FF90",
+				"glow": 1.2
+			}
+		},
+		{
+			"id": "garden",
+			"name": "遺跡の庭",
+			"memo": "屋外の庭の、基本の環境。ゲームの時刻に従って朝、昼、夕、夜が移り変わり、遠くに山と森が見える",
+			"time": "clock",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#C8E0E0", "power": 0.38 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#000000", "start": 6, "end": 32, "reach": 1 },
+			"sky": {
+				"kind": "backdrop",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": [
+					{
+						"texture": "mountains",
+						"bottom": -2,
+						"top": 13,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0.25,
+						"far": true
+					},
+					{
+						"texture": "forest_line",
+						"bottom": -0.2,
+						"top": 10,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0,
+						"far": false
+					}
+				]
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {},
+			"screen": {
+				"texture": [ "snow" ],
+				"motion": "snow",
+				"density": 180,
+				"size": [ 0.01, 0.055 ],
+				"speed": 1,
+				"wind": 0.1,
+				"color": "#FFFFFF",
+				"glow": 0
+			}
+		},
+		{
+			"id": "shrine",
+			"name": "祠",
+			"memo": "南東の、屋根のある祠の中に使う環境。庭に降る雪を、ここでは降らせない",
+			"time": "clock",
+			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
+			"ambient": { "color": "#C8E0E0", "power": 0.38 },
+			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
+			"fog": { "on": true, "color": "#05070C", "start": 6, "end": 32, "reach": 1 },
+			"sky": {
+				"kind": "backdrop",
+				"top": "#0B1230",
+				"horizon": "#232B42",
+				"darkStart": 3.5,
+				"darkEnd": 10,
+				"mist": 0.4,
+				"tint": "#FFFFFF",
+				"layers": [
+					{
+						"texture": "mountains",
+						"bottom": -2,
+						"top": 13,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0.25,
+						"far": true
+					},
+					{
+						"texture": "forest_line",
+						"bottom": -0.2,
+						"top": 10,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0,
+						"far": false
+					}
+				]
+			},
+			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" },
+			"times": {}
+		}
+	],
 	"files": {
 		"Models/Backdrop/Textures/forest_line_color.png": "23ee7eb0cd3df5987e0f803bd17eca17d9904a50985010a4ee6da96da8c438e5",
 		"Models/Backdrop/Textures/forest_line_normal.png": "d7fae9161af2e352e97b34c6d1c03dbc0f2d28677df19cea785d3570da4588d6",

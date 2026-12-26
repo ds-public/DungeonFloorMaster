@@ -3,7 +3,7 @@
 import copy
 
 from ..errors import ToolError
-from . import cells, family, model
+from . import cells, environment, family, model
 
 _TURN = {"north": "east", "east": "south", "south": "west", "west": "north", "pillarNE": "pillarSE", "pillarSE": "pillarSW", "pillarSW": "pillarNW", "pillarNW": "pillarNE"}
 _FLIP = {
@@ -134,9 +134,13 @@ def copy_region(source, target, parts, rect, to, rotate=0, flip=None, home=False
 	for i, j in places:
 		a, b = cells.clear(target, i, j)
 		lost = [lost[0] + a, lost[1] + b]
+	zoned = source is target or home and source.environments == target.environments
+	if not zoned and source.part_set == target.part_set:
+		_translate_zones(block, source, target, parts)
+		zoned = True
 	for g in model.GRIDS:
-		# 環境ゾーンの番号はフロアごとに意味が違うため、別のフロアへは写さない。コピーした後にゾーンが増減していても同じ
-		if g != "zone" or source is target or home and len(source.environments) == len(target.environments):
+		# 環境はパーツセットが持つため、別のセットのフロアへは写さない
+		if g != "zone" or zoned:
 			for j, row in enumerate(block.grid[g]):
 				target.grid[g][y + j][x:x + block.width] = row
 	# 置物の番号を付け直し、範囲の中の親子を保つ
@@ -145,6 +149,24 @@ def copy_region(source, target, parts, rect, to, rotate=0, flip=None, home=False
 	target.faces.update({(i + x, j + y, f): v for (i, j, f), v in block.faces.items()})
 	_join(target, set(places))
 	return {"size": [block.width, block.height], "props": len(block.props), "faces": len(block.faces), "lostProps": lost[0], "lostFaces": lost[1]}
+
+
+def _translate_zones(block, source, target, parts):
+	"""環境の番号を、コピー先のフロアでの番号に直す。コピー先になければ加える。"""
+	table = {}
+	for row, used in zip(block.grid["zone"], block.grid["cells"]):
+		for x, v in enumerate(row):
+			if not used[x]:
+				row[x] = 0
+				continue
+			if v not in table:
+				items = environment.listing(target, parts)
+				name = source.environments[v]
+				if name in items:
+					environment.enlist(target, parts, items.index(name))
+				# パーツセットからなくなった環境は、基本の環境にする
+				table[v] = target.environments.index(name) if name in target.environments else 0
+			row[x] = table[v]
 
 
 def _join(floor, places):

@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from conftest import air
 from test_editing import PARTS, SLOTS, do
 
 from dungeon_floor_master.files.project import Project
@@ -592,7 +593,6 @@ def swap(kind, row, at):
 	return [enter, move, *marked, dropped, len(session.steps) - count, session.place]
 out["swap"] = [swap("floor", 2, "floor"), swap("floor", 2, "wall"), swap("wall", 1, "floor"), swap("ceiling", 0, "ceiling"), swap("wall", 0, "wall"), sum(r.count(2) for r in session.floor.grid["floor"]), sum(r[:6].count(0) for r in session.floor.grid["ceiling"][:6]), list(session.walker.at)]
 # 環境は、マウスの先によらず、プレイヤーのいるグリッドのものを差し替える。選んだパーツは、そのまま残す
-session.command("environment", "add", "f", "red", "name=赤い部屋", "memo=赤く照らす")
 session.choose("zone")
 session.select([4, 4, 1, 1], "floor", None, False)
 out["zone"], x, y = [[slots.item(i).text() for i in range(2)], slots.item(1).toolTip()], *session.walker.at
@@ -767,12 +767,13 @@ def test_copy_on_screen(made, root):
 
 def test_carry_on_screen(made, root):
 	"""一覧からプレビューへドラッグして、床、壁、天井に置く。"""
+	air(root.parent / "sets/output/test_set", "altar", "name=赤い部屋", "memo=赤く照らす")
 	found = on_screen(CARRIED, root)
 	assert found["drag"] == [True] * 3 and found["enter"]
 	# 同じ種類のパーツの上でだけ、線で囲んで差し替える。プレイヤーは移さず、選択は解除する
 	done, other = [True, True, True, True, True, True, True, 1, None], [True, False, False, False, True, True, False, 0, "floor"]
 	assert found["swap"] == [done, other, other, done, done, 1, 1, [2, 2]] and found["cursors"] == [True, False, True]
-	assert found["zone"] == [["0　基本", "1　赤い部屋"], "赤く照らす", [True, 1, 1, 1, "floor"], [True, 0, 1, 1, "floor"], [True, 1, 0, 0, "floor"]]
+	assert found["zone"] == [["0　基本", "1　赤い部屋"], "altar\n赤く照らす", [True, 1, 1, 1, "floor"], [True, 0, 1, 1, "floor"], [True, 1, 0, 0, "floor"]]
 	assert found["move"] == [True, None, True, True] and found["leave"] == [True, True, None]
 	for (done, anchor, at, turn, gap, planned, prop, clear, player), wanted in zip([*found["put"], found["again"]], [("floor", [2, 3], 0), ("north", [2, 5], 180), ("ceiling", [2, 3], 0), ("floor", [2, 3], 0)]):
 		assert done and clear and (anchor, at, turn) == wanted and gap < .0051 and planned < .0051 and player == [2, 2]

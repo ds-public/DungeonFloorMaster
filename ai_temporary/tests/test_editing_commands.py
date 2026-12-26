@@ -5,7 +5,7 @@ import re
 import time
 
 import pytest
-from conftest import ROOT
+from conftest import ROOT, air
 from PIL import Image
 
 NAME = "地下1階"
@@ -19,10 +19,11 @@ def floor(ok):
 	return NAME
 
 
-def test_every_command_undoes(ok, floor, snapshot, tmp_path):
+def test_every_command_undoes(ok, floor, snapshot, tmp_path, parts):
 	"""すべての編集コマンドを使い、取り消すと元のファイルに戻る。"""
+	air(parts, "z")
 	(tmp_path / "m.txt").write_text("     +1+\n   9 1.1\n     +1+\n      9\n", encoding="utf-8")
-	(tmp_path / "o.json").write_text(json.dumps({"type": "dungeonFloorOperations", "formatVersion": 1, "operations": [{"op": "cell", "rect": [12, 12, 2, 2], "use": True}, {"op": "environment add", "id": "z"}, {"op": "floor set", "items": {"upperWall": 1}}]}), encoding="utf-8")
+	(tmp_path / "o.json").write_text(json.dumps({"type": "dungeonFloorOperations", "formatVersion": 1, "operations": [{"op": "cell", "rect": [12, 12, 2, 2], "use": True}, {"op": "environment swap", "a": 0, "b": 1}, {"op": "environment swap", "a": 0, "b": 1}, {"op": "floor set", "items": {"upperWall": 1}}]}), encoding="utf-8")
 	steps = [
 		("cell", floor, "--rect", "0,0,6,6", "--use", "on"), ("wall", floor, "2,2,north", "3,3,east", "--slot", "2"), ("wall", floor, "--around", "1,1,3,3", "--slot", "1"), ("wall", floor, "1,1,north", "--slot", "1", "--one-side"),
 		("wall", "mix", floor, "--rect", "0,0,6,6", "--from", "1", "--to", "1:1,4:1"), ("ground", floor, "--rect", "5,5,1,1", "--slot", "0"), ("ground", "mix", floor, "--rect", "0,0,6,6", "--from", "1", "--to", "3", "--seed", "1"),

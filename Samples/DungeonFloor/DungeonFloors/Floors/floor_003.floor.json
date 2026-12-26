@@ -40,67 +40,7 @@
 		]
 	},
 	"upperWall": 0,
-	"screen": {
-		"texture": [ "stone_ruins/snow" ],
-		"motion": "snow",
-		"density": 180,
-		"size": [ 0.01, 0.055 ],
-		"speed": 1,
-		"wind": 0.1,
-		"color": "#FFFFFF",
-		"glow": 0
-	},
-	"environments": [
-		{
-			"id": "base",
-			"name": "遺跡の庭",
-			"memo": "屋外の庭の、基本の環境。ゲームの時刻に従って朝、昼、夕、夜が移り変わり、遠くに山と森が見える",
-			"time": "clock",
-			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
-			"ambient": { "color": "#C8E0E0", "power": 0.38 },
-			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
-			"fog": { "on": true, "color": "#000000", "start": 6, "end": 32, "reach": 1 },
-			"sky": {
-				"kind": "backdrop",
-				"top": "#0B1230",
-				"horizon": "#232B42",
-				"darkStart": 3.5,
-				"darkEnd": 10,
-				"mist": 0.4,
-				"tint": "#FFFFFF",
-				"layers": [
-					{
-						"texture": "stone_ruins/mountains",
-						"bottom": -2,
-						"top": 13,
-						"repeat": 0,
-						"turn": 0,
-						"color": "#FFFFFF",
-						"haze": 0.25,
-						"far": true
-					},
-					{
-						"texture": "stone_ruins/forest_line",
-						"bottom": -0.2,
-						"top": 10,
-						"repeat": 0,
-						"turn": 0,
-						"color": "#FFFFFF",
-						"haze": 0,
-						"far": false
-					}
-				]
-			},
-			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" }
-		},
-		{
-			"id": "shrine",
-			"name": "祠",
-			"memo": "南東の、屋根のある祠の中に使う環境。庭に降る雪を、ここでは降らせない",
-			"fog": { "color": "#05070C" },
-			"screen": { "on": false }
-		}
-	],
+	"environments": [ "garden", "shrine" ],
 	"cells": [
 		"##################",
 		"#................#",

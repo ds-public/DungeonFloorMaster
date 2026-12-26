@@ -19,18 +19,21 @@ def _issue(level, code, message, floor, **rest):
 class Parts:
 	"""検査に使うパーツの情報。sets は セット名 → {パーツ名: 情報}、見つからないセットは None。
 
-	textures は、背景と画面の演出に使えるテクスチャの、名前（セット名/テクスチャ名）→ 情報。None なら調べない。
-	overlays は、そのうち、画面に降らせるために作られた絵の名前。crowd は、1 グリッドに置ける置物の最大数。
-	presets は、時間帯ごとの決まった環境の値（{時間帯: {組: {項目: 値}}}）。labels は、パーツセットの識別子 → 表示用の名前。
+	airs は、セット名 → 環境の一覧（environment.of_set の値）。crowd は、1 グリッドに置ける置物の最大数。
+	labels は、パーツセットの識別子 → 表示用の名前。
 	"""
 
-	def __init__(self, sets, effects, textures=None, overlays=(), crowd=model.CROWD_DEFAULT, presets=None, labels=None):
-		self.sets, self.effects, self.textures, self.overlays = sets, effects, textures, list(overlays)
-		self.crowd, self.presets, self.labels = crowd, presets, labels or {}
+	def __init__(self, sets, effects, airs=None, crowd=model.CROWD_DEFAULT, labels=None):
+		self.sets, self.effects, self.airs = sets, effects, airs or {}
+		self.crowd, self.labels = crowd, labels or {}
 
 	def find(self, name):
 		head, _, tail = name.partition("/")
 		return (self.sets.get(head) or {}).get(tail)
+
+	def environments(self, name):
+		"""パーツセットの環境の一覧。セットを読めなければ、空とする。"""
+		return [] if self.sets.get(name) is None else self.airs.get(name) or environment.of_set(name, None)
 
 	def set_label(self, name):
 		"""パーツセットの表示用の名前。名前がないか、セットを読めないときは、識別子のまま返す。"""
@@ -58,20 +61,10 @@ def slots(floor, parts):
 				first = seen.setdefault(model.same_part(entry), number)
 				if first != number:
 					out.append(_issue("info", "slot_duplicate", f"{first} 番と同じパーツが登録されています", floor, slot=f"{kind} {number}"))
-	for index in range(len(floor.environments)):
-		sky = environment.resolve(floor.environments, index)["sky"]
-		# 遠景は角度で決めるため、地面に届くかは近くの絵だけで調べる
-		near = [v["bottom"] for v in map(environment.full_layer, sky["layers"]) if not v["far"]]
-		if sky["kind"] == "backdrop" and near and min(near) > 0:
-			out.append(_issue("info", "backdrop_gap", f"環境ゾーン {index} の背景の絵は、下端が地面より {min(near):g} m 高いため、地面との間に空の色が見えます。bottom を 0 より少し小さくしてください", floor, environment=index))
-	if parts.textures is not None:
-		for index in range(len(floor.environments)):
-			for name in environment.textures(environment.resolve(floor.environments, index)):
-				if name not in parts.textures:
-					out.append(_issue("warning", "backdrop_missing", f"環境ゾーン {index} の背景の絵 {name} が見つかりません", floor, environment=index))
-		for name in floor.screen["texture"] if floor.screen else ():
-			if name not in parts.textures:
-				out.append(_issue("warning", "screen_missing", f"画面に降らせる絵 {name} が見つかりません", floor))
+	known, busy = environment.known(floor, parts), environment.used(floor)
+	for index, name in enumerate(floor.environments):
+		if known and index in busy and name not in known:
+			out.append(_issue("warning", "environment_missing", f"環境 {index}（{name}）が、パーツセット {floor.part_set} にないため、既定の値で表示します。ほかの環境に差し替えるか、DungeonModelMaster で作ってください", floor, environment=index))
 	from . import partset
 	for name in partset.foreign(floor):
 		out.append(_issue("warning", "set_mixed", f"{name} は、フロアのパーツセット {floor.part_set} のものではありません", floor))

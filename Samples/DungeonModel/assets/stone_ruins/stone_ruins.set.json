@@ -106,5 +106,147 @@
 		"animations": [ "door_close", "door_close_back", "door_open", "door_open_back", "floor_rune_cycle", "gate_close", "gate_open", "grass_sway" ],
 		"particles": [ "dust", "mist", "torch_fire" ]
 	},
-	"overlays": [ "spore", "snow" ]
+	"overlays": [ "spore", "snow" ],
+	"environments": [
+		{ "id": "ruins", "name": "石の遺跡", "memo": "フロア全体の基本の環境。カンテラの暖かい光が周りを照らし、遠くは黒い闇に溶け込む" },
+		{
+			"id": "altar",
+			"name": "祭壇の間",
+			"memo": "北の祭壇の間に使う、神聖で冷たい雰囲気の環境。カンテラの光を弱め、青い環境光と、紺色のフォグに包む",
+			"light": { "power": 0.6 },
+			"ambient": { "color": "#6FA8D8", "power": 0.5 },
+			"fog": { "color": "#0A1A26", "end": 20 }
+		},
+		{
+			"id": "dim",
+			"name": "薄暗い部屋",
+			"memo": "東西の部屋に使う、暗い環境。カンテラの光と環境光を弱め、部屋に置いた灯りを目立たせる",
+			"light": { "power": 0.35 },
+			"ambient": { "power": 0.16 }
+		},
+		{
+			"id": "depths",
+			"name": "遺跡の奥",
+			"memo": "フロア全体の基本の環境。カンテラの暖かい光が周りを照らし、遠くは黒い闇に溶け込む",
+			"screen": {
+				"texture": [ "spore" ],
+				"motion": "spore",
+				"density": 50,
+				"size": [ 0.03, 0.12 ],
+				"speed": 1,
+				"wind": 0.05,
+				"color": "#C8FF90",
+				"glow": 1.2
+			}
+		},
+		{
+			"id": "hall",
+			"name": "広間",
+			"memo": "奥の広間に使う環境。カンテラの光を少し弱め、環境光を少し強めて、床の溝を流れる光と、柱を昇る光を見せる",
+			"light": { "power": 1 },
+			"ambient": { "power": 0.45 },
+			"screen": {
+				"texture": [ "spore" ],
+				"motion": "spore",
+				"density": 50,
+				"size": [ 0.03, 0.12 ],
+				"speed": 1,
+				"wind": 0.05,
+				"color": "#C8FF90",
+				"glow": 1.2
+			}
+		},
+		{
+			"id": "abyss",
+			"name": "奈落の穴",
+			"memo": "大きな穴の部屋に使う、冷たい雰囲気の環境。青く強めの環境光と、青黒いフォグで、穴の深さを感じさせる",
+			"light": { "power": 0.8 },
+			"ambient": { "color": "#6FA8D8", "power": 0.7 },
+			"fog": { "color": "#06121C", "start": 8 },
+			"screen": {
+				"texture": [ "spore" ],
+				"motion": "spore",
+				"density": 50,
+				"size": [ 0.03, 0.12 ],
+				"speed": 1,
+				"wind": 0.05,
+				"color": "#C8FF90",
+				"glow": 1.2
+			}
+		},
+		{
+			"id": "garden",
+			"name": "遺跡の庭",
+			"memo": "屋外の庭の、基本の環境。ゲームの時刻に従って朝、昼、夕、夜が移り変わり、遠くに山と森が見える",
+			"time": "clock",
+			"fog": { "start": 6, "end": 32 },
+			"sky": {
+				"kind": "backdrop",
+				"layers": [
+					{
+						"texture": "mountains",
+						"bottom": -2,
+						"top": 13,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0.25,
+						"far": true
+					},
+					{
+						"texture": "forest_line",
+						"bottom": -0.2,
+						"top": 10,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0,
+						"far": false
+					}
+				]
+			},
+			"screen": {
+				"texture": [ "snow" ],
+				"motion": "snow",
+				"density": 180,
+				"size": [ 0.01, 0.055 ],
+				"speed": 1,
+				"wind": 0.1,
+				"color": "#FFFFFF",
+				"glow": 0
+			}
+		},
+		{
+			"id": "shrine",
+			"name": "祠",
+			"memo": "南東の、屋根のある祠の中に使う環境。庭に降る雪を、ここでは降らせない",
+			"time": "clock",
+			"fog": { "color": "#05070C", "start": 6, "end": 32 },
+			"sky": {
+				"kind": "backdrop",
+				"layers": [
+					{
+						"texture": "mountains",
+						"bottom": -2,
+						"top": 13,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0.25,
+						"far": true
+					},
+					{
+						"texture": "forest_line",
+						"bottom": -0.2,
+						"top": 10,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0,
+						"far": false
+					}
+				]
+			}
+		}
+	]
 }

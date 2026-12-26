@@ -2,11 +2,11 @@ import json
 import os
 
 import pytest
-from conftest import catalog, put_set, set_file
+from conftest import air, catalog, put_set, set_file
 
 from dungeon_floor_master.errors import ToolError
 from dungeon_floor_master.files import history, jsonio, lock, project as projects, work
-from dungeon_floor_master.floor import model
+from dungeon_floor_master.floor import environment, model
 
 
 def error(result):
@@ -77,7 +77,7 @@ def test_floor_set(dfm, ok, parts, tmp_path, root):
 	ok("floor", "new", "b", "--set", source, "--size", "4,4")
 	assert [ok("show", "b")["slots"][k][1] for k in ("wall", "floor", "ceiling")] == ["b/wall_b", "b/floor", "b/ceiling"]
 	# ほかのセットのものは、どの操作でも加えられない
-	for args in (("slot", "set", "b", "wall", 2, "test_set/wall"), ("slot", "set", "b", "wall", 2, "b/frame", "--door", "test_set/door"), ("screen", "b", "--texture", "test_set/x", "--motion", "leaf"), ("environment", "set", "b", 0, 'sky.layers=[{"texture":"test_set/x"}]'), ("copy", "a", "--rect", "1,1,1,1", "--to", "0,0", "--to-floor", "b")):
+	for args in (("slot", "set", "b", "wall", 2, "test_set/wall"), ("slot", "set", "b", "wall", 2, "b/frame", "--door", "test_set/door"), ("copy", "a", "--rect", "1,1,1,1", "--to", "0,0", "--to-floor", "b")):
 		assert error(dfm(*args)) == "set_mixed", args
 	assert ok("floor", "new", "c", "--from", "b")["partSet"] == ok("floor", "new", "d", "--slots-from", "b", "--size", "4,4")["partSet"] == "b"
 	assert [f["partSet"] for f in ok("list")["floors"]] == ["test_set", "b", "b", "b"]
@@ -104,6 +104,32 @@ def test_floor_part_set(dfm, ok, tmp_path):
 	assert ok("show", "a")["slots"] == {"wall": ["", "b/wall"], "floor": ["", "b/floor"], "ceiling": ["", "b/ceiling"], "pillar": [""], "prop": []}
 	ok("undo")
 	assert ok("show", "a")["partSet"] == "test_set"
+
+
+def test_part_set_environments(dfm, ok, tmp_path, parts):
+	"""パーツセットを変えると、同じ識別名の環境を使う。基本の環境がなければ、新しいセットの先頭のものにし、塗ってあるものがなければ止める。"""
+	more = put_set(tmp_path / "more", "more")
+	for name in ("hall", "yard"):
+		air(parts, name)
+	path = more / "parts.json"
+	def give(*names):
+		path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "environments": [{"id": n, "name": n} for n in names]}), encoding="utf-8")
+	give("first", "yard")
+	assert ok("floor", "new", "n", "--set", set_file(more), "--size", "4,4") and ok("show", "n")["environments"] == ["first"]
+	assert ok("floor", "new", "m", "--slots-from", "n", "--size", "4,4") and ok("show", "m")["environments"] == ["first"]
+	ok("floor", "new", "a", "--set", "test_set", "--size", "4,4")
+	ok("zone", "a", "--rect", "0,0,1,1", "--set", 1)
+	ok("zone", "a", "--rect", "1,0,1,1", "--set", 2)
+	code, out = dfm("floor", "part-set", "a", "more")
+	assert code == 1 and out["errors"][0]["code"] == "set_lacks" and "hall" in out["errors"][0]["message"]
+	ok("zone", "a", "--rect", "0,0,1,1", "--set", 0)
+	ok("floor", "part-set", "a", "more")
+	assert ok("show", "a")["environments"] == ["first", "yard"] and [ok("show", "a", f"{x},0")["zone"] for x in range(3)] == [0, 1, 0]
+	# 新しい基本の環境が、塗ってあるものと同じなら、まとめる
+	ok("floor", "part-set", "a", "test_set")
+	give("yard")
+	ok("floor", "part-set", "a", "more")
+	assert ok("show", "a")["environments"] == ["yard"] and ok("show", "a", "1,0")["zone"] == 0
 
 
 def test_set_without_walls(dfm, ok, tmp_path):
@@ -200,7 +226,7 @@ def test_set_and_resize(root, dfm, ok, floor):
 
 
 #-----------------------------------------------------------
-# スロットと環境ゾーン
+# スロットと環境
 
 def test_slots(root, dfm, ok, floor):
 	for args in (("wall", 2, "test_set/floor"), ("wall", 2, "test_set/frame"), ("wall", 2, "test_set/wall", "--door", "test_set/door"), ("wall", 2, "test_set/frame", "--door", "test_set/wall"), ("prop", 0, "test_set/door")):
@@ -233,99 +259,71 @@ def test_swap_and_clear(root, dfm, ok, floor):
 	assert ok("show", floor)["slots"]["wall"] == ["", "", "", "test_set/wall"]
 
 
-def test_environments(root, dfm, ok, floor):
-	assert ok("environment", "add", floor, "mist", "fog.end=16", "ambient.color=#6FA8D8")["index"] == 1
-	ok("environment", "add", floor, "red", "ambient.color=#FF0000")
-	edit(root, lambda f: f.grid["zone"][0].__setitem__(0, 2))
-	assert error(dfm("environment", "remove", floor, 2)) == "environment_used"
-	assert error(dfm("environment", "remove", floor, 0)) == "value_invalid"
-	ok("environment", "remove", floor, 1)
-	assert ok("show", floor, "0,0")["zone"] == 1
-	assert error(dfm("environment", "set", floor, 0, "fog.end=1")) == "value_invalid"
-	assert error(dfm("environment", "set", floor, 0, "fog.x=1")) == "arguments"
-	ok("environment", "set", floor, 0, "fog.end=40")
-	ok("environment", "set", floor, 1, "fog.end=20", "--unset", "ambient.color")
-	assert ok("show", floor)["environments"][1] == {"id": "red", "name": "red", "fog": {"end": 20}}
-	# 識別子、名前、説明は分けて持つ。識別子は重ねられない
-	ok("environment", "set", floor, 1, "name=赤い部屋", "memo=赤く照らす")
-	assert ok("show", floor)["environments"][1] == {"id": "red", "name": "赤い部屋", "memo": "赤く照らす", "fog": {"end": 20}}
-	ok("environment", "add", floor, "cold", "name=1", "memo=2")
-	assert ok("show", floor)["environments"][2] == {"id": "cold", "name": "1", "memo": "2"}
-	assert error(dfm("environment", "add", floor, "red")) == error(dfm("environment", "set", floor, 2, "id=base")) == error(dfm("environment", "set", floor, 2, "memo=" + "あ" * 1001)) == "value_invalid"
-	assert error(dfm("environment", "set", floor, 1, "--unset", "id")) == error(dfm("environment", "set", floor, 1, "--unset", "name")) == "arguments"
-	ok("environment", "set", floor, 1, "--unset", "memo")
-	assert "memo" not in ok("show", floor)["environments"][1]
-	ok("environment", "remove", floor, 2)
-	ok("environment", "set", floor, 0, "--unset", "fog.end")
-	assert ok("show", floor)["environments"][0]["fog"]["end"] == 27
+def test_environments(root, dfm, ok, floor, parts):
+	"""環境は、パーツセットのものを番号で使う。使った番号までが、フロアに加わる。"""
+	zones = lambda: ok("show", floor)["environments"]
+	assert zones() == ["base"]
+	air(parts, "mist", "fog.end=16")
+	air(parts, "red", "name=赤い部屋", "memo=赤く照らす")
+	found = ok("environment", "list", floor)["environments"]
+	assert [(e["index"], e["id"], e["name"], e["used"]) for e in found] == [(0, "base", "基本", 0), (1, "mist", "mist", 0), (2, "red", "赤い部屋", 0)] and found[2]["memo"] == "赤く照らす"
+	assert zones() == ["base"]
+	ok("cell", floor, "--rect", "0,0,3,1", "--use", "on")
+	ok("zone", floor, "--rect", "0,0,2,1", "--set", 2)
+	assert [e["used"] for e in ok("environment", "list", floor)["environments"]] == [1, 0, 2]
+	assert zones() == ["base", "mist", "red"] and ok("show", floor, "0,0")["zone"] == 2
+	assert error(dfm("zone", floor, "--rect", "0,0,1,1", "--set", 3)) == error(dfm("environment", "use", floor, 0, "none")) == error(dfm("environment", "use", floor, 3, "red")) == "not_found"
+	# 設定を変えるコマンドはない
+	for args in (("set", floor, 0, "fog.end=9"), ("add", floor, "x"), ("remove", floor, 1)):
+		assert dfm("environment", *args)[0] == 2
+	# 差し替えた番号のグリッドが、選んだ環境になる。ほかの番号で使っていれば、まとめる
+	ok("zone", floor, "--rect", "2,0,1,1", "--set", 1)
+	ok("environment", "use", floor, 1, "red")
+	assert zones() == ["base", "mist", "red"] and [ok("show", floor, f"{x},0")["zone"] for x in range(4)] == [2, 2, 2, 0]
+	ok("environment", "use", floor, 0, "red")
+	assert zones() == ["red", "mist", "base"] and [ok("show", floor, f"{x},0")["zone"] for x in range(4)] == [0, 0, 0, 0]
+	ok("environment", "use", floor, 0, "base")
+	ok("zone", floor, "--rect", "0,0,1,1", "--set", 1)
+	# 使っているものがセットからなくなると知らせる。使っていない番号は、ほかの環境に譲る
+	value = json.loads((parts / "parts.json").read_text(encoding="utf-8"))
+	kept = [e for e in value["environments"] if e["id"] == "base"]
+	(parts / "parts.json").write_text(json.dumps({**value, "environments": [*kept, {"id": "new", "name": "新しい"}]}), encoding="utf-8")
+	assert issues(dfm("check", floor)[1]) == ["environment_missing"]
+	assert [(e["id"], e["known"]) for e in ok("environment", "list", floor)["environments"]] == [("base", True), ("mist", False), ("new", True)]
+	ok("environment", "use", floor, 1, "new")
+	assert issues(dfm("check", floor)[1]) == [] and [e["id"] for e in ok("environment", "list", floor)["environments"]][:2] == ["base", "new"]
 
 
-#-----------------------------------------------------------
-# 検査
-
-def test_check(root, dfm, ok, floor, parts):
-	assert dfm("check")[0] == 0
-	(parts / "parts.json").rename(parts / "x.json")
-	code, out = dfm("check")
-	assert code == 3 and out["data"]["issues"][0]["code"] == "set_missing"
-	assert codes(dfm("list")[1]) == ["set_missing"]
-	(parts / "x.json").rename(parts / "parts.json")
-	value = catalog()
-	value["parts"][0]["kind"] = "floor"
-	(parts / "parts.json").write_text(json.dumps(value), encoding="utf-8")
-	code, out = dfm("check", floor)
-	assert code == 3 and out["data"]["issues"][0]["code"] == "slot_kind"
-
-
-def test_slot_duplicate(root, dfm, ok, floor):
-	"""同じパーツは、1 つの番号にだけ登録できる。アニメーションが違っても同じとし、同じ番号の変更はできる。"""
-	ok("slot", "set", floor, "prop", 3, "test_set/torch", "--animation", "burn")
-	for extra in ((), ("--animation", "burn"), ("--animation", "")):
-		assert error(dfm("slot", "set", floor, "prop", 4, "test_set/torch", *extra)) == "slot_duplicate"
-	ok("slot", "set", floor, "prop", 3, "test_set/torch")
-	ok("slot", "swap", floor, "prop", 3, 6)
-	# 以前から重なっているものは開け、検査で知らせる。その番号のままなら変えられる
-	edit(root, lambda f: f.slots["prop"].append({"part": "test_set/torch", "animation": ""}))
-	assert [i["code"] for i in dfm("check")[1]["data"]["issues"]].count("slot_duplicate") == 1
-	ok("slot", "set", floor, "prop", 7, "test_set/torch", "--animation", "burn")
-
-
-def test_copy_keeps_playing(ok, floor):
-	"""別のフロアへの複製で、同じパーツの番号があれば使い、既定の動きが違えば、場所ごとの指定で保つ。"""
-	ok("floor", "new", "b", "--set", "test_set", "--size", "4,4")
-	ok("slot", "set", floor, "prop", 3, "test_set/torch", "--animation", "")
-	ok("slot", "set", "b", "prop", 1, "test_set/torch", "--animation", "burn")
-	ok("cell", floor, "--rect", "0,0,2,2", "--use", "on")
-	ok("prop", "add", floor, "0,0", "--slot", 3)
-	ok("copy", floor, "--rect", "0,0,2,2", "--to", "0,0", "--to-floor", "b")
-	prop, = ok("show", "b", "0,0")["props"]
-	assert (prop["slot"], prop["animation"]) == (1, "") and len(ok("show", "b")["slots"]["prop"]) == 2
-
-
-def test_broken_file(root, dfm, ok, floor):
-	ok("floor", "new", "b", "--set", "test_set", "--size", "4,4")
+def old_floor(root, **more):
+	"""環境をフロアに保存していた、以前の形にする。"""
 	path = root / "DungeonFloors/Floors/floor_001.floor.json"
-	path.write_text(path.read_text(encoding="utf-8").replace('"upperWall": 0', '"upperWall": 7'), encoding="utf-8", newline="\n")
-	code, out = dfm("check")
-	assert code == 3 and out["data"]["issues"][0]["issues"][0]["path"] == "upperWall"
-	assert error(dfm("slot", "set", floor, "wall", 2, "test_set/wall")) == "format_invalid"
-	path.write_text("{", encoding="utf-8")
-	assert dfm("list")[1]["data"]["floors"][0]["error"] == "json_invalid"
-	ok("slot", "set", "b", "wall", 1, "test_set/wall")
+	value = json.loads(path.read_text(encoding="utf-8"))
+	base = {g: v for g, v in environment.base().items() if g in environment.VALUES}
+	value["environments"] = [{"id": "base", "name": "庭", "memo": "説明", "time": "clock", **base, "fog": {**base["fog"], "end": 40}, "times": {"night": {"fog": {"color": "#111111"}}}},
+		{"id": "二", "name": "二", "light": {"power": 3}, "times": {"night": {"fog": {"end": 9}}}, "screen": {"on": False}}]
+	value["zone"][0] = "1" + value["zone"][0][1:]
+	value.update(more)
+	path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
 
 
-def test_duplicate_and_unlisted(root, dfm, ok, floor):
-	ok("floor", "new", "b", "--set", "test_set", "--size", "4,4")
-	edit(root, lambda f: setattr(f, "id", floor), "floor_002")
-	assert error(dfm("show", floor)) == "floor_id_duplicate"
-	assert "floor_id_duplicate" in [i["code"] for i in dfm("check")[1]["data"]["issues"]]
-	folder = root / "DungeonFloors/Floors"
-	(folder / "floor_009.floor.json").write_bytes((folder / "floor_001.floor.json").read_bytes())
-	assert "floor_unlisted" in [i["code"] for i in dfm("check")[1]["data"]["issues"]]
+def test_convert_environments(root, dfm, ok, floor, tmp_path):
+	"""以前の形のフロアは読めず、変換すると、それだけで決まる環境を書き出し、フロアは識別名だけになる。"""
+	screen = {"texture": ["test_set/leaf"], "motion": "leaf"}
+	old_floor(root, screen=screen)
+	assert error(dfm("show", floor)) == "environment_old" and "environment convert" in dfm("show", floor)[1]["errors"][0]["message"]
+	out = tmp_path / "airs.json"
+	for ids in ("a", "a,a", "a,b,c"):
+		assert error(dfm("environment", "convert", floor, "--out", out, "--ids", ids)) == "arguments"
+	ok("environment", "convert", floor, "--out", out, "--dry-run")
+	assert not out.exists()
+	assert ok("environment", "convert", floor, "--out", out)["ids"] == ["base", "environment_1"]
+	assert json.loads(out.read_text(encoding="utf-8")) == [
+		{"id": "base", "name": "庭", "memo": "説明", "time": "clock", "fog": {"end": 40}, "times": {"night": {"fog": {"color": "#111111"}}}, "screen": {**screen, "texture": ["leaf"]}},
+		{"id": "environment_1", "name": "二", "time": "clock", "light": {"power": 3}, "fog": {"end": 40}, "times": {"night": {"fog": {"color": "#111111", "end": 9}}}},
+	]
+	assert ok("show", floor)["environments"] == ["base", "environment_1"] and ok("show", floor, "0,0")["zone"] == 1
+	assert error(dfm("environment", "convert", floor, "--out", tmp_path / "b.json")) == "not_needed" and error(dfm("environment", "convert", floor, "--out", out)) == "already_exists"
 
-
-#-----------------------------------------------------------
-# 保存、履歴、作業状態
 
 def test_dry_run_writes_nothing(root, ok, floor, snapshot):
 	before, count = snapshot(), len(ok("history")["entries"])
@@ -334,11 +332,12 @@ def test_dry_run_writes_nothing(root, ok, floor, snapshot):
 	assert snapshot() == before and len(ok("history")["entries"]) == count
 
 
-def test_undo_every_step(ok, dfm, snapshot, root, raw):
+def test_undo_every_step(ok, dfm, snapshot, root, raw, parts):
 	"""どの操作も、取り消すと 1 バイトも違わない状態に戻る。"""
+	air(parts, "m")
 	steps = [
 		("floor", "new", "a", "--set", "test_set", "--size", "8,6"), ("slot", "set", "a", "wall", 3, "test_set/arch"), ("slot", "set", "a", "wall", 2, "test_set/wall_b"), ("slot", "swap", "a", "wall", 1, 2),
-		("slot", "clear", "a", "wall", 2), ("environment", "add", "a", "m", "fog.end=9"), ("environment", "set", "a", 1, "fog.end=8"), ("environment", "remove", "a", 1), ("floor", "set", "a", "loop.y=true"),
+		("slot", "clear", "a", "wall", 2), ("zone", "a", "--rect", "0,0,1,1", "--set", 1), ("environment", "swap", "a", 0, 1), ("environment", "use", "a", 0, "base"), ("floor", "set", "a", "loop.y=true"),
 		("floor", "resize", "a", "--size", "9,9"), ("floor", "new", "b", "--from", "a"), ("floor", "move", "b", 0), ("floor", "rename", "b", "c"), ("project", "effect", "add", "e"), ("project", "effect", "remove", "e"), ("floor", "delete", "a"),
 	]
 	states = [snapshot()]

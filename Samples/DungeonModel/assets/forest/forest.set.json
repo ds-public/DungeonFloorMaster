@@ -87,5 +87,49 @@
 		],
 		"animations": [],
 		"particles": []
-	}
+	},
+	"environments": [
+		{
+			"id": "forest",
+			"name": "森",
+			"memo": "屋外の森の、基本の環境。ゲームの時刻に従って朝、昼、夕、夜が移り変わり、木々の向こうに山が見える。遠くまで見通せるよう、フォグを薄くしてある",
+			"time": "clock",
+			"fog": { "start": 8, "end": 40 },
+			"sky": {
+				"kind": "backdrop",
+				"layers": [
+					{
+						"texture": "mountains",
+						"bottom": -2,
+						"top": 13,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0.25,
+						"far": true
+					},
+					{
+						"texture": "forest_line",
+						"bottom": -0.2,
+						"top": 10,
+						"repeat": 0,
+						"turn": 0,
+						"color": "#FFFFFF",
+						"haze": 0,
+						"far": false
+					}
+				]
+			},
+			"screen": {
+				"texture": [ "leaf_green", "leaf_yellow" ],
+				"motion": "leaf",
+				"density": 30,
+				"size": [ 0.025, 0.1 ],
+				"speed": 1,
+				"wind": 0.15,
+				"color": "#FFFFFF",
+				"glow": 0
+			}
+		}
+	]
 }

@@ -10,7 +10,7 @@ import types
 from datetime import datetime
 
 import pytest
-from conftest import ROOT, enter_set, put_set, set_file
+from conftest import ROOT, air, enter_set, put_set, set_file
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
@@ -22,7 +22,7 @@ from PySide6.QtWidgets import QApplication, QInputDialog, QLabel, QMessageBox, Q
 
 from dungeon_floor_master.cli.main import build, execute  # noqa: E402
 from dungeon_floor_master.files import project as projects, view as views, work  # noqa: E402
-from dungeon_floor_master.floor import model, operations  # noqa: E402
+from dungeon_floor_master.floor import environment, model, operations  # noqa: E402
 from dungeon_floor_master.errors import ToolError  # noqa: E402
 from dungeon_floor_master import __version__  # noqa: E402
 from dungeon_floor_master.gui import help as helps  # noqa: E402
@@ -48,12 +48,12 @@ def template(tmp_path_factory):
 		_, code, _, _, errors, _ = execute([str(a) for a in args], at)
 		assert code == 0, errors
 	ok("project", "new", folder, at=None)
-	enter_set(folder, put_set(base / "sets"))
+	air(put_set(base / "sets"), "altar")
+	enter_set(folder, base / "sets/output/test_set")
 	ok("floor", "new", "f", "--set", "test_set", "--size", "12,10")
 	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("wall", 3, "test_set/arch"), ("wall", 4, "test_set/wall_b"), ("floor", 1, "test_set/floor"), ("floor", 2, "test_set/floor_b"), ("ceiling", 1, "test_set/ceiling"), ("pillar", 1, "test_set/pillar"), ("prop", 0, "test_set/barrel"), ("prop", 1, "test_set/torch"), ("prop", 2, "test_set/stairs_up")):
 		ok("slot", "set", "f", *args)
 	ok("cell", "f", "--rect", "1,1,6,6", "--use", "on")
-	ok("environment", "add", "f", "altar")
 	ok("work", "end")
 	return base
 
@@ -823,17 +823,14 @@ def test_selection_panel(gui, twin, monkeypatch):
 
 
 def test_panels(gui, twin, monkeypatch):
-	s, z, f = gui.session, gui.zones, gui.settings
-	z.show_zone(1)
-	z.fields["fog.end"][1][0].setValue(40)
-	z.fields["light.offset"][1][1].setValue(2)
-	z.fields["light.on"][1][0].setChecked(False)
-	z.apply()
-	twin("environment", "set", "f", 1, "fog.end=40", "light.offset=[0.8,2,0.6]", "light.on=false")
+	s, f = gui.session, gui.settings
+	# 基本の環境は、パーツセットのものから選ぶ。中身を変える欄はない
+	assert [f.air.itemData(i) for i in range(f.air.count())] == ["base", "altar"] and f.air.currentData() == "base" and f.air.itemText(0) == "基本"
+	f.air.setCurrentIndex(1)
+	f.air.activated.emit(1)
+	twin("environment", "use", "f", 0, "altar")
 	same(gui, twin)
-	z.fields["fog.end"][2].click()
-	z.apply()
-	twin("environment", "set", "f", 1, "--unset", "fog.end")
+	assert s.floor.environments == ["altar"] and f.air.currentData() == "altar"
 	f.loops["x"].setChecked(True)
 	f.upper.setCurrentIndex(1)
 	f.upper.activated.emit(1)
@@ -852,35 +849,6 @@ def test_panels(gui, twin, monkeypatch):
 	f.outside.setText("")
 	f.outside.editingFinished.emit()
 	twin("outside", "f", "--clear")
-	same(gui, twin)
-	# 画面全体の演出。続けて変えた値は 1 件の変更にまとまる
-	names, box = gui.session.project.parts.overlays, f.screen
-	assert not box.isChecked() and names == []
-	box.setChecked(True)
-	assert not box.isChecked() and s.floor.screen is None
-	names += ["test_set/stone", "test_set/wood"]
-	box.setChecked(True)
-	assert box.isChecked() and s.floor.screen["texture"] == ["test_set/stone"]
-	# 名前があれば名前を、なければセットと識別名を示す。項目の説明は、識別名、名前、メモの順に並べる
-	gui.session.project.parts.textures["test_set/stone"] = {"id": "stone", "name": "石の粒", "memo": "1 行目\n2 行目"}
-	box.load()
-	first, second = box.pictures.item(0), box.pictures.item(1)
-	assert (first.text(), first.toolTip()) == ("石の粒", "test_set/stone\n石の粒\n1 行目\n2 行目")
-	assert second.text() == second.toolTip() == "test_set/wood"
-	box.pictures.item(1).setCheckState(Qt.CheckState.Checked)
-	box.motion.setCurrentIndex(box.motion.findData("snow"))
-	box.motion.activated.emit(1)
-	box.fields["wind"][1][0].setValue(-0.5)
-	box.fields["size"][1][1].setValue(0.2)
-	box.apply()
-	twin("screen", "f", "--texture", "test_set/stone,test_set/wood", "--motion", "snow", "--wind=-0.5", "--size", "0.01,0.2")
-	same(gui, twin)
-	for i in range(2):
-		box.pictures.item(i).setCheckState(Qt.CheckState.Unchecked)
-	box.apply()
-	assert gui.failures.pop() and len(s.floor.screen["texture"]) == 2 and box.pictures.item(0).checkState() == Qt.CheckState.Checked
-	box.setChecked(False)
-	twin("screen", "f", "--clear")
 	same(gui, twin)
 	monkeypatch.setattr(QMessageBox, "question", lambda *a: QMessageBox.StandardButton.Yes)
 	f.width_.setValue(5)
@@ -946,7 +914,8 @@ def test_everything_is_available(gui):
 	assert set(operations.OPERATIONS) <= menus
 	source = "".join((ROOT / "dungeon_floor_master/gui" / f"{n}.py").read_text(encoding="utf-8") for n in ("window", "panels", "dialogs", "setting", "map", "start"))
 	for name, command in build().commands.items():
-		if not command["writes"] or name in operations.OPERATIONS or name == "apply":
+		if not command["writes"] or name in operations.OPERATIONS or name in ("apply", "environment convert"):
+			# 環境の変換は、以前の形のフロアを移すときに 1 度だけ使う
 			continue
 		words = name.split()
 		assert ", ".join(f'"{w}"' for w in words) in source or f"self.session.{name}" in source or name.startswith("project effect") and f'"{words[-1]}"' in source, name
@@ -1378,7 +1347,7 @@ def test_narrow_side(gui, made):
 	gui.session.choose("select")
 	gui.session.select([2, 2, 1, 1], "floor")
 	assert 0 < gui.split.sizes()[2] <= 290
-	for area in (gui.right, gui.floor_tabs.widget(0), gui.floor_tabs.widget(1)):
+	for area in (gui.right, gui.floor_setting.findChild(panels.QScrollArea)):
 		assert area.widget().minimumSizeHint().width() <= area.minimumWidth() <= 285
 	old = {"type": "dungeonFloorWindow", "formatVersion": 1, "x": 0, "y": 0, "width": 1600, "height": 900, "maximized": False, "split": [230, 900, 462], "look": {"halves": [450, 450]}}
 	placement.path(made).write_text(json.dumps(old), encoding="utf-8")
@@ -1962,12 +1931,11 @@ def test_exchange(gui):
 	assert not carry(a, a) and not carry(a, 0) and not carry(0, a) and not carry(a, b, "floor") and carry(a, b, drop=False)
 	assert s.at == steps and box.over is None
 	s.choose("zone", 0)
-	s.edit(("environment add", {"id": "other", "items": {"fog.end": 9}}))
 	# 環境は、基本の 0 番も入れ替えられる
-	ids, last = [z["id"] for z in s.floor.environments], len(s.floor.environments) - 1
+	ids, last = ["base", "altar"], 1
 	cells = [(x, y) for y in range(s.floor.height) for x in range(s.floor.width) if s.floor.used(x, y) and s.floor.grid["zone"][y][x] == 0]
-	assert last and carry(0, last) and [z["id"] for z in s.floor.environments] == [ids[last], *ids[1:last], ids[0]]
-	assert s.floor.environments[0]["fog"]["end"] == 9 and cells and all(s.floor.grid["zone"][y][x] == last for x, y in cells) and s.numbers["zone"] == last
+	assert carry(0, last) and s.floor.environments == ids[::-1]
+	assert cells and all(s.floor.grid["zone"][y][x] == last for x, y in cells) and s.numbers["zone"] == last
 	# 置物は 0 番も入れ替えられる
 	s.choose("prop")
 	numbers = [box.item(i).data(panels.ROLE) for i in range(box.count())]
@@ -2321,26 +2289,16 @@ def test_open_given_folder(gui, monkeypatch):
 	assert asked == ["here", "there", None]
 
 
-def test_daytime(gui, twin):
-	"""時間帯を選ぶと、その時間帯だけの値を変える。背景の絵も変えられる。"""
-	s, z = gui.session, gui.zones
-	z.show_zone(1)
-	z.time.setCurrentIndex(z.time.findData("clock"))
-	z.time.activated.emit(1)
-	z.part.setCurrentIndex(z.part.findData("night"))
-	z.part.activated.emit(4)
-	assert s.clock == "night" and gui.clock.currentData() == "night" and not z.fields["fog.reach"][2].isEnabled()
-	z.fields["fog.reach"][1][0].setValue(.5)
-	z.apply()
-	assert z.fields["fog.reach"][2].isEnabled()
-	z.part.setCurrentIndex(0)
-	z.part.activated.emit(0)
-	layers = z.fields["sky.layers"][1][0]
-	layers.changed([{"texture": "test_set/wall", "top": 6}])
-	z.apply()
-	assert layers.items.count() == 1
-	twin("environment", "set", "f", 1, "time=clock", "times.night.fog.reach=0.5", 'sky.layers=[{"texture":"test_set/wall","top":6}]')
-	same(gui, twin)
+def test_daytime(gui, made):
+	"""ゲームの時刻に従う環境は、プレビューの時間帯で切り替わる。DungeonModelMaster で環境を変えて書き出すと、すぐに反映する。"""
+	s = gui.session
+	parts = made.parent / "sets/output/test_set"
+	air(parts, "base", "name=庭", "time=clock", "fog.end=20")
+	s.poll()
+	assert gui.settings.air.itemText(0) == "庭" and environment.values(s.floor, s.project.parts)[0]["fog"]["end"] == 20
+	gui.clock.setCurrentIndex(gui.clock.findData("night"))
+	gui.clock.activated.emit(gui.clock.currentIndex())
+	assert s.clock == "night"
 
 
 #-----------------------------------------------------------
@@ -3073,7 +3031,7 @@ def test_floor_name_and_size(gui, ok, monkeypatch):
 	s.poll()
 	gui.open_dialog(box)
 	labels = [p.form.itemAt(i, p.form.ItemRole.LabelRole).widget().text() for i in range(p.form.rowCount()) if p.form.itemAt(i, p.form.ItemRole.LabelRole)]
-	assert labels[:3] == ["フロア名", "パーツセット", "フロアサイズ"] and {w.text() for w in (p.name_button, p.change, p.size_button)} == {"変更"}
+	assert labels[:4] == ["フロア名", "パーツセット", "基本の環境", "フロアサイズ"] and {w.text() for w in (p.name_button, p.change, p.size_button)} == {"変更"}
 	assert box.windowTitle() == "f - フロア設定" and p.name.text() == "f" and not p.name_button.isEnabled() and not p.size_button.isEnabled() and p.change.isEnabled()
 	for text, able, bad in (("", False, False), (" f ", False, False), ("G", False, True), ("a/b", False, True), ("-地下1階", True, False)):
 		p.name.setText(text)
@@ -3110,32 +3068,36 @@ def test_floor_name_and_size(gui, ok, monkeypatch):
 	assert seen == [("名前の変更", "h", "変更する", "キャンセル")] and s.floor.id == p.name.text() == "k"
 
 
-def test_zone_names(gui, twin, monkeypatch):
-	"""環境は、識別子と名前と説明を分けて持ち、一覧と設定では名前を示す。加えると、識別子を仮に付ける。"""
-	s, z, items = gui.session, gui.zones, gui.slots.list
+def test_zone_names(gui, twin, made):
+	"""環境の一覧には、パーツセットの環境が、フロアにないものも含めて並ぶ。使うとフロアに加わり、右クリックで差し替えられる。"""
+	s, items = gui.session, gui.slots.list
+	parts = made.parent / "sets/output/test_set"
+	air(parts, "altar", "name=祭壇の間", "memo=冷たい光")
+	air(parts, "mist", "name=霧の間")
+	s.poll()
 	s.choose("zone")
-	z.show_zone(1)
-	for field, text in ((z.id, "holy"), (z.name, "祭壇の間"), (z.memo, "冷たい光")):
-		field.setText(text)
-		field.editingFinished.emit()
-	z.apply()
-	twin("environment", "set", "f", 1, "id=holy", "name=祭壇の間", "memo=冷たい光")
-	same(gui, twin)
-	assert z.index.currentText() == items.item(1).text() == "1　祭壇の間" and items.item(1).toolTip() == "冷たい光"
+	assert [items.item(i).text() for i in range(items.count())] == ["0　基本", "1　祭壇の間", "2　霧の間"] and items.item(1).toolTip() == "altar\n冷たい光"
+	assert s.floor.environments == ["base"] and gui.slots.zone_menu(1) is None
 	s.edit(("zone", {"rect": [*s.walker.at, 1, 1], "set": 1}))
-	assert "環境 祭壇の間" in gui.info.text()
-	# 同じ識別子は使えず、入力欄を元に戻す
-	z.id.setText("base")
-	z.id.editingFinished.emit()
-	z.apply()
-	assert s.floor.environments[1]["id"] == z.id.text() == "holy"
-	monkeypatch.setattr(panels, "ask", lambda *_: "霧の間")
-	z.add()
-	assert s.floor.environments[2] == {"id": "environment_2", "name": "霧の間"} and z.id.text() == "environment_2" and z.memo.text() == ""
-
+	twin("zone", "f", "--rect", ",".join(map(str, (*s.walker.at, 1, 1))), "--set", 1)
+	same(gui, twin)
+	assert "環境 祭壇の間" in gui.info.text() and s.floor.environments == ["base", "altar"]
+	inner = gui.slots.zone_menu(1).actions()[0].menu()
+	assert [a.text() for a in inner.actions()] == ["基本", "霧の間"]
+	inner.actions()[1].trigger()
+	twin("environment", "use", "f", 1, "mist")
+	same(gui, twin)
+	assert "環境 霧の間" in gui.info.text()
+	# パーツセットからなくなった環境は、見つからないと示す
+	path = parts / "parts.json"
+	value = json.loads(path.read_text(encoding="utf-8"))
+	path.write_text(json.dumps({**value, "environments": value["environments"][:1]}), encoding="utf-8")
+	s.poll()
+	s.check()
+	assert items.item(1).text() == "1　mist（見つかりません）" and any(i["code"] == "environment_missing" for i in s.issues)
 
 def test_settings_dialog(gui, monkeypatch):
-	"""フロア設定（フロア、環境）とプロジェクト設定（基本、パーツセット、エフェクト、履歴）は、出したまま編集できる画面に出す。入力欄の Enter でボタンは押されず、Ctrl+Z も効く。"""
+	"""フロア設定とプロジェクト設定（基本、パーツセット、エフェクト、履歴）は、出したまま編集できる画面に出す。入力欄の Enter でボタンは押されず、Ctrl+Z も効く。"""
 	s, box = gui.session, gui.floor_setting
 	buttons = [next(w for w in gui.findChildren(windows.QPushButton) if w.text() == text) for text in ("フロア選択", "フロア設定", "プロジェクト設定")]
 	assert all(a.geometry().right() < b.geometry().left() and a.y() == b.y() for a, b in zip(buttons, buttons[1:]))
@@ -3144,16 +3106,16 @@ def test_settings_dialog(gui, monkeypatch):
 		button.click()
 		assert dialog.isVisible() and not dialog.isModal() and dialog.windowTitle() == ("f - " if dialog is box else "") + button.text()
 		assert {a.text() for a in dialog.actions()} == {"プロジェクトを保存", "元に戻す", "やり直す"}
-	for tabs, dialog, names, texts in ((gui.floor_tabs, box, ["フロア", "環境"], tips.FLOOR_PAGES), (gui.tabs, gui.setting, ["基本", "パーツセット", "エフェクト", "履歴"], tips.PAGES)):
-		assert dialog.findChildren(windows.QTabWidget) == [tabs] and [tabs.tabText(i) for i in range(tabs.count())] == names and len(texts) == len(names)
-		assert all(text in tabs.tabBar().tabToolTip(i) for i, text in enumerate(texts))
+	tabs, names = gui.tabs, ["基本", "パーツセット", "エフェクト", "履歴"]
+	assert not box.findChildren(windows.QTabWidget) and gui.setting.findChildren(windows.QTabWidget) == [tabs] and [tabs.tabText(i) for i in range(tabs.count())] == names and len(tips.PAGES) == len(names)
+	assert all(text in tabs.tabBar().tabToolTip(i) for i, text in enumerate(tips.PAGES))
 	# 上の段の壁は、左の一覧と同じ番号と名前で示す
 	upper = gui.settings.upper
 	assert upper.itemText(0) == "0　なし" and all(upper.itemText(i) == panels.part_text(s, "wall", upper.itemData(i)) for i in range(1, upper.count())) and upper.count() > 1
-	count, field = len(s.floor.environments), gui.settings.description
+	field = gui.settings.description
 	field.setText("説明")
 	QTest.keyClick(field, Qt.Key.Key_Return)
-	assert s.floor.description == "説明" and len(s.floor.environments) == count and box.isVisible()
+	assert s.floor.description == "説明" and box.isVisible()
 	# 閉じる前と保存の前に、入力の途中の値を確定する
 	monkeypatch.setattr(windows.QApplication, "focusWidget", lambda: field)
 	cleared = []
@@ -3168,16 +3130,15 @@ def test_wheel_needs_focus(gui):
 	"""入力欄は、フォーカスがある間だけホイールで変わる。なければ、外側の領域がスクロールする。"""
 	box = gui.floor_setting
 	gui.open_dialog(box)
-	gui.floor_tabs.setCurrentIndex(1)
-	box.resize(box.width(), 300)
+	box.resize(box.width(), 160)
 	QTest.qWait(20)
-	area = gui.floor_tabs.widget(1)
+	area = box.findChild(panels.QScrollArea)
 	bar = area.verticalScrollBar()
 	fields = [w for kind in (panels.Decimal, panels.Whole, panels.Choice) for w in gui.findChildren(kind)]
 	assert fields and all(w.focusPolicy() == Qt.FocusPolicy.StrongFocus for w in fields)
 	# 標準の入力欄が残っていない
 	assert not [w for w in gui.findChildren(windows.QWidget) if type(w).__name__ in ("QSpinBox", "QDoubleSpinBox", "QComboBox")]
-	number = next(w for w in area.findChildren(panels.Decimal) if w.isVisible() and w.isEnabled())
+	number = next(w for w in area.findChildren(panels.Whole) if w.isVisible() and w.isEnabled())
 	choice = next(w for w in area.findChildren(panels.Choice) if w.isVisible() and w.isEnabled() and w.count() > 1)
 	number.setFocus()
 	assert number.hasFocus()

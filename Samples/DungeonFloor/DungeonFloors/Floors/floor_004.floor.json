@@ -31,60 +31,7 @@
 	},
 	"upperWall": 0,
 	"outside": { "weights": { "3": 4, "4": 3, "5": 3, "6": 1 }, "seed": 1 },
-	"screen": {
-		"texture": [ "forest/leaf_green", "forest/leaf_yellow" ],
-		"motion": "leaf",
-		"density": 30,
-		"size": [ 0.025, 0.1 ],
-		"speed": 1,
-		"wind": 0.15,
-		"color": "#FFFFFF",
-		"glow": 0
-	},
-	"environments": [
-		{
-			"id": "base",
-			"name": "森",
-			"memo": "屋外の森の、基本の環境。ゲームの時刻に従って朝、昼、夕、夜が移り変わり、木々の向こうに山が見える。遠くまで見通せるよう、フォグを薄くしてある",
-			"time": "clock",
-			"light": { "on": true, "kind": "point", "color": "#FFDEA9", "power": 1.6, "range": 14, "angle": 38, "offset": [ 0.8, 0.9, 0.6 ] },
-			"ambient": { "color": "#C8E0E0", "power": 0.38 },
-			"sun": { "on": false, "color": "#FFF4DC", "power": 1, "yaw": 135, "pitch": 50 },
-			"fog": { "on": true, "color": "#000000", "start": 8, "end": 40, "reach": 1 },
-			"sky": {
-				"kind": "backdrop",
-				"top": "#0B1230",
-				"horizon": "#232B42",
-				"darkStart": 3.5,
-				"darkEnd": 10,
-				"mist": 0.4,
-				"tint": "#FFFFFF",
-				"layers": [
-					{
-						"texture": "forest/mountains",
-						"bottom": -2,
-						"top": 13,
-						"repeat": 0,
-						"turn": 0,
-						"color": "#FFFFFF",
-						"haze": 0.25,
-						"far": true
-					},
-					{
-						"texture": "forest/forest_line",
-						"bottom": -0.2,
-						"top": 10,
-						"repeat": 0,
-						"turn": 0,
-						"color": "#FFFFFF",
-						"haze": 0,
-						"far": false
-					}
-				]
-			},
-			"tone": { "saturation": 1, "brightness": 1, "contrast": 1, "tint": "#FFFFFF" }
-		}
-	],
+	"environments": [ "forest" ],
 	"cells": [
 		"####################",
 		"####...#############",

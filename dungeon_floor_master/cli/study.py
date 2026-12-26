@@ -5,7 +5,7 @@ import json
 from ..errors import ToolError
 from ..files import about, history, jsonio, view as views
 from ..files.project import FLOORS, SUFFIX
-from ..floor import cells, compare, inspect, model, rules
+from ..floor import cells, compare, environment, inspect, model, rules
 
 
 def register(b):
@@ -15,6 +15,9 @@ def register(b):
 	p = b.add("show", run_show, "フロアの設定、または 1 グリッドの全内容")
 	p.add_argument("floor")
 	p.add_argument("cell", nargs="?", help="X,Y")
+	b.group("environment", "環境（光、フォグ、空、演出など）。中身は DungeonModelMaster で作り、パーツセットに保存する")
+	p = b.add("environment list", run_environments, "フロアで選べる環境の番号、識別名、名前と、塗ってあるグリッドの数")
+	p.add_argument("floor")
 	p = b.add("check", run_check, "検査")
 	p.add_argument("floor", nargs="?")
 	p.add_argument("--all", action="store_true", help="場所を省略せずに返す")
@@ -105,11 +108,20 @@ def run_show(args, project):
 		value = floor.to_json()
 		data = {k: value[k] for k in ("id", "description", "size", "loop", "slots", "upperWall", "environments")}
 		data["partSet"] = floor.part_set
-		data["outside"], data["screen"] = value.get("outside"), value.get("screen")
+		data["outside"] = value.get("outside")
 		data["file"] = name
 		data["counts"] = {"cells": sum(map(sum, floor.grid["cells"])), "props": len(floor.props), "faces": len(floor.faces)}
 		data["uses"] = {kind: {str(i): floor.uses(kind, i) for i, s in enumerate(items) if s} for kind, items in floor.slots.items()}
 	return 0, data, jsonio.dumps(data).splitlines(), []
+
+
+def run_environments(args, project):
+	"""フロアで選べる環境。"""
+	floor, out = project.load(project.resolve(args.floor)), []
+	for i, name in enumerate(environment.listing(floor, project.parts)):
+		found = environment.about(floor, project.parts, name)
+		out.append({"index": i, "id": name, "name": found["name"], "memo": found.get("memo", ""), "time": found["time"], "used": sum(v == i and u for row, cells_ in zip(floor.grid["zone"], floor.grid["cells"]) for v, u in zip(row, cells_)) if i < len(floor.environments) else 0, "known": name in environment.known(floor, project.parts)})
+	return 0, {"partSet": floor.part_set, "environments": out}, [f"{e['index']}\t{e['id']}\t{e['name']}\t{e['used']} グリッド" + (f"\t{e['memo']}" if e["memo"] else "") + ("" if e["known"] else "\t（パーツセットにありません）") for e in out], []
 
 
 def run_view(args, project):

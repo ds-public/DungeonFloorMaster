@@ -9,14 +9,14 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QHBoxLayout, QLabel, QMai
 
 from ..errors import ToolError
 from ..files import project as projects
-from ..floor import model, operations
+from ..floor import environment, operations
 from ..layout.stage import FAR, NEAR
 from . import placement, start, theme, tips
 from .dialogs import FACES, ControlDialog, IssueDialog, OperationDialog, PreviewDialog, FloorDialog, SettingDialog, ask_folder
 from .fields import Choice
 from .help import AboutDialog
 from .map import MODES, NORMAL, RULER, MapFrame, MapView
-from .panels import TIMES, FloorList, FloorPanel, HistoryPanel, Icons, SelectionPanel, SlotList, ZonePanel, quiet, scroll
+from .panels import TIMES, FloorList, FloorPanel, HistoryPanel, Icons, SelectionPanel, SlotList, quiet, scroll
 from .preview import PreviewView
 from .placement import LEFT, MIDDLE, RIGHT
 from .session import BACKUPS, SPACES
@@ -58,15 +58,15 @@ class MainWindow(QMainWindow):
 		self.board.aimed.connect(self.preview.aim)
 		self.icons = Icons(session)
 		self.floors, self.slots = FloorList(session), SlotList(session, self.icons)
-		self.selection, self.zones, self.settings, self.history = SelectionPanel(session, self.board, self.icons), ZonePanel(session), FloorPanel(session), HistoryPanel(session)
+		self.selection, self.settings, self.history = SelectionPanel(session, self.board, self.icons), FloorPanel(session), HistoryPanel(session)
 		self.left, self.right = self.slots, scroll(self.selection)
 		self.choosing = FloorDialog(self, self.floors)
 		# フロアが持つ情報は「フロア設定」に、全フロアに関わるものは「プロジェクト設定」に置く
 		self.about, self.sets, self.effects = AboutPanel(session), SetPanel(session), EffectPanel(session)
-		self.floor_tabs, self.tabs = QTabWidget(), QTabWidget()
-		for tabs, page, text in ((self.floor_tabs, scroll(self.settings), "フロア"), (self.floor_tabs, scroll(self.zones), "環境"), (self.tabs, self.about, "基本"), (self.tabs, self.sets, "パーツセット"), (self.tabs, self.effects, "エフェクト"), (self.tabs, self.history, "履歴")):
-			tabs.addTab(page, text)
-		self.setting, self.floor_setting = SettingDialog(self, "プロジェクト設定", self.tabs), SettingDialog(self, "フロア設定", self.floor_tabs)
+		self.tabs = QTabWidget()
+		for page, text in ((self.about, "基本"), (self.sets, "パーツセット"), (self.effects, "エフェクト"), (self.history, "履歴")):
+			self.tabs.addTab(page, text)
+		self.setting, self.floor_setting = SettingDialog(self, "プロジェクト設定", self.tabs), SettingDialog(self, "フロア設定", scroll(self.settings))
 		self.split = QSplitter()
 		for w in (self.left, self._middle(), self.right):
 			self.split.addWidget(w)
@@ -127,12 +127,11 @@ class MainWindow(QMainWindow):
 		for action in self.tools.values():
 			tips.watch(self.toolbar.widgetForAction(action))
 		tips.describe_tabs(self.layouts, [f"{tip}（Ctrl+{i + 1}）" for i, (_, _, tip) in enumerate(LAYOUTS)])
-		tips.describe_tabs(self.floor_tabs.tabBar(), tips.FLOOR_PAGES)
 		tips.describe_tabs(self.tabs.tabBar(), tips.PAGES)
 		for split, text in ((self.split, tips.BORDER), (self.pair, tips.BORDER)):
 			for i in range(1, split.count()):
 				tips.put(split.handle(i), text)
-		for panel in (self.floors, self.slots, self.selection, self.zones, self.settings, self.history):
+		for panel in (self.floors, self.slots, self.selection, self.settings, self.history):
 			panel.describe()
 		bar = self.menuBar()
 		for action in bar.actions():
@@ -559,7 +558,7 @@ class MainWindow(QMainWindow):
 			self.info.setText("")
 			return
 		x, y = session.walker.at
-		zone = session.floor.environments[session.floor.grid["zone"][y][x]]["name"]
+		zone = environment.about(session.floor, session.project.parts, session.floor.environments[session.floor.grid["zone"][y][x]])["name"]
 		self.info.setText(f"現在地 {x},{y}　{FACES[session.walker.facing]}向き　環境 {zone}")
 
 	def _tell(self, text, bad=False):
@@ -718,7 +717,7 @@ class MainWindow(QMainWindow):
 		self.adjust.setEnabled(not locked)
 		self.history.back.setEnabled(not locked)
 		self.slots.load()
-		for panel in (self.selection, self.zones, self.settings):
+		for panel in (self.selection, self.settings):
 			panel.load()
 
 	def _asked(self):

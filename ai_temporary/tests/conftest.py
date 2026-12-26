@@ -40,6 +40,28 @@ def put_set(base, name="test_set", preview=None, **options):
 	return folder
 
 
+def air(folder, id, *texts):
+	"""書き出し済みのセットの環境 id の項目を、「fog.end=9」のように変える。なければ加える。"""
+	path = folder / "parts.json"
+	value = json.loads(path.read_text(encoding="utf-8"))
+	items = value.setdefault("environments", [{"id": "base", "name": "基本"}])
+	item = next((e for e in items if e["id"] == id), None)
+	if item is None:
+		item = {"id": id, "name": id}
+		items.append(item)
+	for text in texts:
+		keys, _, given = text.partition("=")
+		*above, last = keys.split(".")
+		at = item
+		for k in above:
+			at = at.setdefault(k, {})
+		try:
+			at[last] = json.loads(given)
+		except ValueError:
+			at[last] = given
+	path.write_text(json.dumps(value), encoding="utf-8")
+
+
 def enter_set(root, folder):
 	"""フロアを作らずに、パーツセットを登録しておく。始めから登録してあったものとし、履歴には残さない。"""
 	project = projects.Project(root)

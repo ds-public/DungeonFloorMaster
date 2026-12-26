@@ -40,5 +40,6 @@
 	"materials": { "iron": "iron_plain", "wood": "wood_plank" },
 	"mounts": [
 		{ "id": "fire", "name": "火の付け根", "memo": "木の先端。「松明の炎」を付ける。", "position": [ 0, 0.2, 0.32 ] }
-	]
+	],
+	"placement": { "on": "wall", "height": 2.4 }
 }

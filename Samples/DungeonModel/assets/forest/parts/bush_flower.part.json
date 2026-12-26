@@ -8,5 +8,6 @@
 	"description": "花の咲く低木",
 	"assembly": [
 		{ "node": "Bush", "part": "board_flower", "position": [ 0, 0, 0 ], "facing": "upright", "sway": { "amount": 0.05, "cycle": 4 } }
-	]
+	],
+	"placement": { "on": "floor", "align": "center" }
 }

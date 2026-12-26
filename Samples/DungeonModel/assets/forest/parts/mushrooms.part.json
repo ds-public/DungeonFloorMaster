@@ -11,5 +11,6 @@
 		{ "node": "B", "part": "board_brown", "position": [ 0.4, 0, 0.15 ], "facing": "upright" },
 		{ "node": "C", "part": "board_brown", "position": [ -0.3, 0, 0.3 ], "facing": "upright" },
 		{ "node": "D", "part": "board_mushroom", "position": [ 0.15, 0, -0.4 ], "facing": "upright" }
-	]
+	],
+	"placement": { "on": "floor", "align": "center" }
 }

@@ -14,5 +14,6 @@
 		{ "node": "Tuft5", "part": "grass_tuft", "position": [ -0.22, 0, -0.24 ], "rotation": [ 0, 80, 0 ] }
 	],
 	"animations": [ "grass_sway" ],
-	"idle": "grass_sway"
+	"idle": "grass_sway",
+	"placement": { "on": "floor", "align": "center" }
 }

@@ -42,5 +42,6 @@
 	},
 	"mounts": [
 		{ "id": "top", "name": "ふたの上", "memo": "樽のふたの中央。小物を載せる。", "position": [ 0, 1.05, 0 ] }
-	]
+	],
+	"placement": { "on": "floor", "align": "wall" }
 }

@@ -13,5 +13,6 @@
 		]
 	},
 	"materials": { "glow": "stream_rise" },
-	"flow": { "glow": [ 0, 0.9 ] }
+	"flow": { "glow": [ 0, 0.9 ] },
+	"placement": { "on": "floor", "align": "pillar" }
 }

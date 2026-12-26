@@ -7,5 +7,6 @@
 	"description": "壁や床に貼る苔",
 	"kind": "decal",
 	"shape": { "generator": "decal", "width": 2.2, "height": 2.2 },
-	"materials": { "surface": "moss_patch" }
+	"materials": { "surface": "moss_patch" },
+	"placement": { "on": "wall", "height": 1.6 }
 }

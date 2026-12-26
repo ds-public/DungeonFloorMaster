@@ -96,5 +96,6 @@
 				}
 			]
 		}
-	]
+	],
+	"placement": { "on": "prop", "parent": { "part": "torch", "mount": "fire" } }
 }

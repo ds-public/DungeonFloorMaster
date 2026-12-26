@@ -18,7 +18,7 @@ DungeonModelMaster が書き出す `parts.json` とモデルのうち、本ツ�
 | `stairsUp`、`stairsDown` | `prop` | - | あり |
 | `decal` | `prop` | - | あり |
 
-`doorWall` と `door` の組み合わせは制限しない。扉板が枠の開口より大きい場合だけ、警告する。
+`doorWall` と `door` の組み合わせは制限しない。扉板が枠の開口より大きい場合だけ、警告する。ほかの `door` の `assembly` で使うパーツは、扉の部品とみなす。扉を選ぶ画面の候補に出さず、使っていれば検査で警告する。
 
 ## 2. `parts.json` に加える項目
 

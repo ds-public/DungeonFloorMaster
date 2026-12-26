@@ -328,9 +328,12 @@ class PartDialog(QDialog):
 				self._add(f"{model.EFFECT}/{name}", {"kind": "effect", "name": e["name"]}, e.get("memo"), None)
 		self.door, self.animation = Choice(), Choice()
 		for head, items in sets.items():
+			pieces = inspect.door_pieces(items)
 			for p in (items or {}).values():
-				if p["kind"] == "door":
-					self.door.addItem(f"{head}/{p['id']}")
+				# 部品は選ばせない。すでに登録してあるものは、今の状態が分かるように示す
+				if p["kind"] == "door" and (p["id"] not in pieces or f"{head}/{p['id']}" == entry.get("door")):
+					self.door.addItem((p.get("name") or p["id"]) + ("（部品）" if p["id"] in pieces else ""), f"{head}/{p['id']}")
+					self.door.setItemData(self.door.count() - 1, "\n".join(filter(None, (f"{head}/{p['id']}", p.get("memo")))), Qt.ItemDataRole.ToolTipRole)
 		self.list.currentItemChanged.connect(self._chosen)
 		self.list.itemDoubleClicked.connect(self.accept)
 		form = QFormLayout()
@@ -346,7 +349,7 @@ class PartDialog(QDialog):
 		box.addWidget(buttons(self))
 		tips.describe(self, fields=tips.PART)
 		if entry.get("door"):
-			self.door.setCurrentText(entry["door"])
+			self.door.setCurrentIndex(self.door.findData(entry["door"]))
 		names = [self.list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.list.count())]
 		if names:
 			self.list.setCurrentRow(names.index(entry["part"]) if entry.get("part") in names else 0)
@@ -379,8 +382,8 @@ class PartDialog(QDialog):
 			return
 		name = self.list.currentItem().data(Qt.ItemDataRole.UserRole)
 		values = {"kind": self.kind, "number": self.number, "part": name}
-		if self.parts[name]["kind"] == "doorWall" and self.door.currentText():
-			values["door"] = self.door.currentText()
+		if self.parts[name]["kind"] == "doorWall" and self.door.currentData():
+			values["door"] = self.door.currentData()
 		if self.animation.currentData() is not None:
 			values["animation"] = self.animation.currentData()
 		if self.session.edit(("slot set", values)) is None:

@@ -203,6 +203,7 @@ dfm work end
 | エラー | `floor_id_duplicate` | 識別名の重複 |
 | 警告 | `set_mixed` | フロアのパーツセットではないものを使っている |
 | 警告 | `set_missing`、`part_missing` | パーツセットかパーツが見つからない |
+| 警告 | `door_piece` | 扉に、両開きの扉の板 1 枚のような、ほかの扉の部品を使っている |
 | 警告 | `animation_missing`、`animation_not_loop` | 指定した名前がない、またはループしない |
 | 警告 | `mount_missing` | 親のパーツに、指定した取り付け位置がない。親の原点に置く |
 | 警告 | `effect_undefined` | 登録のないエフェクト |

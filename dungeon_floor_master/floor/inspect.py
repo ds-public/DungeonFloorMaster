@@ -42,6 +42,11 @@ class Parts:
 		return (self.effects.get(tail) if head == model.EFFECT else self.find(name)) or {}
 
 
+def door_pieces(items):
+	"""ほかの扉を組み立てるための部品（両開きの扉の板 1 枚など）の識別名。扉としては登録しない。items は 1 つのセットの {パーツ名: 情報}。"""
+	return {a["part"] for p in (items or {}).values() if p["kind"] == "door" for a in p.get("assembly", ()) if a["part"] != p["id"]}
+
+
 def slots(floor, parts):
 	"""スロットの登録を調べる。"""
 	out = []
@@ -88,6 +93,9 @@ def slot(floor, parts, kind, number, entry):
 		door = _part(floor, parts, entry["door"], where, out)
 		if door and door["kind"] != "door":
 			out.append(_issue("error", "slot_kind", f"{entry['door']}（{door['kind']}）は扉ではありません", floor, **where))
+		head, _, tail = entry["door"].partition("/")
+		if door and tail in door_pieces(parts.sets[head]):
+			out.append(_issue("warning", "door_piece", f"{entry['door']} は、扉の部品です。開閉する扉を選んでください", floor, **where))
 	if entry.get("animation") and found:
 		out += animation(floor, found, entry["part"], entry["animation"], where)
 	return out

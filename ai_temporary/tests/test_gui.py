@@ -2786,7 +2786,7 @@ def test_floor_part_set(gui, ok, monkeypatch, tmp_path):
 	s.poll()
 	assert gui.settings.part_set.text() == "test_set"
 	box = dialogs.PartDialog(gui, s, "wall", 1, lambda *_: None)
-	assert box.parts and all(n.startswith("test_set/") for n in box.parts) and all(box.door.itemText(i).startswith("test_set/") for i in range(box.door.count()))
+	assert box.parts and all(n.startswith("test_set/") for n in box.parts) and all(box.door.itemData(i).startswith("test_set/") for i in range(box.door.count()))
 	# 使っている階段が、新しいセットにない
 	s.edit(("prop add", {"at": [3, 3], "slot": 0, "anchor": "floor"}))
 	value = json.loads((more / "parts.json").read_text(encoding="utf-8"))
@@ -2804,6 +2804,36 @@ def test_floor_part_set(gui, ok, monkeypatch, tmp_path):
 	assert not texts[1] and s.floor.part_set == gui.settings.part_set.text() == "more" and s.floor.slot("wall", 1) == {"part": "more/wall"}
 	s.undo()
 	assert s.floor.part_set == "test_set"
+
+
+def test_door_pieces(gui):
+	"""扉を組み立てる部品は、扉の候補に出さない。登録してあるものは示し、検査で知らせる。"""
+	s, file = gui.session, gui.session.project.place("test_set") / "parts.json"
+	value = json.loads(file.read_text(encoding="utf-8"))
+	# 部品のほうが、一覧で先に並ぶ
+	double = {**next(p for p in value["parts"] if p["id"] == "door"), "id": "double", "name": "両開きの扉", "assembly": [{"node": "L", "part": "door", "position": [0, 0, 0], "rotation": [0, 0, 0]}]}
+	del double["mesh"]
+	file.write_text(json.dumps({**value, "parts": [*value["parts"], double]}), encoding="utf-8")
+	s.project._parts = None
+	s.projectChanged.emit()
+
+	def choices(number):
+		box = dialogs.PartDialog(gui, s, "wall", number, lambda *_: None)
+		return box, [(box.door.itemText(i), box.door.itemData(i)) for i in range(box.door.count())]
+	number = next(i for i, e in enumerate(s.floor.slots["wall"]) if e and "door" in e)
+	assert s.floor.slot("wall", number)["door"] == "test_set/door"
+	s.check()
+	assert [i["code"] for i in s.issues].count("door_piece") == 1
+	box, found = choices(number)
+	assert found == [("door（部品）", "test_set/door"), ("両開きの扉", "test_set/double")] and box.door.currentData() == "test_set/door"
+	box.door.setCurrentIndex(1)
+	box.accept()
+	assert s.floor.slot("wall", number)["door"] == "test_set/double"
+	s.check()
+	assert "door_piece" not in [i["code"] for i in s.issues]
+	# 新しく登録するときの始めの値は、開閉する扉になる
+	box, found = choices(9)
+	assert found == [("両開きの扉", "test_set/double")] and box.door.currentData() == "test_set/double"
 
 
 def test_set_names(gui, monkeypatch, tmp_path):

@@ -36,7 +36,7 @@ def run_deploy(args, project):
 		if stops:
 			raise ToolError("check_failed", "検査に合格しないため、書き出しません", None, [{"path": f"{i['target']} {i.get('slot', '')}".strip(), "message": i["message"]} for i in stops])
 		formats = tuple(deploy.FORMATS) if args.format == "both" else (args.format,)
-		changes = deploy.plan(folder, settings["name"], floors, project.parts, formats, settings["floors"], bool(args.floors))
+		changes = deploy.plan(folder, project.name, floors, project.parts, formats, settings["floors"], bool(args.floors))
 		written = [p.relative_to(folder).as_posix() for p, v in changes.items() if v is not None]
 		removed = [p.relative_to(folder).as_posix() for p, v in changes.items() if v is None]
 		if not args.dry_run:

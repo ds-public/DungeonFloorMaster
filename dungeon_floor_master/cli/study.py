@@ -3,7 +3,7 @@
 import json
 
 from ..errors import ToolError
-from ..files import history, jsonio, view as views
+from ..files import about, history, jsonio, view as views
 from ..files.project import FLOORS, SUFFIX
 from ..floor import cells, compare, inspect, model, rules
 
@@ -64,8 +64,9 @@ def run_list(args, project):
 		sets.append({"name": item["name"], "path": item["path"], "parts": None if found is None else len(found)})
 		if found is None:
 			warnings.append({"level": "warning", "code": "set_missing", "message": f"パーツセットを読めません: {item['path']}", "target": item["name"]})
-	data = {"project": settings["name"], "folder": str(project.root), "floors": floors, "partSets": sets, "effects": settings["effects"], "maxPropsPerCell": project.crowd, "preview": project.preview}
-	lines = [f"プロジェクト: {settings['name']}"]
+	name, memo = project.name, about.read(project.root).get("memo", "")
+	data = {"project": name, "memo": memo, "folder": str(project.root), "floors": floors, "partSets": sets, "effects": settings["effects"], "maxPropsPerCell": project.crowd, "preview": project.preview}
+	lines = [f"プロジェクト: {name}", *(f"　{line}" for line in memo.splitlines())]
 	lines += [f"フロア\t{f['id'] or '（読めません）'}\t{f['file']}" + (f"\t{f['size'][0]}×{f['size'][1]}" if f["id"] else "") for f in floors]
 	lines += [f"パーツセット\t{s['name']}\t{'読めません' if s['parts'] is None else str(s['parts']) + ' パーツ'}\t{s['path']}" for s in sets]
 	lines += [f"エフェクト\t{e['id']}\t{e['name']}\t{e.get('memo', '')}" for e in settings["effects"]]

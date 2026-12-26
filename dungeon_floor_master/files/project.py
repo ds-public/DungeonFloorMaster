@@ -10,7 +10,7 @@ from dungeon_kit import catalog
 
 from ..errors import ToolError
 from ..floor import fields, inspect, model
-from . import STATE, jsonio
+from . import STATE, about, jsonio
 
 TYPE, VERSION = "dungeonFloorProject", 1
 FOLDER, INDEX, FLOORS, SUFFIX = "DungeonFloors", "DungeonFloors.json", "Floors", ".floor.json"
@@ -42,12 +42,13 @@ def check(value, label):
 	"""プロジェクトの設定の形式を調べる。"""
 	issues = []
 	_upgrade(value)
-	if fields.keys(value, "", ("type", "formatVersion", "name", "partSets", "effects", "floors"), ("maxPropsPerCell", "preview"), issues):
+	if fields.keys(value, "", ("type", "formatVersion", "partSets", "effects", "floors"), ("name", "maxPropsPerCell", "preview"), issues):
 		if value["type"] == TYPE and fields.is_integer(value["formatVersion"]) and value["formatVersion"] > VERSION:
 			raise ToolError("version_newer", "新しい版の本ツールで作られたプロジェクトです。本ツールを更新してください", label)
 		if value["type"] != TYPE or value["formatVersion"] != VERSION:
 			fields.problem(issues, "type", f"type は {TYPE}、formatVersion は {VERSION} にしてください")
-		fields.name(value["name"], "name", issues)
+		if "name" in value:
+			fields.name(value["name"], "name", issues)
 		_check_list(value["partSets"], "partSets", "name", ("path",), (), _check_set, issues)
 		_check_list(value["effects"], "effects", "id", ("name", "size"), ("memo",), _check_effect, issues)
 		if "maxPropsPerCell" in value and not _is_crowd(value["maxPropsPerCell"]):
@@ -129,6 +130,7 @@ class Project:
 		self.root = Path(root).resolve()
 		self.data = self.root / FOLDER
 		self.pending, self.seen = {}, {}
+		self.about = {}		# 次の保存で管理ファイルに書く、名前と説明
 		self._parts = None
 
 	def path(self, name):
@@ -171,10 +173,33 @@ class Project:
 			now = digest(path.read_bytes()) if path.is_file() else None
 			if path in self.seen and self.seen[path] != now or path not in self.seen and now is not None:
 				raise ToolError("file_changed", "読み込んだ後に、ファイルが変わりました。やり直してください", self.label(path))
-		jsonio.commit(changes)
-		self.pending = {}
-		self.seen = {}
+		if changes:
+			jsonio.commit({**changes, **self._stamped(self.about)})
+		self.pending, self.seen, self.about = {}, {}, {}
 		return changes
+
+	#-----------------------------------------------------------
+	# 管理ファイル
+
+	def _stamped(self, values):
+		"""以前の版が設定に書いた名前があれば、管理ファイルへ移す。"""
+		found = about.read(self.root)
+		former = {} if "name" in found else {"name": self._former()}
+		return about.stamped(self.root, {**former, **values})
+
+	def _former(self):
+		"""以前の版が、設定に書いた名前。保存前の下書きではなく、ファイルから読む。"""
+		path = self.data / INDEX
+		return check(jsonio.load(path), self.label(path)).get("name", "") if path.is_file() else ""
+
+	@property
+	def name(self):
+		"""プロジェクトの名前。付けていなければ、フォルダの名前。"""
+		return self.about.get("name") or about.read(self.root).get("name") or self._former() or self.root.name
+
+	def describe(self, **values):
+		"""名前と説明（name、memo）を、直ちに保存する。制作データの下書きには触れない。"""
+		jsonio.commit(self._stamped(values))
 
 	#-----------------------------------------------------------
 	# プロジェクトの設定
@@ -195,7 +220,8 @@ class Project:
 		return self.settings.get("maxPropsPerCell", model.CROWD_DEFAULT)
 
 	def save_settings(self, value):
-		self.write(self.data / INDEX, check(value, self.label(self.data / INDEX)))
+		value = {k: v for k, v in check(value, self.label(self.data / INDEX)).items() if k != "name"}		# 名前は、管理ファイルに書く
+		self.write(self.data / INDEX, value)
 		self._parts = None
 
 	#-----------------------------------------------------------
@@ -306,7 +332,7 @@ def read_catalog(folder):
 	return value
 
 
-def create(folder, name, crowd=model.CROWD_DEFAULT):
+def create(folder, name, crowd=model.CROWD_DEFAULT, memo=""):
 	"""新しいプロジェクトの下書きを作る。"""
 	if not _is_crowd(crowd):
 		raise ToolError("value_invalid", _CROWD_ERROR)
@@ -314,7 +340,9 @@ def create(folder, name, crowd=model.CROWD_DEFAULT):
 	if (folder / FOLDER).exists():
 		raise ToolError("exists", f"{FOLDER} フォルダがすでにあります", str(folder))
 	project = Project(folder)
-	project.save_settings({"type": TYPE, "formatVersion": VERSION, "name": name, "maxPropsPerCell": crowd, "partSets": [], "effects": [], "floors": []})
+	project.about = {"name": name, "memo": memo}
+	about.stamped(folder, project.about)		# 使えない名前や説明なら、作る前に止める
+	project.save_settings({"type": TYPE, "formatVersion": VERSION, "maxPropsPerCell": crowd, "partSets": [], "effects": [], "floors": []})
 	return project
 
 

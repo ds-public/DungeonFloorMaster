@@ -10,6 +10,7 @@
 			"const": 1
 		},
 		"name": {
+			"description": "以前の版が書いた、プロジェクトの名前。読むだけで、次の保存で管理ファイルへ移す",
 			"type": "string",
 			"minLength": 1,
 			"maxLength": 64
@@ -117,7 +118,6 @@
 	"required": [
 		"type",
 		"formatVersion",
-		"name",
 		"partSets",
 		"effects",
 		"floors"

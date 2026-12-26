@@ -878,7 +878,7 @@ def test_everything_is_available(gui):
 	"""コマンドで変えられるものは、すべて画面からも変えられる（T01）。"""
 	menus = {a.data() for m in gui.menuBar().actions() for a in m.menu().actions()}
 	assert set(operations.OPERATIONS) <= menus
-	source = "".join((ROOT / "dungeon_floor_master/gui" / f"{n}.py").read_text(encoding="utf-8") for n in ("window", "panels", "dialogs", "map"))
+	source = "".join((ROOT / "dungeon_floor_master/gui" / f"{n}.py").read_text(encoding="utf-8") for n in ("window", "panels", "dialogs", "map", "start"))
 	for name, command in build().commands.items():
 		if not command["writes"] or name in operations.OPERATIONS or name == "apply":
 			continue
@@ -1707,17 +1707,6 @@ def test_full_cell(gui, monkeypatch):
 	assert len(told) == 1 and "最大数" in told[0] and len(s.props_at(2, 2)) == most
 
 
-def test_create_project(gui, tmp_path, parts, monkeypatch):
-	"""作るときに最大数を選ぶ。やめたら作らない。"""
-	folders = iter([str(tmp_path / "a"), str(parts), str(tmp_path / "b")])
-	monkeypatch.setattr(windows, "ask_folder", lambda *a: next(folders))
-	monkeypatch.setattr(windows, "ask", lambda *a: "新しい")
-	monkeypatch.setattr(windows.QInputDialog, "getInt", lambda parent, title, text, value, low, high: (8, True) if (value, low, high) == (16, 4, 64) else None)
-	assert projects.Project(windows.create_project(gui)).crowd == 8
-	monkeypatch.setattr(windows.QInputDialog, "getInt", lambda *a: (16, False))
-	assert windows.create_project(gui) is None and not (tmp_path / "b").exists()
-
-
 def test_take(gui):
 	"""プレビューで選んだものを、現在地を変えずに地図でも選び、見える所まで地図を動かす。"""
 	p, s, b = gui.preview, gui.session, gui.board
@@ -2176,9 +2165,9 @@ def test_open_given_folder(gui, monkeypatch):
 	from dungeon_floor_master.gui import __main__ as entry
 	asked = []
 
-	def find(given, recent):
+	def begin(given, minutes):
 		asked.append(given)
-	monkeypatch.setattr(entry, "find", find)
+	monkeypatch.setattr(entry, "begin", begin)
 	monkeypatch.setattr(entry, "QApplication", lambda args: QApplication.instance())
 	monkeypatch.setattr(entry, "prepare", lambda *_: None)
 	for args in (["here"], ["--project", "there"], []):

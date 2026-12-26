@@ -1,7 +1,6 @@
 {
 	"type": "dungeonFloorProject",
 	"formatVersion": 1,
-	"name": "見本のダンジョン",
 	"maxPropsPerCell": 16,
 	"partSets": [
 		{ "name": "stone_ruins", "path": "../../Parts/stone_ruins" },

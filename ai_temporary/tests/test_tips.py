@@ -10,7 +10,7 @@ from PySide6.QtGui import QEnterEvent, QHelpEvent, QHoverEvent
 from PySide6.QtWidgets import QApplication, QLabel, QMenu, QMenuBar, QPushButton
 
 from dungeon_floor_master.floor import environment, operations
-from dungeon_floor_master.gui import dialogs, panels, tips
+from dungeon_floor_master.gui import dialogs, panels, start, tips
 from dungeon_floor_master.gui.tips import Tips
 
 
@@ -47,7 +47,7 @@ def test_everything_is_described(gui):  # noqa: F811
 	assert all(b.tabToolTip(i) for b in (gui.layouts, gui.tabs.tabBar()) for i in range(b.count()))
 	for menu in (*(a.menu() for a in gui.menuBar().actions()), gui.floors._menu()):
 		assert [a.text() for a in menu.actions() if not a.isSeparator() and not a.text().startswith("DungeonFloorMaster") and not tips.action_message(a)] == []
-	boxes = [dialogs.PartDialog(gui, s, "wall", 2, lambda *_: None), dialogs.ProjectDialog(gui, s), dialogs.PreviewDialog(gui, s), panels.LayerDialog(gui, environment.full_layer({"texture": "test_set/wall"}), ["test_set/wall"]), *(dialogs.OperationDialog(gui, s, n) for n in operations.OPERATIONS)]
+	boxes = [dialogs.PartDialog(gui, s, "wall", 2, lambda *_: None), dialogs.ProjectDialog(gui, s), dialogs.PreviewDialog(gui, s), start.Start([str(s.root)], gui), start.NewProject(gui, s.root), panels.LayerDialog(gui, environment.full_layer({"texture": "test_set/wall"}), ["test_set/wall"]), *(dialogs.OperationDialog(gui, s, n) for n in operations.OPERATIONS)]
 	for box in boxes:
 		assert tips.missing(box) == [], box.windowTitle()
 		box.deleteLater()

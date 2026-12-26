@@ -11,12 +11,12 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from ..errors import ToolError
 from ..files import STATE, project as projects
-from . import placement, theme
+from . import placement, start, theme
 from .preferences import preferences
 from .preview import surface
 from .session import Session
 from .tips import Tips
-from .window import MainWindow, ask_folder, create_project
+from .window import MainWindow
 
 ICON = Path(__file__).with_name("dungeon_floor_master.png")
 
@@ -37,22 +37,28 @@ def prepare(app, name=theme.DEFAULT):
 	theme.apply(name)
 
 
-def find(given, recent):
-	"""開くプロジェクト。指定、今のフォルダ、前回の順に探し、なければ人間に尋ねる。"""
+def begin(given, minutes):
+	"""開いたプロジェクトの Session。指定、自動で開くもの、選択画面の順に決める。やめたら None。
+
+	指定したものを開けなければ、エラーとする。ほかは、理由を添えて選び直す。
+	"""
 	if given:
-		return projects.find(given)
-	for folder in (".", recent):
+		session = Session(projects.find(given))
+		session.guard(minutes)
+		session.start()
+		return session
+	folder, notice = start.last(), ""
+	while folder or (folder := start.choose(notice=notice)):
 		try:
-			if folder:
-				return projects.find(folder)
-		except ToolError:
-			continue
-	box = QMessageBox(QMessageBox.Icon.Question, "DungeonFloorMaster", "プロジェクトを開くか、新しく作ってください。")
-	choose, make = box.addButton("開く…", QMessageBox.ButtonRole.AcceptRole), box.addButton("作る…", QMessageBox.ButtonRole.AcceptRole)
-	box.addButton("やめる", QMessageBox.ButtonRole.RejectRole)
-	box.exec()
-	folder = ask_folder(None, "プロジェクトのフォルダ") if box.clickedButton() is choose else create_project(None) if box.clickedButton() is make else None
-	return projects.find(folder) if folder else None
+			if problem := start.examine(folder).problem:
+				raise ToolError("project_not_found", problem)
+			session = Session(folder)
+			session.guard(minutes)
+			session.start()
+			return session
+		except (ToolError, OSError) as e:
+			folder, notice = None, f"プロジェクトを開けませんでした\n{folder}\n{getattr(e, 'message', e)}"
+	return None
 
 
 def chosen(settings):
@@ -86,13 +92,10 @@ def main(argv=None):
 			sys.stderr.write(text)
 	sys.excepthook = report
 	try:
-		root = find(args.project or args.folder, settings.value("project"))
-		if root is None:
+		session = begin(args.project or args.folder, chosen(settings))
+		if session is None:
 			return 0
-		place["root"] = Path(root)
-		session = Session(root)
-		session.guard(chosen(settings))
-		session.start()
+		place["root"] = session.root
 		session.follow = settings.value("follow", True, bool)
 		window = MainWindow(session)
 	except Exception as e:
@@ -102,7 +105,7 @@ def main(argv=None):
 
 	def recent(folder):
 		place["root"] = Path(folder)
-		settings.setValue("project", str(folder))
+		start.remember(folder)
 	window.recent = recent
 	window.keep_theme = lambda name: settings.setValue("theme", name)
 	window.keep_backup = lambda minutes: settings.setValue("backup", minutes)

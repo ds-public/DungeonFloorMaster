@@ -5,14 +5,14 @@ from pathlib import Path
 
 from PySide6.QtCore import QPoint, QPointF, Qt, QTimer, QUrl
 from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
-from PySide6.QtWidgets import QApplication, QCheckBox, QHBoxLayout, QInputDialog, QLabel, QMainWindow, QMessageBox, QPushButton, QSlider, QSplitter, QTabBar, QTabWidget, QToolBar, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QCheckBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QSlider, QSplitter, QTabBar, QTabWidget, QToolBar, QVBoxLayout, QWidget
 
 from ..errors import ToolError
 from ..files import project as projects
 from ..floor import model, operations
 from ..layout.stage import FAR, NEAR
-from . import placement, theme, tips
-from .dialogs import FACES, ControlDialog, IssueDialog, OperationDialog, PreviewDialog, ProjectDialog, FloorDialog, SettingDialog, ask, ask_folder
+from . import placement, start, theme, tips
+from .dialogs import FACES, ControlDialog, IssueDialog, OperationDialog, PreviewDialog, ProjectDialog, FloorDialog, SettingDialog, ask_folder
 from .fields import Choice
 from .help import AboutDialog
 from .map import NORMAL, RULER, MapFrame, MapView
@@ -447,7 +447,6 @@ class MainWindow(QMainWindow):
 		self.edits = []
 		menu = self.menuBar().addMenu("ファイル")
 		add(menu, "プロジェクトを開く…", self.open_project, edits=False)
-		add(menu, "プロジェクトを作る…", self.new_project, edits=False)
 		menu.addSeparator()
 		self.keep = add(menu, "保存", self.save, "Ctrl+S")
 		shared = [self.keep]
@@ -533,7 +532,11 @@ class MainWindow(QMainWindow):
 	def _title(self):
 		floor = self.session.floor
 		dirty = self.session.dirty
-		self.setWindowTitle(" - ".join([*([floor.id] if floor else []), self.session.project.settings["name"] + ("（未保存の変更あり）" if dirty else ""), "DungeonFloorMaster"]))
+		try:
+			name = self.session.project.name
+		except ToolError:
+			name = self.session.root.name		# 管理ファイルが壊れていても、編集は続けられる
+		self.setWindowTitle(" - ".join([*([floor.id] if floor else []), name + ("（未保存の変更あり）" if dirty else ""), "DungeonFloorMaster"]))
 		self.keep.setEnabled(dirty and not self.session.locked)
 
 	def _describe(self):
@@ -762,8 +765,11 @@ class MainWindow(QMainWindow):
 		OperationDialog(self, session, name, **{k: v for k, v in values.items() if k in known and v is not None}).exec()
 
 	def open_project(self):
-		folder = ask_folder(self, "プロジェクトのフォルダ", self.session.root)
-		if folder:
+		"""一覧から選ぶか、新しく作る。"""
+		folder = start.choose(self, opened=self.session.root)
+		# 開いているプロジェクトの名前も、一覧で変えられる
+		self._title()
+		if folder and projects.Path(folder) != self.session.root:
 			self.switch(folder)
 
 	def save(self):
@@ -833,11 +839,6 @@ class MainWindow(QMainWindow):
 	def recent(self, root):
 		"""次の起動で開くフォルダを残す。入口で差し替える。"""
 
-	def new_project(self):
-		folder = create_project(self)
-		if folder:
-			self.switch(folder)
-
 	def deploy(self):
 		self._settle_input()
 		if self.session.dirty and (self._choose("書き出し", "保存していない変更があります。", "ゲーム用のファイルは、保存した内容から作ります。", "保存して書き出す") is None or not self.save()):
@@ -861,19 +862,3 @@ class MainWindow(QMainWindow):
 		self.session.close()
 		self.icons.close()
 		super().closeEvent(event)
-
-
-def create_project(parent):
-	"""プロジェクトを作り、フォルダを返す。やめたら None。"""
-	from ..cli import main as cli
-	folder = ask_folder(parent, "プロジェクトを作るフォルダ")
-	name = folder and ask(parent, "プロジェクトを作る", "プロジェクトの名前", projects.Path(folder).name)
-	most, chosen = QInputDialog.getInt(parent, "プロジェクトを作る", "1 グリッドに置ける置物の最大数（{}～{}）\n作った後は変えられません。".format(*model.CROWD), model.CROWD_DEFAULT, *model.CROWD) if name else (0, False)
-	if not chosen:
-		return None
-	parts = ask_folder(parent, "使うパーツセット（parts.json のあるフォルダ）")
-	_, _, _, _, errors, _ = cli.execute(["project", "new", folder, "--name", name, "--max-props", str(most), *(["--set", parts] if parts else [])], None, "human")
-	if errors:
-		QMessageBox.warning(parent, "プロジェクトを作る", errors[0]["message"])
-		return None
-	return folder

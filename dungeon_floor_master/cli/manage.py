@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from ..errors import ToolError
-from ..files import STATE, history, project as projects, work
+from ..files import STATE, about, history, lock, project as projects, work
 from ..floor import edit, fields, model
 
 
@@ -16,8 +16,12 @@ def register(b):
 	p.set_defaults(open=False, make=make_project)
 	p.add_argument("folder")
 	p.add_argument("--name", help="省略時はフォルダの名前")
+	p.add_argument("--memo", default="", help="プロジェクトの説明")
 	p.add_argument("--set", action="append", default=[], metavar="フォルダ", help="parts.json のあるフォルダ。繰り返して指定できる")
 	p.add_argument("--max-props", type=int, default=model.CROWD_DEFAULT, metavar="個数", help="1 グリッドに置ける置物の最大数。{}～{}。作った後は変えられない".format(*model.CROWD))
+	p = b.add("project describe", run_describe, "プロジェクトの名前と説明の変更。履歴には残らない")
+	p.add_argument("--name")
+	p.add_argument("--memo", help="空の文字で消す")
 	p = b.add("project add-set", run_add_set, "パーツセットの登録", True)
 	p.add_argument("path", metavar="フォルダ")
 	p = b.add("project remove-set", run_remove_set, "パーツセットの解除", True)
@@ -146,7 +150,7 @@ def floor_change(args, project, action):
 
 def make_project(args):
 	folder = Path(args.folder).resolve()
-	return projects.create(folder, args.name or folder.name, args.max_props)
+	return projects.create(folder, args.name or folder.name, args.max_props, args.memo)
 
 
 def run_project_new(args, project):
@@ -155,7 +159,19 @@ def run_project_new(args, project):
 	warnings = []
 	if not projects.ignored_by_git(project.root):
 		warnings.append({"level": "warning", "code": "state_not_ignored", "message": f"{STATE}/ を .gitignore に加えてください。個人用の作業状態と履歴が入ります", "target": str(project.root)})
-	return done(f"プロジェクトを作りました: {project.root}", warnings, folder=str(project.root), name=project.settings["name"])
+	return done(f"プロジェクトを作りました: {project.root}", warnings, folder=str(project.root), name=project.name)
+
+
+def run_describe(args, project):
+	values = {k: getattr(args, k) for k in ("name", "memo") if getattr(args, k) is not None}
+	if not values:
+		raise ToolError("arguments", "--name か --memo を指定してください")
+	if values.get("name") == "":
+		raise ToolError("value_invalid", "名前は空にできません")
+	with lock.exclusive(project.root):
+		work.ensure(project.root)
+		project.describe(**values)
+	return done("名前と説明を保存しました", name=project.name, memo=about.read(project.root).get("memo", ""))
 
 
 def add_set(project, path):

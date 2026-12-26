@@ -1,0 +1,13 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "iron_plain",
+	"description": "鉄",
+	"style": "dark_iron",
+	"size": [ 1.0, 1.0 ],
+	"pixels": [ 128, 128 ],
+	"seed": 6,
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0.012, "bevel": 0.01, "normalStrength": 1.0 },
+	"paintPixels": [ 256, 256 ]
+}

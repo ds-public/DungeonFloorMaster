@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "stairs_up",
+	"name": "上り階段",
+	"memo": "上の階へ続く石の階段。",
+	"description": "石の上り階段。+Z へ進む",
+	"kind": "stairsUp",
+	"shape": { "generator": "stairsUp" },
+	"materials": { "step": "step_stone", "wall": "wall_stone", "trim": "trim_stone", "dark": "void" }
+}

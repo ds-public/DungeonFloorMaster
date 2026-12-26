@@ -14,7 +14,7 @@ from dungeon_floor_master.floor import binary, edit, model, screen
 from dungeon_floor_master.preview.scene import Scene
 
 F = "庭"
-SAMPLE = Path(__file__).resolve().parents[2] / "Samples/Dungeon"
+SAMPLE = Path(__file__).resolve().parents[2] / "Samples/DungeonFloor"
 LEAF = {"texture": ["forest/leaf_green"], "motion": "leaf"}
 
 

@@ -1,0 +1,27 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_path",
+	"name": "小道の床",
+	"memo": "森の中を通る小道の床。",
+	"kind": "floor",
+	"description": "小道の床",
+	"assembly": [
+		{ "node": "Ground", "part": "ground_path", "position": [ 0, 0, 0 ] },
+		{
+			"node": "Tuft1",
+			"part": "board_tuft_low",
+			"position": [ -2.1, 0, -1.9 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "Tuft2",
+			"part": "board_tuft_low",
+			"position": [ 2.2, 0, 1.7 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		}
+	],
+	"side": "soil_side"
+}

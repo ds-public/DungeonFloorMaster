@@ -1,0 +1,17 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_stream_cross",
+	"name": "光が流れる十字の床",
+	"memo": "光が中央から四方へ流れ続ける床。\n「光が流れる床」の分かれ道に使う。",
+	"description": "光が中央から四方へ流れ続ける床",
+	"kind": "floor",
+	"side": "floor_side",
+	"assembly": [
+		{ "node": "Base", "part": "floor_channel_cross" },
+		{ "node": "North", "part": "stream_half", "position": [ 0, 0.01, -1.25 ], "rotation": [ -90, 0, 0 ] },
+		{ "node": "South", "part": "stream_half", "position": [ 0, 0.01, 1.25 ], "rotation": [ -90, 180, 0 ] },
+		{ "node": "East", "part": "stream_half", "position": [ 1.25, 0.012, 0 ], "rotation": [ -90, -90, 0 ] },
+		{ "node": "West", "part": "stream_half", "position": [ -1.25, 0.012, 0 ], "rotation": [ -90, 90, 0 ] }
+	]
+}

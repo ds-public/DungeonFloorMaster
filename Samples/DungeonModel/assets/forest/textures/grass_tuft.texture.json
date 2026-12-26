@@ -1,0 +1,13 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "grass_tuft",
+	"description": "背の高い草の株",
+	"style": "grass",
+	"size": [ 1.2, 0.9 ],
+	"pixels": [ 256, 192 ],
+	"paintPixels": [ 512, 384 ],
+	"pattern": { "kind": "plain" },
+	"alpha": { "shape": "blades", "count": 40, "width": 0.05 },
+	"relief": { "height": 0 }
+}

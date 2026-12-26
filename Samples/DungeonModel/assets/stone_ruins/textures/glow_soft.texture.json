@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "glow_soft",
+	"description": "火の周りににじむ光",
+	"style": "flame",
+	"size": [ 1, 1 ],
+	"pixels": [ 64, 64 ],
+	"paintPixels": [ 128, 128 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "spark", "core": "#FFFFFF", "edge": "#FFFFFF", "size": 0.02 },
+	"glow": 1
+}

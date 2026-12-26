@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "bank_hump",
+	"name": "土手の角の盛り土",
+	"memo": "土手の角をつなぐ、丸い盛り土の部品。",
+	"kind": "pillar",
+	"description": "土手の角をつなぐ、丸い盛り土",
+	"shape": { "generator": "bank", "form": "round", "rough": 0 },
+	"materials": { "surface": "bank_soil" }
+}

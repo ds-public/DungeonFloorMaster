@@ -1,0 +1,16 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_rune",
+	"name": "光る紋様の床",
+	"memo": "光る紋様が移り変わる床。\n置くだけで動く。",
+	"description": "光る紋様が移り変わる床",
+	"kind": "floor",
+	"side": "floor_side",
+	"assembly": [
+		{ "node": "Base", "part": "floor" },
+		{ "node": "Rune", "part": "decal_rune", "position": [ 0, 0.01, 0 ], "rotation": [ -90, 0, 0 ] }
+	],
+	"animations": [ "floor_rune_cycle" ],
+	"idle": "floor_rune_cycle"
+}

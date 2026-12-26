@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "wall_arch",
+	"name": "くぼみのある壁",
+	"memo": "アーチ形のくぼみがある壁。\n平らな壁が続く所の変化に使う。",
+	"description": "くぼんだアーチのある壁",
+	"kind": "wall",
+	"shape": { "generator": "wall", "niche": {} },
+	"materials": { "wall": "wall_stone", "trim": "trim_stone" }
+}

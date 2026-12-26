@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "opening_arch",
+	"name": "通路のアーチ",
+	"memo": "通路の境目に掛かる石のアーチ。\n扉はなく、通り抜けられる。",
+	"description": "通路の境目のアーチ",
+	"kind": "openingArch",
+	"shape": { "generator": "openingArch" },
+	"materials": { "wall": "wall_stone", "trim": "trim_stone" }
+}

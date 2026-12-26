@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "moss_patch",
+	"description": "苔のかたまり。縁へ行くほど途切れる",
+	"style": "moss_patch",
+	"size": [ 2.2, 2.2 ],
+	"pixels": [ 256, 256 ],
+	"paintPixels": [ 512, 512 ],
+	"seed": 5,
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0.01, "normalStrength": 1.2 },
+	"alpha": { "shape": "patch", "amount": 0.6, "clump": 0.45, "softness": 0.07 }
+}

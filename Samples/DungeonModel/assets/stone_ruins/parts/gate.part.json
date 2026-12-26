@@ -1,0 +1,13 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "gate",
+	"name": "上下に動く格子戸",
+	"memo": "上下に動いて開閉する、鉄の格子戸。\n扉のある壁と組み合わせて使う。",
+	"description": "上下に動く格子戸",
+	"kind": "door",
+	"assembly": [
+		{ "node": "Grille", "part": "portcullis", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] }
+	],
+	"animations": [ "gate_open", "gate_close" ]
+}

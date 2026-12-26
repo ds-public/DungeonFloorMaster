@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "decal_moss",
+	"name": "苔（貼り付け）",
+	"memo": "壁や床に貼る苔。\n同じ壁や床が続く所に、変化を付ける。",
+	"description": "壁や床に貼る苔",
+	"kind": "decal",
+	"shape": { "generator": "decal", "width": 2.2, "height": 2.2 },
+	"materials": { "surface": "moss_patch" }
+}

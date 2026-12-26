@@ -1,0 +1,41 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "outside_grove",
+	"name": "外側：木立",
+	"memo": "マップの外側に並べる、中くらいの木と低木のマス。",
+	"kind": "floor",
+	"description": "外側のマス。中木と低木",
+	"assembly": [
+		{ "node": "Ground", "part": "raised_ground", "position": [ 0, 0, 0 ] },
+		{
+			"node": "Round1",
+			"part": "board_round",
+			"position": [ -1.1, 1.45, -1.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.14, "cycle": 5.5 }
+		},
+		{
+			"node": "Tall2",
+			"part": "board_tall",
+			"position": [ 1.3, 1.45, 0.9 ],
+			"facing": "upright",
+			"sway": { "amount": 0.14, "cycle": 5.5 }
+		},
+		{
+			"node": "Bush3",
+			"part": "board_bush",
+			"position": [ 1.2, 1.45, -1.5 ],
+			"facing": "upright",
+			"sway": { "amount": 0.05, "cycle": 4 }
+		},
+		{
+			"node": "Tuft4",
+			"part": "board_tuft",
+			"position": [ -1.5, 1.45, 1.4 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		}
+	],
+	"side": "soil_side"
+}

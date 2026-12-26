@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "board_tuft",
+	"name": "草の株の板",
+	"memo": "草の株の絵の部品。",
+	"kind": "object",
+	"description": "草の株の板",
+	"shape": { "generator": "cards", "width": 1.2, "height": 0.9, "count": 1, "fit": true },
+	"materials": { "surface": "grass_tuft" }
+}

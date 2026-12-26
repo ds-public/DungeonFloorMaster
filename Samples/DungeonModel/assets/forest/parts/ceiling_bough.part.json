@@ -1,0 +1,15 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "ceiling_bough",
+	"name": "頭上の枝葉",
+	"memo": "頭上に張り出す枝葉。隙間から空が見える。\n木立の中の道に使う。",
+	"kind": "ceiling",
+	"description": "頭上に張り出す枝葉。空が見える",
+	"assembly": [
+		{ "node": "A", "part": "board_bough", "position": [ -0.9, 5.7, -1.2 ], "facing": "upright", "sway": { "amount": 0.12, "cycle": 5 } },
+		{ "node": "B", "part": "board_bough", "position": [ 1.0, 6.0, 0.6 ], "facing": "upright", "sway": { "amount": 0.12, "cycle": 5 } },
+		{ "node": "C", "part": "board_bough", "position": [ -0.4, 6.2, 1.9 ], "facing": "upright", "sway": { "amount": 0.12, "cycle": 5 } }
+	],
+	"openAbove": true
+}

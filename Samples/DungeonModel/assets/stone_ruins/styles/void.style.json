@@ -1,0 +1,13 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "void",
+	"description": "真っ黒。階段の奥の闇に使う",
+	"palette": [
+		{ "color": "#000000" }
+	],
+	"mortar": "#000000",
+	"paint": { "stroke": 0, "bleed": 0, "temperature": 0, "valueJitter": 0, "hueJitter": 0 },
+	"edge": { "outline": 0, "rim": 0, "roughness": 0 },
+	"wear": { "grime": "#000000", "crackChance": 0 }
+}

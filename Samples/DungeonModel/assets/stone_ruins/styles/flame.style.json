@@ -1,0 +1,13 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "flame",
+	"description": "松明の炎。色は切り抜きの指定で決める",
+	"palette": [
+		{ "color": "#FFB040" }
+	],
+	"mortar": "#FF8020",
+	"paint": { "stroke": 0.05, "bleed": 0 },
+	"edge": { "outline": 0, "rim": 0 },
+	"wear": { "grime": "#FFC080", "crackChance": 0 }
+}

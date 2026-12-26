@@ -1,0 +1,48 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "outside_glade",
+	"name": "外側：低木と草",
+	"memo": "マップの外側に並べる、低木と草のマス。\n木のない、開けた場所になる。",
+	"kind": "floor",
+	"description": "外側のマス。低木と草",
+	"assembly": [
+		{ "node": "Ground", "part": "raised_ground", "position": [ 0, 0, 0 ] },
+		{
+			"node": "Flower1",
+			"part": "board_flower",
+			"position": [ -1.0, 1.45, 0.4 ],
+			"facing": "upright",
+			"sway": { "amount": 0.05, "cycle": 4 }
+		},
+		{
+			"node": "Bush2",
+			"part": "board_bush",
+			"position": [ 1.4, 1.45, -0.9 ],
+			"facing": "upright",
+			"sway": { "amount": 0.05, "cycle": 4 }
+		},
+		{
+			"node": "Tuft3",
+			"part": "board_tuft",
+			"position": [ 0.6, 1.45, 1.5 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		},
+		{
+			"node": "Tuft4",
+			"part": "board_tuft",
+			"position": [ -1.6, 1.22, -1.5 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		},
+		{
+			"node": "Tuft5",
+			"part": "board_tuft",
+			"position": [ 1.9, 1.22, 0.8 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		}
+	],
+	"side": "soil_side"
+}

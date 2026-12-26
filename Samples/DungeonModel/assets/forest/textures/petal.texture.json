@@ -1,0 +1,15 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "petal",
+	"description": "桜の花びら",
+	"style": "fallen",
+	"size": [ 0.1, 0.1 ],
+	"pixels": [ 128, 128 ],
+	"paintPixels": [ 256, 256 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "leaf", "form": "petal", "tone": "#F0B4C4", "tip": "#FCE4EA", "width": 0.62 },
+	"name": "桜の花びら",
+	"memo": "春に散る花びら。「動かし方」は「葉」が合う"
+}

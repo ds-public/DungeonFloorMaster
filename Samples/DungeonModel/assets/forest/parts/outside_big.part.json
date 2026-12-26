@@ -1,0 +1,51 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "outside_big",
+	"name": "外側：太い木",
+	"memo": "マップの外側に並べる、太い木のあるマス。",
+	"kind": "floor",
+	"description": "外側のマス。太い木",
+	"assembly": [
+		{ "node": "Ground", "part": "raised_ground", "position": [ 0, 0, 0 ] },
+		{ "node": "Trunk", "part": "trunk_old", "position": [ 0, 1.2, 0 ] },
+		{
+			"node": "Crown1",
+			"part": "board_crown",
+			"position": [ 0.0, 5.9, 0.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown2",
+			"part": "board_crown",
+			"position": [ -1.2, 5.1, 0.6 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown3",
+			"part": "board_crown",
+			"position": [ 1.08, 5.3, 0.84 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown4",
+			"part": "board_crown",
+			"position": [ 0.24, 5.0, -1.2 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{ "node": "Top", "part": "board_top", "position": [ 0, 6.6, 0 ], "facing": "upright", "sway": { "amount": 0.1, "cycle": 6 } },
+		{ "node": "Bush", "part": "board_bush", "position": [ 1.6, 1.2, 1.4 ], "facing": "upright", "sway": { "amount": 0.05, "cycle": 4 } },
+		{
+			"node": "Tuft",
+			"part": "board_tuft",
+			"position": [ -1.6, 1.2, 1.2 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		}
+	],
+	"side": "soil_side"
+}

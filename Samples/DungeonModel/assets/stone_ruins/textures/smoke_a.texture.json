@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "smoke_a",
+	"description": "煙と霧の塊 1/2",
+	"style": "smoke",
+	"size": [ 1, 1 ],
+	"pixels": [ 128, 128 ],
+	"paintPixels": [ 256, 256 ],
+	"seed": 4,
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "puff" }
+}

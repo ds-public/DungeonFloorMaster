@@ -1,0 +1,15 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "mushrooms",
+	"name": "キノコの群れ",
+	"memo": "まとまって生えたキノコ。\n木の根元などに置く。",
+	"kind": "object",
+	"description": "キノコの群れ",
+	"assembly": [
+		{ "node": "A", "part": "board_mushroom", "position": [ 0, 0, 0 ], "facing": "upright" },
+		{ "node": "B", "part": "board_brown", "position": [ 0.4, 0, 0.15 ], "facing": "upright" },
+		{ "node": "C", "part": "board_brown", "position": [ -0.3, 0, 0.3 ], "facing": "upright" },
+		{ "node": "D", "part": "board_mushroom", "position": [ 0.15, 0, -0.4 ], "facing": "upright" }
+	]
+}

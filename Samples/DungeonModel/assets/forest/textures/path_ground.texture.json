@@ -1,0 +1,11 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "path_ground",
+	"description": "草の縁が残る、踏み固めた小道",
+	"style": "grass",
+	"size": [ 5, 5 ],
+	"pixels": [ 1024, 1024 ],
+	"paintPixels": [ 1024, 1024 ],
+	"pattern": { "kind": "turf", "count": 8500, "bare": 0.62, "blade": 0.2, "stones": 70, "clump": 1.6 }
+}

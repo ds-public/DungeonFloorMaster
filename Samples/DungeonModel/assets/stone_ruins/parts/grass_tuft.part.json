@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "grass_tuft",
+	"name": "草のひと株",
+	"memo": "揺れない、草のひと株。「草むら」の部品。",
+	"description": "草のひと株",
+	"kind": "object",
+	"shape": { "generator": "cards", "width": 0.9, "height": 0.7, "count": 2 },
+	"materials": { "surface": "grass_blades" }
+}

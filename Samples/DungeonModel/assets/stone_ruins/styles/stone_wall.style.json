@@ -1,0 +1,18 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "stone_wall",
+	"description": "緑、黄土色、茶色が混じる石",
+	"palette": [
+		{ "color": "#3C665C", "weight": 0.9 },
+		{ "color": "#5A7444", "weight": 2.4 },
+		{ "color": "#7C7F42", "weight": 3.2 },
+		{ "color": "#96854A", "weight": 4 },
+		{ "color": "#A07440", "weight": 2.4 },
+		{ "color": "#8A5A38", "weight": 0.6 }
+	],
+	"mortar": "#3A3422",
+	"paint": { "stroke": 0.11, "bleed": 0.55, "smoothing": 0.8, "valueJitter": 0.1, "hueJitter": 0.015 },
+	"edge": { "outline": 0.017, "rim": 0.22, "roughness": 0.004 },
+	"wear": { "grime": "#8C9A80", "crackChance": 0.04 }
+}

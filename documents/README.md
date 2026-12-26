@@ -19,6 +19,6 @@
 ## 利用者向けの文書の更新
 
 - 画面、コマンド、見本を変えたら、[Manual](../Manual/index.html) の該当するページと画像を直し、[ReleaseNote](../ReleaseNote/index.html) に日付と内容を加える。時刻は書かず、同じ版に同じ日付があれば、その一覧の先頭に加える。
-- `Samples/Parts` の `stone_ruins` と `forest` は、DungeonModelMaster の `output` にある同じ名前のフォルダの複製である。直接は書き換えず、書き出し直したものと差し替える。
+- `Samples/DungeonModel` は、DungeonModelMaster の `Samples/DungeonModel` の複製である。見本のフロアは、この中の `output` のパーツセットを使う。直接は書き換えず、書き出し直したものと、`assets` ごと差し替える。
 - 版は、利用者の指示があったときだけ上げる。`dungeon_floor_master/__init__.py` の `__version__` を直し、ReleaseNote の先頭に新しい版の見出しを加える。
 - 見本、リンク、説明書のコマンドは、`ai_temporary/tests/test_samples.py` で確かめる。

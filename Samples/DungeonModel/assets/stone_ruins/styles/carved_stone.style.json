@@ -1,0 +1,12 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "carved_stone",
+	"description": "くすんだ灰緑の石板",
+	"palette": [
+		{ "color": "#6E7560", "weight": 1 },
+		{ "color": "#7C7A5E", "weight": 1 }
+	],
+	"mortar": "#3A3A30",
+	"paint": { "stroke": 0.09, "bleed": 0.4, "temperature": 0.015 }
+}

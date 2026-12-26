@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "crown",
+	"description": "太い木の、葉のかたまり",
+	"style": "leaf_dark",
+	"size": [ 5, 3.75 ],
+	"pixels": [ 512, 384 ],
+	"paintPixels": [ 1024, 768 ],
+	"pattern": { "kind": "plain" },
+	"seed": 2,
+	"alpha": { "shape": "leaves", "clumps": 90, "drop": 0.95 },
+	"relief": { "height": 0 }
+}

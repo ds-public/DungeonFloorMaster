@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "trunk_big",
+	"name": "太い木の幹",
+	"memo": "太い木の幹だけの部品。葉は付いていない。",
+	"kind": "object",
+	"description": "太い木の幹",
+	"shape": { "generator": "trunk", "height": 7, "radius": 0.42, "rings": 9, "segments": 14 },
+	"materials": { "bark": "bark" }
+}

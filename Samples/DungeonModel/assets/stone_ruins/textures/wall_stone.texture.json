@@ -1,0 +1,27 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "wall_stone",
+	"description": "石積みの壁",
+	"style": "stone_wall",
+	"size": [ 5.0, 5.0 ],
+	"pixels": [ 512, 512 ],
+	"seed": 23,
+	"pattern": {
+		"kind": "courses",
+		"rowHeight": 0.4,
+		"rowJitter": 0.3,
+		"blockWidth": 0.52,
+		"widthJitter": 0.45,
+		"splitChance": 0.16,
+		"warp": 0.028,
+		"tilt": 0.02,
+		"gap": 0.018,
+		"corner": [ 0.25, 0.6 ]
+	},
+	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 },
+	"variants": [
+		{ "name": "b", "colorSeed": 101 },
+		{ "name": "c", "layoutSeed": 7 }
+	]
+}

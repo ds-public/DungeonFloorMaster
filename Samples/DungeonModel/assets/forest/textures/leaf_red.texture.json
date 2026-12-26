@@ -1,0 +1,15 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "leaf_red",
+	"description": "散る赤い葉",
+	"style": "fallen",
+	"size": [ 0.1, 0.1 ],
+	"pixels": [ 128, 128 ],
+	"paintPixels": [ 256, 256 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "leaf", "form": "leaf", "tone": "#A8452C", "tip": "#D07A3C", "width": 0.5 },
+	"name": "赤い葉",
+	"memo": "秋の赤い葉。「動かし方」は「葉」が合う"
+}

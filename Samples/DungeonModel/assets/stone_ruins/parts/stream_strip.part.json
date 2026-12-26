@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "stream_strip",
+	"name": "光の筋（1 マス）",
+	"memo": "流れる光の筋。長さは 1 マス分。\n「光が流れる床」などの部品。",
+	"description": "流れる光の筋。1 マス分の長さ",
+	"kind": "decal",
+	"shape": { "generator": "decal", "width": 1.25, "height": 5 },
+	"materials": { "surface": "stream_line" },
+	"flow": { "surface": [ 0, 1.5 ] }
+}

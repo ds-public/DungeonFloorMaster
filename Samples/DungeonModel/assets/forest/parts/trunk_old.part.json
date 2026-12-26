@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "trunk_old",
+	"name": "ねじれた古木の幹",
+	"memo": "根が広がり、ねじれた太い幹。葉は付いていない。",
+	"kind": "object",
+	"description": "根の広がった、ねじれた太い幹",
+	"shape": { "generator": "trunk", "height": 7, "radius": 0.6, "flare": 0.9, "twist": 110, "bend": 0.35, "seed": 4, "rings": 9, "segments": 15 },
+	"materials": { "bark": "bark" }
+}

@@ -1,0 +1,49 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "wall_trees",
+	"name": "並木の土手",
+	"memo": "木の並ぶ土手。森の道の壁になる。",
+	"kind": "wall",
+	"description": "並木のある土手の壁",
+	"assembly": [
+		{ "node": "Bank", "part": "bank_face", "position": [ 0, 0, 0 ] },
+		{
+			"node": "TuftA",
+			"part": "board_tuft",
+			"position": [ -1.7, 0, 0.95 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		},
+		{
+			"node": "TuftB",
+			"part": "board_tuft_low",
+			"position": [ 0.5, 0, 1.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "TuftC",
+			"part": "board_tuft",
+			"position": [ 1.9, 0.5, 0.5 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		},
+		{
+			"node": "TreeA",
+			"part": "board_round",
+			"position": [ -1.2, 1.1, -0.3 ],
+			"facing": "upright",
+			"sway": { "amount": 0.14, "cycle": 5.5 }
+		},
+		{
+			"node": "TreeB",
+			"part": "board_tall",
+			"position": [ 1.5, 1.1, -0.6 ],
+			"facing": "upright",
+			"sway": { "amount": 0.14, "cycle": 5.5 }
+		},
+		{ "node": "Bush", "part": "board_bush", "position": [ 0.4, 1.0, 0.1 ], "facing": "upright", "sway": { "amount": 0.05, "cycle": 4 } }
+	],
+	"surface": 0.9
+}

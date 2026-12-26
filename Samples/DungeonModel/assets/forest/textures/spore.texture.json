@@ -1,0 +1,16 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "spore",
+	"description": "漂う胞子や蛍の光",
+	"style": "fallen",
+	"size": [ 0.1, 0.1 ],
+	"pixels": [ 64, 64 ],
+	"paintPixels": [ 128, 128 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "spark", "core": "#FFFFFF", "edge": "#E8F4D8", "size": 0.3 },
+	"glow": 1,
+	"name": "胞子",
+	"memo": "漂う胞子や、蛍の光。「動かし方」は「胞子」が合う"
+}

@@ -1,0 +1,14 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "rune_light",
+	"description": "床に浮かぶ青い光",
+	"palette": [
+		{ "color": "#5FD8F0", "weight": 2 },
+		{ "color": "#8AEBFF", "weight": 1 }
+	],
+	"mortar": "#5FD8F0",
+	"paint": { "stroke": 0.05, "bleed": 0.4, "temperature": 0, "valueJitter": 0 },
+	"edge": { "outline": 0, "rim": 0.1 },
+	"wear": { "grime": "#BFF4FF", "crackChance": 0 }
+}

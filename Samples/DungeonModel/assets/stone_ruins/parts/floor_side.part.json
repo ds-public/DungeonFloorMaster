@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_side",
+	"name": "床の側面",
+	"memo": "床に開いた穴の、内側の側面。\n「石の床」に自動で付くので、直接は置かない。",
+	"description": "石の床の、穴の側面",
+	"kind": "floorSide",
+	"shape": { "generator": "side" },
+	"materials": { "wall": "wall_stone", "trim": "trim_stone" }
+}

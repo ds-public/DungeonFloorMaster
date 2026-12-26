@@ -1,0 +1,24 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "trim_stone",
+	"description": "腰石、縁石、柱",
+	"style": "stone_trim",
+	"size": [ 2.4, 2.4 ],
+	"pixels": [ 256, 256 ],
+	"seed": 77,
+	"pattern": {
+		"kind": "courses",
+		"rowHeight": 0.4,
+		"rowJitter": 0.0,
+		"blockWidth": 0.42,
+		"widthJitter": 0.2,
+		"splitChance": 0.0,
+		"warp": 0.008,
+		"tilt": 0.02,
+		"gap": 0.018,
+		"corner": [ 0.15, 0.35 ]
+	},
+	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 },
+	"paintPixels": [ 512, 512 ]
+}

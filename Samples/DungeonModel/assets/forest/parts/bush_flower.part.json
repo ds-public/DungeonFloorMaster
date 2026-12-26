@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "bush_flower",
+	"name": "花の咲く低木",
+	"memo": "花の咲いた低木。\n緑の多い場所の彩りに使う。",
+	"kind": "object",
+	"description": "花の咲く低木",
+	"assembly": [
+		{ "node": "Bush", "part": "board_flower", "position": [ 0, 0, 0 ], "facing": "upright", "sway": { "amount": 0.05, "cycle": 4 } }
+	]
+}

@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "grass_blades",
+	"description": "草のひと株",
+	"style": "grass",
+	"size": [ 0.9, 0.7 ],
+	"pixels": [ 288, 224 ],
+	"paintPixels": [ 576, 448 ],
+	"seed": 4,
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "blades", "count": 26, "width": 0.05 }
+}

@@ -1,0 +1,18 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "grass",
+	"name": "草むら",
+	"memo": "風に揺れる草むら。",
+	"description": "草むら。sway で風に揺れる",
+	"kind": "object",
+	"assembly": [
+		{ "node": "Tuft1", "part": "grass_tuft", "position": [ 0, 0, 0 ], "rotation": [ 0, 0, 0 ] },
+		{ "node": "Tuft2", "part": "grass_tuft", "position": [ 0.32, 0, 0.12 ], "rotation": [ 0, 50, 0 ] },
+		{ "node": "Tuft3", "part": "grass_tuft", "position": [ -0.28, 0, 0.2 ], "rotation": [ 0, 115, 0 ] },
+		{ "node": "Tuft4", "part": "grass_tuft", "position": [ 0.1, 0, -0.32 ], "rotation": [ 0, 160, 0 ] },
+		{ "node": "Tuft5", "part": "grass_tuft", "position": [ -0.22, 0, -0.24 ], "rotation": [ 0, 80, 0 ] }
+	],
+	"animations": [ "grass_sway" ],
+	"idle": "grass_sway"
+}

@@ -1,0 +1,12 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "far_forest",
+	"description": "遠くの森",
+	"palette": [
+		{ "color": "#5E8A34", "weight": 3 },
+		{ "color": "#7FA83C", "weight": 2 },
+		{ "color": "#3F6E35", "weight": 2 },
+		{ "color": "#A3B64A", "weight": 1 }
+	]
+}

@@ -35,7 +35,7 @@ RetroSoundMaster と同じ考え方で、直下を次の構成とする（確定
 | `documents/` | 要件定義書と仕様書 |
 | `Manual/` | 利用者向けの説明書 |
 | `ReleaseNote/` | 利用者向けの更新履歴 |
-| `Samples/` | 見本のマップデータ |
+| `Samples/` | 見本。`DungeonFloor/` はマップデータ、`DungeonModel/` は、DungeonModelMaster の同じ名前の見本の複製 |
 | `dungeon_floor_master/` | ソフトウェアの本体（Python パッケージ）。`src/` を挟まない |
 | `tools/` | 環境の準備など、ソフトウェアの利用に必要な補助スクリプト |
 

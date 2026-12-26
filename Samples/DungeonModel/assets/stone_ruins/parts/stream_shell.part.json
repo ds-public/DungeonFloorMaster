@@ -1,0 +1,17 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "stream_shell",
+	"name": "柱を昇る光",
+	"memo": "円柱を囲んで昇る光の筋。\n「光が昇る円柱」の部品。",
+	"description": "柱を昇る光の筋。円柱を囲む",
+	"kind": "object",
+	"shape": {
+		"generator": "primitives",
+		"items": [
+			{ "shape": "lathe", "material": "glow", "profile": [ [ 0.447, 0.66 ], [ 0.437, 1.0 ], [ 0.437, 2.85 ] ], "segments": 16 }
+		]
+	},
+	"materials": { "glow": "stream_rise" },
+	"flow": { "glow": [ 0, 0.9 ] }
+}

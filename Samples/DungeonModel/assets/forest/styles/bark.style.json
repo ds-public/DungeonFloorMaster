@@ -1,0 +1,16 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "bark",
+	"description": "樹皮",
+	"palette": [
+		{ "color": "#6E5A42", "weight": 3 },
+		{ "color": "#7E6A4C", "weight": 2 },
+		{ "color": "#5C4A38", "weight": 2 }
+	],
+	"mortar": "#2E2419",
+	"paint": { "stroke": 0.2, "strokeAngle": 90, "bleed": 0.7, "smoothing": 0.7 },
+	"edge": { "outline": 0.01, "rim": 0.18, "roughness": 0.012 },
+	"wear": { "grime": "#7E8C5C", "crackChance": 0.0 },
+	"moss": { "amount": 0.09, "mortarBias": 0.5, "bottomBias": 0.8, "dark": "#3E4C28", "light": "#6E7E40" }
+}

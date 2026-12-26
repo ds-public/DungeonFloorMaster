@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_channel_cross",
+	"name": "十字溝の床（光なし）",
+	"memo": "溝が十字に交わる床。光は流れていない。\n「光が流れる十字の床」と同じ形。",
+	"description": "光の通る溝が十字に交わる床。光は入っていない",
+	"kind": "floor",
+	"side": "floor_side",
+	"shape": { "generator": "slab" },
+	"materials": { "surface": "floor_channel_cross" }
+}

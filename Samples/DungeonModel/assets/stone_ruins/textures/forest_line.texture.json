@@ -1,0 +1,13 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "forest_line",
+	"description": "背景に使う、木を横に並べた遠くの森",
+	"style": "forest",
+	"size": [ 20, 10 ],
+	"pixels": [ 2048, 1024 ],
+	"paintPixels": [ 2048, 1024 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0 },
+	"alpha": { "shape": "treeline" }
+}

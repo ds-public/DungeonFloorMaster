@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "tree_fir",
+	"name": "針葉樹",
+	"memo": "先のとがった針葉樹。",
+	"kind": "object",
+	"description": "針葉樹",
+	"assembly": [
+		{ "node": "Tree", "part": "board_fir", "position": [ 0, 0, 0 ], "facing": "upright", "sway": { "amount": 0.14, "cycle": 5.5 } }
+	]
+}

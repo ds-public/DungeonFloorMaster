@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "mushroom_brown",
+	"description": "茶色のキノコ",
+	"style": "bark",
+	"size": [ 0.5, 0.5 ],
+	"pixels": [ 128, 128 ],
+	"paintPixels": [ 512, 512 ],
+	"pattern": { "kind": "plain" },
+	"seed": 4,
+	"alpha": { "shape": "mushroom", "cap": "#9A7246", "count": 4, "size": 0.42 },
+	"relief": { "height": 0 }
+}

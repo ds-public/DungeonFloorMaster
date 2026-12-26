@@ -1,0 +1,23 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "floor_stone",
+	"description": "石の床",
+	"style": "stone_floor",
+	"size": [ 5.0, 5.0 ],
+	"pixels": [ 512, 512 ],
+	"seed": 37,
+	"pattern": {
+		"kind": "courses",
+		"rowHeight": 0.46,
+		"rowJitter": 0.25,
+		"blockWidth": 0.85,
+		"widthJitter": 0.4,
+		"splitChance": 0.12,
+		"warp": 0.022,
+		"tilt": 0.02,
+		"gap": 0.016,
+		"corner": [ 0.25, 0.6 ]
+	},
+	"relief": { "height": 0.022, "bevel": 0.05, "normalStrength": 1.0 }
+}

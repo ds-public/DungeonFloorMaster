@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "board_bush",
+	"name": "低木の板",
+	"memo": "低木の絵の部品。",
+	"kind": "object",
+	"description": "低木の板",
+	"shape": { "generator": "cards", "width": 2, "height": 1.5, "count": 1, "fit": true },
+	"materials": { "surface": "bush" }
+}

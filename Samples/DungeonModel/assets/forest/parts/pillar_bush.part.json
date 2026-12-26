@@ -1,0 +1,13 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "pillar_bush",
+	"name": "角の低木",
+	"memo": "土手の角に生える低木。柱として置く。",
+	"kind": "pillar",
+	"description": "土手の角の低木",
+	"assembly": [
+		{ "node": "Hump", "part": "bank_hump", "position": [ 0, 0, 0 ] },
+		{ "node": "Bush", "part": "board_bush", "position": [ 0, 1.0, 0 ], "facing": "upright", "sway": { "amount": 0.05, "cycle": 4 } }
+	]
+}

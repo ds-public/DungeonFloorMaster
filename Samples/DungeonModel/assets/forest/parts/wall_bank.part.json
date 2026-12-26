@@ -1,0 +1,55 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "wall_bank",
+	"name": "低木の土手",
+	"memo": "低木の茂る土手。森の道の壁になる。",
+	"kind": "wall",
+	"description": "低木の茂る土手の壁",
+	"assembly": [
+		{ "node": "Bank", "part": "bank_face", "position": [ 0, 0, 0 ] },
+		{
+			"node": "TuftA",
+			"part": "board_tuft",
+			"position": [ -1.7, 0, 0.95 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		},
+		{
+			"node": "TuftB",
+			"part": "board_tuft_low",
+			"position": [ 0.5, 0, 1.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "TuftC",
+			"part": "board_tuft",
+			"position": [ 1.9, 0.5, 0.5 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		},
+		{
+			"node": "BushA",
+			"part": "board_bush",
+			"position": [ -1.3, 1.0, 0.1 ],
+			"facing": "upright",
+			"sway": { "amount": 0.05, "cycle": 4 }
+		},
+		{
+			"node": "BushB",
+			"part": "board_flower",
+			"position": [ 1.2, 1.05, 0.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.05, "cycle": 4 }
+		},
+		{
+			"node": "TuftD",
+			"part": "board_tuft",
+			"position": [ 0, 1.15, 0.15 ],
+			"facing": "upright",
+			"sway": { "amount": 0.07, "cycle": 3 }
+		}
+	],
+	"surface": 0.9
+}

@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "decal_rune",
+	"name": "光る紋様（貼り付け）",
+	"memo": "床に貼る、光る紋様。\n祭壇の前など、目立たせたい場所に使う。",
+	"description": "光る紋様。床に貼る",
+	"kind": "decal",
+	"shape": { "generator": "decal", "width": 4.4, "height": 4.4 },
+	"materials": { "surface": "rune_a" }
+}

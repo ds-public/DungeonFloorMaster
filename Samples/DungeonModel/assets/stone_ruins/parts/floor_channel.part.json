@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_channel",
+	"name": "溝の床（光なし）",
+	"memo": "まっすぐな溝のある床。光は流れていない。\n「光が流れる床」と同じ形なので、仕掛けが止まった場所に使う。",
+	"description": "光の通る溝のある床。光は入っていない",
+	"kind": "floor",
+	"side": "floor_side",
+	"shape": { "generator": "slab" },
+	"materials": { "surface": "floor_channel" }
+}

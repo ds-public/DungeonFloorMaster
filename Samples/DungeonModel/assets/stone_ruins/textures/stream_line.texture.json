@@ -1,0 +1,15 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "stream_line",
+	"description": "床の溝を流れる光の筋",
+	"style": "stream_light",
+	"size": [ 1.25, 2.5 ],
+	"pixels": [ 320, 640 ],
+	"paintPixels": [ 640, 1280 ],
+	"seed": 5,
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "stream", "lines": 1, "width": 0.15, "pulses": 2, "length": 0.4, "base": 0.3 },
+	"glow": 1.2
+}

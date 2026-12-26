@@ -1,0 +1,15 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "leaf_green",
+	"description": "散る緑の葉",
+	"style": "fallen",
+	"size": [ 0.1, 0.1 ],
+	"pixels": [ 128, 128 ],
+	"paintPixels": [ 256, 256 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "leaf", "form": "leaf", "tone": "#6E9438", "tip": "#9CB650", "width": 0.46 },
+	"name": "緑の葉",
+	"memo": "木から散る緑の葉。「動かし方」は「葉」が合う"
+}

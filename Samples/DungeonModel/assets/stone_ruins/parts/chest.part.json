@@ -1,0 +1,75 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "chest",
+	"name": "宝箱",
+	"memo": "鉄の帯が付いた木の宝箱。\n飾り用で、開かない。",
+	"description": "鉄の帯がある木の宝箱",
+	"kind": "object",
+	"materials": { "wood": "wood_plank", "iron": "iron_plain" },
+	"shape": {
+		"generator": "primitives",
+		"items": [
+			{
+				"shape": "box",
+				"material": "wood",
+				"size": [ 1.1, 0.46, 0.66 ],
+				"position": [ 0, 0.27, 0 ],
+				"bevel": 0.015,
+				"uvRotation": 90
+			},
+			{
+				"shape": "prism",
+				"material": "wood",
+				"points": [
+					[ -0.34, 0 ],
+					[ 0.34, 0 ],
+					[ 0.34, 0.06 ],
+					[ 0.315, 0.16 ],
+					[ 0.24, 0.25 ],
+					[ 0.13, 0.305 ],
+					[ 0, 0.325 ],
+					[ -0.13, 0.305 ],
+					[ -0.24, 0.25 ],
+					[ -0.315, 0.16 ],
+					[ -0.34, 0.06 ]
+				],
+				"depth": 1.12,
+				"position": [ 0, 0.51, 0 ],
+				"rotation": [ 0, 90, 0 ],
+				"uvRotation": 90
+			},
+			{
+				"shape": "prism",
+				"material": "iron",
+				"points": [
+					[ -0.36, 0 ],
+					[ 0.36, 0 ],
+					[ 0.36, 0.06 ],
+					[ 0.335, 0.17 ],
+					[ 0.255, 0.265 ],
+					[ 0.138, 0.325 ],
+					[ 0, 0.345 ],
+					[ -0.138, 0.325 ],
+					[ -0.255, 0.265 ],
+					[ -0.335, 0.17 ],
+					[ -0.36, 0.06 ]
+				],
+				"depth": 0.08,
+				"position": [ 0.4, 0.51, 0 ],
+				"rotation": [ 0, 90, 0 ],
+				"mirror": "x"
+			},
+			{ "shape": "box", "material": "iron", "size": [ 0.08, 0.5, 0.7 ], "position": [ 0.4, 0.25, 0 ], "bevel": 0.01, "mirror": "x" },
+			{ "shape": "box", "material": "iron", "size": [ 1.14, 0.05, 0.7 ], "position": [ 0, 0.025, 0 ], "bevel": 0.01 },
+			{ "shape": "box", "material": "iron", "size": [ 0.2, 0.22, 0.05 ], "position": [ 0, 0.49, 0.35 ], "bevel": 0.015 },
+			{
+				"shape": "sweep",
+				"material": "iron",
+				"section": [ [ -0.014, -0.014 ], [ 0.014, -0.014 ], [ 0.014, 0.014 ], [ -0.014, 0.014 ] ],
+				"path": [ [ 0.55, 0.36, 0.12 ], [ 0.62, 0.33, 0.12 ], [ 0.62, 0.33, -0.12 ], [ 0.55, 0.36, -0.12 ] ],
+				"mirror": "x"
+			}
+		]
+	}
+}

@@ -124,7 +124,7 @@ def forest():
 		renderer = Renderer((320, 180))
 	except Exception as e:
 		pytest.skip(f"OpenGL を使えない: {e}")
-	project = Project(Path(__file__).resolve().parents[2] / "Samples/Dungeon")
+	project = Project(Path(__file__).resolve().parents[2] / "Samples/DungeonFloor")
 	yield project, project.load(project.resolve("森")), renderer
 	renderer.close()
 

@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "wall_plain",
+	"name": "石の壁",
+	"memo": "平らな石の壁。\n通路にも部屋にも使える基本の壁。",
+	"description": "平らな壁",
+	"kind": "wall",
+	"shape": { "generator": "wall" },
+	"materials": { "wall": "wall_stone", "trim": "trim_stone" }
+}

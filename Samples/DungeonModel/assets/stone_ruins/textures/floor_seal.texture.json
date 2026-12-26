@@ -1,0 +1,21 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "floor_seal",
+	"description": "星と円の紋様を彫った床",
+	"style": "carved_stone",
+	"seed": 3,
+	"pattern": {
+		"kind": "ornament",
+		"items": [
+			{ "shape": "circle", "center": [ 2.5, 2.5 ], "radius": 2.2, "width": 0.07, "depth": -0.015 },
+			{ "shape": "circle", "center": [ 2.5, 2.5 ], "radius": 1.95, "width": 0.03, "depth": -0.01 },
+			{ "shape": "star", "center": [ 2.5, 2.5 ], "radius": 1.9, "inner": 0.62, "points": 8, "width": 0.06, "depth": -0.015 },
+			{ "shape": "polygon", "center": [ 2.5, 2.5 ], "radius": 1.15, "sides": 8, "width": 0.05, "depth": 0.012 },
+			{ "shape": "circle", "center": [ 2.5, 2.5 ], "radius": 0.42, "fill": true, "depth": 0.018 },
+			{ "shape": "polygon", "center": [ 0, 0 ], "radius": 0.7, "sides": 4, "width": 0.06, "depth": -0.015 },
+			{ "shape": "line", "points": [ [ 0, 2.5 ], [ 0.25, 2.5 ] ], "width": 0.06, "depth": -0.015 },
+			{ "shape": "line", "points": [ [ 4.75, 2.5 ], [ 5, 2.5 ] ], "width": 0.06, "depth": -0.015 }
+		]
+	}
+}

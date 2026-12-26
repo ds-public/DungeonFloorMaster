@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "stairs_down",
+	"name": "下り階段",
+	"memo": "下の階へ続く石の階段。",
+	"description": "石の下り階段。+Z へ進む",
+	"kind": "stairsDown",
+	"shape": { "generator": "stairsDown" },
+	"materials": { "step": "step_stone", "wall": "wall_stone", "trim": "trim_stone", "dark": "void" }
+}

@@ -1,0 +1,12 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "bark",
+	"description": "縦に裂けた樹皮",
+	"style": "bark",
+	"size": [ 2, 4 ],
+	"pixels": [ 512, 1024 ],
+	"paintPixels": [ 512, 1024 ],
+	"pattern": { "kind": "planks", "plankWidth": 0.13, "widthJitter": 0.6, "warp": 0.03, "gap": 0.018, "corner": [ 0.1, 0.4 ] },
+	"relief": { "height": 0.04, "bevel": 0.03, "normalStrength": 1.2 }
+}

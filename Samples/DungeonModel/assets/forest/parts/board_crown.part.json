@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "board_crown",
+	"name": "太い木の葉の板",
+	"memo": "太い木の葉の絵の部品。",
+	"kind": "object",
+	"description": "太い木の葉の板",
+	"shape": { "generator": "cards", "width": 5, "height": 3.75, "count": 1, "fit": true },
+	"materials": { "surface": "crown" }
+}

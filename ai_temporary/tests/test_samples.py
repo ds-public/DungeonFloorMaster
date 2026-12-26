@@ -12,13 +12,13 @@ from dungeon_floor_master import __version__
 from dungeon_floor_master.cli import main as cli
 
 ROOT = Path(__file__).resolve().parents[2]
-PARTS = ROOT / "Samples/Parts"
+PARTS = ROOT / "Samples/DungeonModel/output"
 PAGES = [*ROOT.glob("Manual/*.html"), ROOT / "ReleaseNote/index.html"]
 
 
 def test_sample(tmp_path_factory):
 	"""警告がなく、書き出せる。"""
-	folder = str(ROOT / "Samples/Dungeon")
+	folder = str(ROOT / "Samples/DungeonFloor")
 	_, code, data, _, errors, _ = cli.execute(["check"], folder)
 	assert code == 0 and not errors and data["count"]["error"] == data["count"]["warning"] == 0
 	_, code, data, _, errors, _ = cli.execute(["deploy", "--to", str(tmp_path_factory.mktemp("out") / "data")], folder)

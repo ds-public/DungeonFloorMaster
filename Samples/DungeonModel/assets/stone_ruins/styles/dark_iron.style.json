@@ -1,0 +1,14 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "dark_iron",
+	"description": "黒ずんだ鉄",
+	"palette": [
+		{ "color": "#4B4B49", "weight": 3 },
+		{ "color": "#5C5850", "weight": 1 }
+	],
+	"mortar": "#3A3B40",
+	"paint": { "stroke": 0.16, "bleed": 0.2, "smoothing": 0.8, "valueJitter": 0.1, "hueJitter": 0.004, "temperature": 0.004 },
+	"edge": { "outline": 0.004, "rim": 0, "roughness": 0.004 },
+	"wear": { "grime": "#7A6A5C", "crackChance": 0 }
+}

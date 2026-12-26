@@ -1,0 +1,11 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "grass_ground",
+	"description": "草地",
+	"style": "grass",
+	"size": [ 5, 5 ],
+	"pixels": [ 1024, 1024 ],
+	"paintPixels": [ 1024, 1024 ],
+	"pattern": { "kind": "turf", "count": 9000, "bare": 0.1 }
+}

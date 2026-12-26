@@ -1,0 +1,42 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "pillar_tree",
+	"name": "角の太い木",
+	"memo": "土手の角に立つ太い木。柱として置く。",
+	"kind": "pillar",
+	"description": "土手の角に立つ太い木",
+	"assembly": [
+		{ "node": "Hump", "part": "bank_hump", "position": [ 0, 0, 0 ] },
+		{ "node": "Trunk", "part": "trunk_big", "position": [ 0, 0, 0 ] },
+		{
+			"node": "Crown1",
+			"part": "board_crown",
+			"position": [ 0.0, 4.9, 0.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown2",
+			"part": "board_crown",
+			"position": [ -1.0, 4.1, 0.5 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown3",
+			"part": "board_crown",
+			"position": [ 0.9, 4.3, 0.7 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown4",
+			"part": "board_crown",
+			"position": [ 0.2, 4.0, -1.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{ "node": "Top", "part": "board_top", "position": [ 0, 5.6, 0 ], "facing": "upright", "sway": { "amount": 0.1, "cycle": 6 } }
+	]
+}

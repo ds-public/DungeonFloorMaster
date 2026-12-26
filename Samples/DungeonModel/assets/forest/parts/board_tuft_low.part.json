@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "board_tuft_low",
+	"name": "低い草の板",
+	"memo": "背の低い草の絵の部品。",
+	"kind": "object",
+	"description": "背の低い草の板",
+	"shape": { "generator": "cards", "width": 0.7, "height": 0.4, "count": 1, "fit": true },
+	"materials": { "surface": "grass_tuft" }
+}

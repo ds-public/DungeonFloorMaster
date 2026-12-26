@@ -23,7 +23,7 @@ EventSceneMaster と同じく、ゲーム単位のフォルダを開発リポジ
 	"formatVersion": 1,
 	"maxPropsPerCell": 16,
 	"partSets": [
-		{ "name": "stone_ruins", "path": "../../DungeonBuildMaster/DungeonModelMaster/output/stone_ruins" }
+		{ "name": "stone_ruins", "path": "../../DungeonBuildMaster/DungeonModelMaster/Samples/DungeonModel/output/stone_ruins" }
 	],
 	"effects": [
 		{ "id": "fire_sparks", "name": "火の粉", "memo": "松明から舞う火の粉", "size": [ 0.5, 1.0, 0.5 ] }

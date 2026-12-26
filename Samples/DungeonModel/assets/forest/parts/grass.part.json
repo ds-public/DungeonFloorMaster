@@ -1,0 +1,14 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "grass",
+	"name": "草の株",
+	"memo": "置物として置く草の株。",
+	"kind": "object",
+	"description": "草の株",
+	"assembly": [
+		{ "node": "A", "part": "board_tuft", "position": [ -0.25, 0, 0.1 ], "facing": "upright", "sway": { "amount": 0.07, "cycle": 3 } },
+		{ "node": "B", "part": "board_tuft", "position": [ 0.3, 0, -0.15 ], "facing": "upright", "sway": { "amount": 0.07, "cycle": 3 } },
+		{ "node": "C", "part": "board_tuft_low", "position": [ 0, 0, 0.4 ], "facing": "upright", "sway": { "amount": 0.07, "cycle": 3 } }
+	]
+}

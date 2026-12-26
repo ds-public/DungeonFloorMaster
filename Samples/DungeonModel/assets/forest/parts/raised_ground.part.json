@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "raised_ground",
+	"name": "土手の上の地面",
+	"memo": "土手の上の高さにある、でこぼこした地面。\n「外側」のマスの部品。",
+	"kind": "floor",
+	"description": "土手の上の高さの、でこぼこした地面。外側のマスの部品",
+	"shape": { "generator": "mound", "height": 1.2 },
+	"materials": { "surface": "grass_ground" },
+	"side": "soil_side"
+}

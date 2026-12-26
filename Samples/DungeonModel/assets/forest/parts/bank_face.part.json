@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "bank_face",
+	"name": "土手の斜面",
+	"memo": "土手の斜面だけの部品。\n「低木の土手」などの壁に使われている。",
+	"kind": "wall",
+	"description": "土手の斜面。wall_bank などの部品",
+	"shape": { "generator": "bank" },
+	"materials": { "surface": "bank_soil" },
+	"surface": 0.9
+}

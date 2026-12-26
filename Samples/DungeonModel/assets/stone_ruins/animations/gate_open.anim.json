@@ -1,0 +1,24 @@
+{
+	"type": "dungeonAnimation",
+	"formatVersion": 1,
+	"name": "gate_open",
+	"description": "格子戸を引き上げる。少しずつ巻き上げる動き",
+	"target": "gate",
+	"duration": 2.0,
+	"tracks": [
+		{
+			"node": "Grille",
+			"property": "position",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, 0 ] },
+				{ "time": 0.65, "value": [ 0, 0.9, 0 ], "ease": "InOutQuad" },
+				{ "time": 1.3, "value": [ 0, 1.8, 0 ], "ease": "InOutQuad" },
+				{ "time": 2.0, "value": [ 0, 2.9, 0 ], "ease": "InOutQuad" }
+			]
+		}
+	],
+	"events": [
+		{ "time": 0, "name": "GateOpenStart" }
+	],
+	"action": "open"
+}

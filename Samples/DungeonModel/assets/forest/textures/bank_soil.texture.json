@@ -1,0 +1,11 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "bank_soil",
+	"description": "上は草、下は土の見える土手",
+	"style": "grass",
+	"size": [ 5, 1.5625 ],
+	"pixels": [ 1280, 400 ],
+	"paintPixels": [ 1280, 400 ],
+	"pattern": { "kind": "turf", "count": 3800, "bare": 0.34, "lean": 0.18, "blade": 0.26, "slope": 1.5, "stones": 26, "clump": 0.7 }
+}

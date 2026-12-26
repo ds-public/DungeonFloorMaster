@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "ceiling",
+	"name": "石の天井",
+	"memo": "平らな石の天井。\n通路にも部屋にも使える基本の天井。",
+	"description": "平らな天井",
+	"kind": "ceiling",
+	"shape": { "generator": "slab", "height": 5.0, "facing": "down" },
+	"materials": { "surface": "ceiling_stone" }
+}

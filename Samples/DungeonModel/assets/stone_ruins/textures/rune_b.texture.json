@@ -1,0 +1,25 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "rune_b",
+	"description": "床に浮かぶ光の紋様 b",
+	"style": "rune_light",
+	"size": [ 4.4, 4.4 ],
+	"pixels": [ 512, 512 ],
+	"paintPixels": [ 1024, 1024 ],
+	"seed": 8,
+	"pattern": {
+		"kind": "ornament",
+		"items": [
+			{ "shape": "circle", "center": [ 2.2, 2.2 ], "radius": 1.95, "width": 0.06, "depth": 0.002 },
+			{ "shape": "circle", "center": [ 2.2, 2.2 ], "radius": 1.75, "width": 0.025, "depth": 0.002 },
+			{ "shape": "polygon", "center": [ 2.2, 2.2 ], "radius": 1.7, "sides": 4, "rotation": 0, "width": 0.045, "depth": 0.002 },
+			{ "shape": "polygon", "center": [ 2.2, 2.2 ], "radius": 1.7, "sides": 4, "rotation": 45, "width": 0.045, "depth": 0.002 },
+			{ "shape": "polygon", "center": [ 2.2, 2.2 ], "radius": 0.85, "sides": 8, "rotation": 22.5, "width": 0.045, "depth": 0.002 },
+			{ "shape": "circle", "center": [ 2.2, 2.2 ], "radius": 0.35, "width": 0.04, "depth": 0.002 }
+		]
+	},
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "ornament", "halo": 0.05 },
+	"glow": 1.3
+}

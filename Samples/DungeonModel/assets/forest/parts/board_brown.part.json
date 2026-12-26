@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "board_brown",
+	"name": "茶色いキノコの板",
+	"memo": "茶色いキノコの絵の部品。",
+	"kind": "object",
+	"description": "茶色のキノコの板",
+	"shape": { "generator": "cards", "width": 0.32, "height": 0.32, "count": 1, "fit": true },
+	"materials": { "surface": "mushroom_brown" }
+}

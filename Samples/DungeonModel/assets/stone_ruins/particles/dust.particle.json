@@ -1,0 +1,30 @@
+{
+	"type": "dungeonParticle",
+	"formatVersion": 1,
+	"id": "dust",
+	"name": "漂うほこり",
+	"memo": "空気中をゆっくり漂うほこり。1 マス分。\n灯りの近くで光って見える。",
+	"description": "空気中をゆっくり漂うほこり。灯りの近くで光って見える。1 マス分",
+	"behaviors": [
+		{
+			"name": "float",
+			"seed": 5,
+			"emitters": [
+				{
+					"name": "Dust",
+					"textures": [ "dust_mote" ],
+					"rate": 8,
+					"position": [ 0, 1.8, 0 ],
+					"shape": { "kind": "box", "size": [ 4, 3, 4 ] },
+					"lifetime": [ 5, 9 ],
+					"direction": [ 0, -1, 0 ],
+					"spread": 180,
+					"speed": [ 0.02, 0.08 ],
+					"sway": { "amount": 0.25, "cycle": 6 },
+					"size": [ 0.012, 0.026 ],
+					"opacityOverLife": [ [ 0, 0 ], [ 0.25, 0.8 ], [ 0.75, 0.8 ], [ 1, 0 ] ]
+				}
+			]
+		}
+	]
+}

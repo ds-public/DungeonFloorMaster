@@ -1,0 +1,15 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "flame_a",
+	"description": "松明の炎 1/3",
+	"style": "flame",
+	"size": [ 0.4, 0.6 ],
+	"pixels": [ 128, 192 ],
+	"paintPixels": [ 256, 384 ],
+	"seed": 21,
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "flame", "core": "#FFE98C", "edge": "#FF5608" },
+	"glow": 1.1
+}

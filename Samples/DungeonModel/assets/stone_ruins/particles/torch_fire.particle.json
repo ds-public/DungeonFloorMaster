@@ -1,0 +1,100 @@
+{
+	"type": "dungeonParticle",
+	"formatVersion": 1,
+	"id": "torch_fire",
+	"name": "松明の炎",
+	"memo": "炎、煙、火の粉と、周りを照らす光。\n「松明の台座」の子にして使う。",
+	"description": "松明の炎、煙、火の粉と光。原点は火の付け根",
+	"behaviors": [
+		{
+			"name": "burn",
+			"seed": 1,
+			"emitters": [
+				{
+					"name": "Smoke",
+					"textures": [ "smoke_a", "smoke_b" ],
+					"rate": 6,
+					"position": [ 0, 0.5, 0 ],
+					"shape": { "kind": "sphere", "radius": 0.03 },
+					"lifetime": [ 1.4, 2.2 ],
+					"spread": 12,
+					"speed": [ 0.35, 0.55 ],
+					"drag": 0.3,
+					"sway": { "amount": 0.12, "cycle": 2.4 },
+					"size": [ 0.38, 0.54 ],
+					"rotation": [ 0, 360 ],
+					"spin": [ -30, 30 ],
+					"color": "#6E665E",
+					"sizeOverLife": [ [ 0, 0.45 ], [ 1, 1.7 ] ],
+					"opacityOverLife": [ [ 0, 0 ], [ 0.2, 0.5 ], [ 1, 0 ] ]
+				},
+				{
+					"name": "Glow",
+					"textures": [ "glow_soft" ],
+					"blend": "add",
+					"rate": 4,
+					"position": [ 0, 0.22, 0 ],
+					"lifetime": [ 0.7, 0.9 ],
+					"size": [ 1.5, 1.8 ],
+					"color": "#FF7A28",
+					"opacityOverLife": [ [ 0, 0 ], [ 0.5, 0.2 ], [ 1, 0 ] ],
+					"glow": 1
+				},
+				{
+					"name": "Flame",
+					"textures": [ "flame_a", "flame_b", "flame_c" ],
+					"frames": "random",
+					"blend": "add",
+					"facing": "upright",
+					"rate": 14,
+					"position": [ 0, 0.2, 0 ],
+					"shape": { "kind": "sphere", "radius": 0.035 },
+					"lifetime": [ 0.45, 0.75 ],
+					"spread": 6,
+					"speed": [ 0.18, 0.36 ],
+					"size": [ 0.48, 0.62 ],
+					"aspect": 0.72,
+					"rotation": [ -8, 8 ],
+					"sizeOverLife": [ [ 0, 0.65 ], [ 0.3, 1 ], [ 1, 0.35 ] ],
+					"opacityOverLife": [ [ 0, 0 ], [ 0.15, 0.42 ], [ 0.6, 0.36 ], [ 1, 0 ] ],
+					"colorOverLife": [
+						{ "time": 0, "color": "#FFFFFF" },
+						{ "time": 0.5, "color": "#FFE0B0" },
+						{ "time": 1, "color": "#FF6A30" }
+					],
+					"glow": 1.0,
+					"color": "#FFC896"
+				},
+				{
+					"name": "Spark",
+					"textures": [ "spark_ember" ],
+					"blend": "add",
+					"facing": "velocity",
+					"rate": 6,
+					"position": [ 0, 0.3, 0 ],
+					"shape": { "kind": "sphere", "radius": 0.05 },
+					"lifetime": [ 0.5, 1.2 ],
+					"spread": 28,
+					"speed": [ 0.4, 0.9 ],
+					"gravity": [ 0, 0.25, 0 ],
+					"drag": 0.6,
+					"sway": { "amount": 0.08, "cycle": 0.9 },
+					"size": [ 0.03, 0.05 ],
+					"aspect": 0.6,
+					"opacityOverLife": [ [ 0, 1 ], [ 0.6, 0.8 ], [ 1, 0 ] ],
+					"glow": 1.4
+				}
+			],
+			"lights": [
+				{
+					"name": "Fire",
+					"position": [ 0, 0.2, 0.08 ],
+					"color": "#FF9A48",
+					"power": 2.6,
+					"range": 11,
+					"flicker": { "amount": 0.18, "speed": 6 }
+				}
+			]
+		}
+	]
+}

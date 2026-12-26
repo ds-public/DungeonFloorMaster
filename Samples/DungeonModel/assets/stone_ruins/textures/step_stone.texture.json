@@ -1,0 +1,24 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "step_stone",
+	"description": "階段の段。長い石",
+	"style": "stone_trim",
+	"size": [ 2.4, 2.4 ],
+	"pixels": [ 256, 256 ],
+	"seed": 31,
+	"pattern": {
+		"kind": "courses",
+		"rowHeight": 0.4,
+		"rowJitter": 0.0,
+		"blockWidth": 0.95,
+		"widthJitter": 0.2,
+		"splitChance": 0.0,
+		"warp": 0.008,
+		"tilt": 0.02,
+		"gap": 0.018,
+		"corner": [ 0.08, 0.2 ]
+	},
+	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 },
+	"paintPixels": [ 512, 512 ]
+}

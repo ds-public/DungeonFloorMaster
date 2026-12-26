@@ -1,0 +1,16 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "stone_floor",
+	"description": "くすんだ緑の敷石",
+	"palette": [
+		{ "color": "#56766A", "weight": 1.2 },
+		{ "color": "#6C8260", "weight": 3 },
+		{ "color": "#848C62", "weight": 3 },
+		{ "color": "#968F62", "weight": 2 }
+	],
+	"mortar": "#34382A",
+	"paint": { "stroke": 0.1, "bleed": 0.5, "smoothing": 0.8, "valueJitter": 0.09, "hueJitter": 0.015 },
+	"edge": { "outline": 0.016, "rim": 0.2, "roughness": 0.004 },
+	"wear": { "grime": "#8C9C88", "crackChance": 0.04 }
+}

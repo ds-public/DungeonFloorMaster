@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "pillar",
+	"name": "石の円柱",
+	"memo": "台座のある石の円柱。\nマスの角に立つ。",
+	"description": "台座のある円柱",
+	"kind": "pillar",
+	"shape": { "generator": "pillar" },
+	"materials": { "trim": "trim_stone" }
+}

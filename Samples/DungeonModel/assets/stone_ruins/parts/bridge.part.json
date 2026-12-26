@@ -1,0 +1,39 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "bridge",
+	"name": "木の橋",
+	"memo": "穴に渡す木の橋。下の階が見える。\n北と南をつなぐ向きなので、東西に渡すときは回す。",
+	"description": "木の橋。Z の向きに渡る。side がないため、下が見える床になる",
+	"kind": "floor",
+	"materials": { "wood": "wood_plank" },
+	"shape": {
+		"generator": "primitives",
+		"items": [
+			{
+				"shape": "box",
+				"material": "wood",
+				"size": [ 2.5, 0.08, 0.27 ],
+				"position": [ 0, -0.04, -2.34375 ],
+				"uvRotation": 90,
+				"repeat": { "kind": "linear", "count": 16, "step": [ 0, 0, 0.3125 ] }
+			},
+			{
+				"shape": "box",
+				"material": "wood",
+				"size": [ 0.22, 0.26, 5.0 ],
+				"position": [ 0.85, -0.21, 0 ],
+				"uvRotation": 90,
+				"mirror": "x"
+			},
+			{
+				"shape": "box",
+				"material": "wood",
+				"size": [ 0.16, 0.16, 5.0 ],
+				"position": [ 1.14, 0.08, 0 ],
+				"uvRotation": 90,
+				"mirror": "x"
+			}
+		]
+	}
+}

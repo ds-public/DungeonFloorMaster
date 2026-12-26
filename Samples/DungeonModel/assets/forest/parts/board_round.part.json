@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "board_round",
+	"name": "丸い木の板",
+	"memo": "中くらいの木の絵の部品。",
+	"kind": "object",
+	"description": "中木の板",
+	"shape": { "generator": "cards", "width": 4.5, "height": 6, "count": 1, "fit": true },
+	"materials": { "surface": "tree_round" }
+}

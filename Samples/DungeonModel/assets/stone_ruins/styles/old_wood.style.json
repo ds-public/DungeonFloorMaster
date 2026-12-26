@@ -1,0 +1,15 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "old_wood",
+	"description": "古びた濃い茶色の木",
+	"palette": [
+		{ "color": "#6A4526", "weight": 3 },
+		{ "color": "#7A5430", "weight": 3 },
+		{ "color": "#5A3A22", "weight": 2 }
+	],
+	"mortar": "#1C130B",
+	"paint": { "stroke": 0.16, "bleed": 0.25, "smoothing": 0.8, "valueJitter": 0.1, "hueJitter": 0.006, "strokeAngle": 90, "temperature": 0.006 },
+	"edge": { "outline": 0.012, "rim": 0.22, "roughness": 0.004 },
+	"wear": { "grime": "#8C8070", "crackChance": 0 }
+}

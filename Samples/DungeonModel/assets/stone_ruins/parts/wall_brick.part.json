@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "wall_brick",
+	"name": "苔むしたレンガの壁",
+	"memo": "苔の生えたレンガの壁。",
+	"description": "苔の生えたレンガの壁",
+	"kind": "wall",
+	"materials": { "wall": "wall_brick", "trim": "trim_stone" },
+	"shape": { "generator": "wall" }
+}

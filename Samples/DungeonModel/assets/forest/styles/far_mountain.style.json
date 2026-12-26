@@ -1,0 +1,11 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "far_mountain",
+	"description": "遠くの山",
+	"palette": [
+		{ "color": "#8AA0B0" },
+		{ "color": "#6B8790" },
+		{ "color": "#4F6F5E" }
+	]
+}

@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "board_mushroom",
+	"name": "赤いキノコの板",
+	"memo": "赤いキノコの絵の部品。",
+	"kind": "object",
+	"description": "赤いキノコの板",
+	"shape": { "generator": "cards", "width": 0.4, "height": 0.4, "count": 1, "fit": true },
+	"materials": { "surface": "mushroom" }
+}

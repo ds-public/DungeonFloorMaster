@@ -1,0 +1,13 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "bush",
+	"description": "低木",
+	"style": "leaf_dark",
+	"size": [ 2, 1.5 ],
+	"pixels": [ 256, 192 ],
+	"paintPixels": [ 512, 384 ],
+	"pattern": { "kind": "plain" },
+	"alpha": { "shape": "bush" },
+	"relief": { "height": 0 }
+}

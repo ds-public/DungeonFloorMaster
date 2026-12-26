@@ -1,0 +1,15 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "snow",
+	"description": "雪の粒",
+	"style": "fallen",
+	"size": [ 0.1, 0.1 ],
+	"pixels": [ 64, 64 ],
+	"paintPixels": [ 128, 128 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "spark", "core": "#FFFFFF", "edge": "#EEF4FF", "size": 0.55 },
+	"name": "雪",
+	"memo": "雪の粒。「動かし方」は「雪」が合う"
+}

@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "ground_path",
+	"name": "小道（地面だけ）",
+	"memo": "小道の地面だけの部品。",
+	"kind": "floor",
+	"description": "小道だけの床",
+	"shape": { "generator": "slab" },
+	"materials": { "surface": "path_ground" },
+	"side": "soil_side"
+}

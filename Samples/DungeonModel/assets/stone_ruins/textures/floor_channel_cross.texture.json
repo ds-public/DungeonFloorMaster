@@ -1,0 +1,20 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "floor_channel_cross",
+	"style": "carved_stone",
+	"description": "光の通る溝が十字に交わる床",
+	"seed": 4,
+	"pattern": {
+		"kind": "ornament",
+		"items": [
+			{ "shape": "line", "points": [ [ 2.5, 0 ], [ 2.5, 5 ] ], "width": 0.24, "depth": -0.03 },
+			{ "shape": "line", "points": [ [ 0, 2.5 ], [ 5, 2.5 ] ], "width": 0.24, "depth": -0.03 },
+			{ "shape": "circle", "center": [ 2.5, 2.5 ], "radius": 1.0, "width": 0.05, "depth": -0.015 },
+			{ "shape": "circle", "center": [ 2.5, 2.5 ], "radius": 0.82, "width": 0.03, "depth": -0.01 },
+			{ "shape": "circle", "center": [ 2.5, 2.5 ], "radius": 0.42, "fill": true, "depth": 0.018 },
+			{ "shape": "polygon", "center": [ 0, 0 ], "radius": 1.4, "sides": 4, "width": 0.05, "depth": -0.012 },
+			{ "shape": "circle", "center": [ 0, 0 ], "radius": 0.4, "fill": true, "depth": 0.015 }
+		]
+	}
+}

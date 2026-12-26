@@ -1,0 +1,55 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_grass",
+	"name": "草の茂る床",
+	"memo": "草の株が生えた草地の床。",
+	"kind": "floor",
+	"description": "草の茂る床",
+	"assembly": [
+		{ "node": "Ground", "part": "ground_grass", "position": [ 0, 0, 0 ] },
+		{
+			"node": "Tuft1",
+			"part": "board_tuft_low",
+			"position": [ -1.9, 0, -1.6 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "Tuft2",
+			"part": "board_tuft_low",
+			"position": [ 1.6, 0, -2.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "Tuft3",
+			"part": "board_tuft_low",
+			"position": [ 2.1, 0, 0.9 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "Tuft4",
+			"part": "board_tuft_low",
+			"position": [ -1.2, 0, 1.9 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "Tuft5",
+			"part": "board_tuft_low",
+			"position": [ -2.2, 0, 0.4 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		},
+		{
+			"node": "Tuft6",
+			"part": "board_tuft_low",
+			"position": [ 0.7, 0, 2.2 ],
+			"facing": "upright",
+			"sway": { "amount": 0.04, "cycle": 3 }
+		}
+	],
+	"side": "soil_side"
+}

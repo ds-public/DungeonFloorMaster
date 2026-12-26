@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor",
+	"name": "石の床",
+	"memo": "基本の石の床。\n穴の縁には、床の側面が付く。",
+	"description": "石の床",
+	"kind": "floor",
+	"shape": { "generator": "slab" },
+	"materials": { "surface": "floor_stone" },
+	"side": "floor_side"
+}

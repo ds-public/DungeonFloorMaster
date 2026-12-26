@@ -1,0 +1,46 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "barrel",
+	"name": "樽",
+	"memo": "鉄の輪がはまった木の樽。\n部屋の隅や倉庫に置く。",
+	"description": "鉄の輪がある樽",
+	"kind": "object",
+	"materials": { "wood": "wood_plank", "iron": "iron_plain" },
+	"shape": {
+		"generator": "primitives",
+		"items": [
+			{
+				"shape": "lathe",
+				"material": "wood",
+				"segments": 18,
+				"profile": [
+					[ 0, 0 ],
+					[ 0.36, 0 ],
+					[ 0.43, 0.3 ],
+					[ 0.46, 0.55 ],
+					[ 0.43, 0.8 ],
+					[ 0.36, 1.1 ],
+					[ 0.33, 1.1 ],
+					[ 0.33, 1.05 ],
+					[ 0, 1.05 ]
+				]
+			},
+			{
+				"shape": "lathe",
+				"material": "iron",
+				"segments": 18,
+				"profile": [ [ 0.415, 0.18 ], [ 0.435, 0.18 ], [ 0.455, 0.28 ], [ 0.43, 0.28 ] ]
+			},
+			{
+				"shape": "lathe",
+				"material": "iron",
+				"segments": 18,
+				"profile": [ [ 0.43, 0.82 ], [ 0.455, 0.82 ], [ 0.435, 0.92 ], [ 0.415, 0.92 ] ]
+			}
+		]
+	},
+	"mounts": [
+		{ "id": "top", "name": "ふたの上", "memo": "樽のふたの中央。小物を載せる。", "position": [ 0, 1.05, 0 ] }
+	]
+}

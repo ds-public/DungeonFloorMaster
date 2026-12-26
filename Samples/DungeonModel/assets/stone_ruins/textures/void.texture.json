@@ -1,0 +1,12 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "void",
+	"description": "階段の奥の闇",
+	"style": "void",
+	"size": [ 1.0, 1.0 ],
+	"pixels": [ 16, 16 ],
+	"paintPixels": [ 32, 32 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 }
+}

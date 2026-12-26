@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "ground_grass",
+	"name": "草地（地面だけ）",
+	"memo": "草の株がない、草地だけの地面。",
+	"kind": "floor",
+	"description": "草地だけの床",
+	"shape": { "generator": "slab" },
+	"materials": { "surface": "grass_ground" },
+	"side": "soil_side"
+}

@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "portcullis",
+	"name": "格子戸の板",
+	"memo": "鉄の格子戸の、動かない部品。\n開閉する扉には「上下に動く格子戸」を使う。",
+	"description": "鉄の格子戸",
+	"kind": "door",
+	"materials": { "iron": "iron_plain" },
+	"shape": { "generator": "portcullis" }
+}

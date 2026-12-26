@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "soil_side",
+	"name": "土の側面",
+	"memo": "床に開いた穴の、内側に見える土。\n床に自動で付くので、直接は置かない。",
+	"kind": "floorSide",
+	"description": "床の側面の土",
+	"shape": { "generator": "side" },
+	"materials": { "wall": "path_ground", "trim": "path_ground" }
+}

@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "wall_brick_door",
+	"name": "扉のあるレンガの壁",
+	"memo": "アーチ形の出入り口が開いたレンガの壁。\n扉と組み合わせて使う。",
+	"description": "アーチ形の開口部があるレンガの壁",
+	"kind": "doorWall",
+	"shape": { "generator": "doorWall" },
+	"materials": { "wall": "wall_brick", "trim": "trim_stone" }
+}

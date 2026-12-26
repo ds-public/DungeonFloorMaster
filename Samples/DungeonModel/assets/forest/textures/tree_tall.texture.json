@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "tree_tall",
+	"description": "幹の長い中木",
+	"style": "leaf_dark",
+	"size": [ 4.5, 6 ],
+	"pixels": [ 384, 512 ],
+	"paintPixels": [ 768, 1024 ],
+	"pattern": { "kind": "plain" },
+	"seed": 7,
+	"alpha": { "shape": "tree", "bare": 0.48, "crown": 1.7, "clumps": 30, "trunkWidth": 0.26 },
+	"relief": { "height": 0 }
+}

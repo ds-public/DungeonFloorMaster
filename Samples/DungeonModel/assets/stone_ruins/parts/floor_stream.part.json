@@ -1,0 +1,14 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_stream",
+	"name": "光が流れる床",
+	"memo": "溝の中を、光が北へ流れ続ける床。\n回して、流れる向きを変える。",
+	"description": "光が溝を北へ流れ続ける床。回して向きを変える",
+	"kind": "floor",
+	"side": "floor_side",
+	"assembly": [
+		{ "node": "Base", "part": "floor_channel" },
+		{ "node": "Stream", "part": "stream_strip", "position": [ 0, 0.01, 0 ], "rotation": [ -90, 0, 0 ] }
+	]
+}

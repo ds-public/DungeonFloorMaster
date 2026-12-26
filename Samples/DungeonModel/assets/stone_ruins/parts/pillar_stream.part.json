@@ -1,0 +1,16 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "pillar_stream",
+	"name": "光が昇る円柱",
+	"memo": "表面を光が昇り続ける円柱。\n「光が流れる床」と合わせて使う。",
+	"description": "光が昇り続ける円柱",
+	"kind": "pillar",
+	"assembly": [
+		{ "node": "Base", "part": "pillar" },
+		{ "node": "Stream", "part": "stream_shell" }
+	],
+	"lights": [
+		{ "name": "Glow", "position": [ 0, 1.6, 0 ], "color": "#4FB8E8", "power": 1.4, "range": 7 }
+	]
+}

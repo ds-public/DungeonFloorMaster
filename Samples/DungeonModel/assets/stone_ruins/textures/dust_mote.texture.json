@@ -1,0 +1,13 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "dust_mote",
+	"description": "ほこり",
+	"style": "smoke",
+	"size": [ 0.1, 0.1 ],
+	"pixels": [ 32, 32 ],
+	"paintPixels": [ 64, 64 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0, "normalStrength": 0 },
+	"alpha": { "shape": "spark", "core": "#FFFFFF", "edge": "#D8D2C4" }
+}

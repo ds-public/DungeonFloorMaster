@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "bush",
+	"name": "低木",
+	"memo": "葉の茂った低木。",
+	"kind": "object",
+	"description": "低木",
+	"assembly": [
+		{ "node": "Bush", "part": "board_bush", "position": [ 0, 0, 0 ], "facing": "upright", "sway": { "amount": 0.05, "cycle": 4 } }
+	]
+}

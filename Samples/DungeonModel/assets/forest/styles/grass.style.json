@@ -1,0 +1,12 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "grass",
+	"description": "草地の草",
+	"palette": [
+		{ "color": "#6F8A3C", "weight": 3 },
+		{ "color": "#8C9C4A", "weight": 2 },
+		{ "color": "#546E34", "weight": 3 },
+		{ "color": "#A4A058", "weight": 1 }
+	]
+}

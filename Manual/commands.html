@@ -43,7 +43,7 @@
 			<h2 id="steps">作業の手順</h2>
 			<p>ツールのフォルダで上から実行すると、階段、扉、松明のある小さなフロアができます。</p>
 			<p><strong>1. プロジェクトを作り、使うパーツを調べる。</strong></p>
-			<pre id="try-1"><code>.\dfm.bat project new ..\MyDungeon --set Samples\Parts\stone_ruins
+			<pre id="try-1"><code>.\dfm.bat project new ..\MyDungeon --set Samples\DungeonModel\output\stone_ruins
 .\dfm.bat --project ..\MyDungeon parts</code></pre>
 			<p><strong>2. 作業の開始を知らせ、フロアを作って、スロットにパーツを登録する。</strong> 続く手順でも <code>--project</code> を省けるよう、プロジェクトのフォルダへ移ります。<code>$dfm</code> には、ツールの場所を入れます。</p>
 			<pre id="try-2"><code>$dfm = Resolve-Path .\dfm.bat

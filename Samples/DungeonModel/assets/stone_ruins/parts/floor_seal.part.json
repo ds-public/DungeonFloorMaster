@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "floor_seal",
+	"name": "紋章の床",
+	"memo": "星と円の紋様を彫った床。\n部屋の中央など、目印にしたい場所に使う。",
+	"description": "星と円の紋様を彫った床",
+	"kind": "floor",
+	"shape": { "generator": "slab" },
+	"materials": { "surface": "floor_seal" },
+	"side": "floor_side"
+}

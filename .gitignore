@@ -19,6 +19,10 @@ dist/
 
 # 作業状態、履歴、個人用の表示設定
 .DungeonFloorMaster/
+.DungeonModelMaster/
+
+# 見本のパーツの、生成したテクスチャ。レシピから作り直せる
+/Samples/DungeonModel/assets/*/generated/
 
 # Claude Code の、利用者ごとの設定
 /.claude/settings.local.json

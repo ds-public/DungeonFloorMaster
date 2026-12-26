@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "bush_flower",
+	"description": "花の咲く低木",
+	"style": "leaf",
+	"size": [ 2, 1.5 ],
+	"pixels": [ 256, 192 ],
+	"paintPixels": [ 512, 384 ],
+	"pattern": { "kind": "plain" },
+	"seed": 5,
+	"alpha": { "shape": "bush", "berry": "#F0D8E8", "berries": 16 },
+	"relief": { "height": 0 }
+}

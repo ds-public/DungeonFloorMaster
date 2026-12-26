@@ -1,0 +1,14 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "door_double",
+	"name": "両開きの木の扉",
+	"memo": "左右 2 枚に分かれて開く木の扉。\n扉のある壁と組み合わせて使う。",
+	"description": "両開きの木の扉",
+	"kind": "door",
+	"assembly": [
+		{ "node": "LeafL", "part": "door_leaf", "position": [ -1.15, 0, 0 ] },
+		{ "node": "LeafR", "part": "door_leaf", "position": [ 1.15, 0, 0 ], "rotation": [ 0, 180, 0 ] }
+	],
+	"animations": [ "door_open", "door_close" ]
+}

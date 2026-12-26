@@ -1,0 +1,13 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "mountains",
+	"description": "背景に使う、遠くの山並み",
+	"style": "far_mountain",
+	"size": [ 20, 5 ],
+	"pixels": [ 2048, 512 ],
+	"paintPixels": [ 2048, 512 ],
+	"pattern": { "kind": "plain" },
+	"relief": { "height": 0 },
+	"alpha": { "shape": "ridge" }
+}

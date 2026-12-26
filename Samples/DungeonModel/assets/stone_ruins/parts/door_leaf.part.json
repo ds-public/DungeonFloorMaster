@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "door_leaf",
+	"name": "扉の板",
+	"memo": "扉の板 1 枚だけの部品。\n両開きの扉には「両開きの木の扉」を使う。",
+	"description": "扉の板 1 枚",
+	"kind": "door",
+	"shape": { "generator": "doorLeaf" },
+	"materials": { "wood": "wood_plank", "iron": "iron_plain" }
+}

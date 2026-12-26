@@ -1,0 +1,23 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "wall_brick",
+	"description": "苔の生えたレンガの壁",
+	"style": "brick_moss",
+	"seed": 11,
+	"pattern": {
+		"kind": "courses",
+		"rowHeight": 0.31,
+		"rowJitter": 0.12,
+		"blockWidth": 0.66,
+		"widthJitter": 0.2,
+		"splitChance": 0,
+		"warp": 0.012,
+		"tilt": 0.008,
+		"gap": 0.02,
+		"corner": [ 0.15, 0.35 ]
+	},
+	"variants": [
+		{ "name": "b", "layoutSeed": 12 }
+	]
+}

@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "wall_upper",
+	"name": "吹き抜けの上の壁",
+	"memo": "天井のない場所で、上の段に積む壁。\nフロアの設定の「天井のない所の上の壁」に指定する。",
+	"description": "天井のない所の、上の段の壁。表面を境界に置き、天井の縁との隙間をなくす",
+	"kind": "wall",
+	"shape": { "generator": "wall", "inset": 0, "base": { "height": 0, "depth": 0 }, "cornice": { "height": 0, "depth": 0 } },
+	"materials": { "wall": "wall_stone", "trim": "trim_stone" }
+}

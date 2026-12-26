@@ -1,0 +1,41 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "tree_big",
+	"name": "太い木",
+	"memo": "幹の太い大きな木。\n広場の目印に使う。",
+	"kind": "object",
+	"description": "太い木",
+	"assembly": [
+		{ "node": "Trunk", "part": "trunk_old", "position": [ 0, 0, 0 ] },
+		{
+			"node": "Crown1",
+			"part": "board_crown",
+			"position": [ 0.0, 4.7, 0.0 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown2",
+			"part": "board_crown",
+			"position": [ -1.2, 3.9, 0.6 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown3",
+			"part": "board_crown",
+			"position": [ 1.08, 4.1, 0.84 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{
+			"node": "Crown4",
+			"part": "board_crown",
+			"position": [ 0.24, 3.8, -1.2 ],
+			"facing": "upright",
+			"sway": { "amount": 0.1, "cycle": 6 }
+		},
+		{ "node": "Top", "part": "board_top", "position": [ 0, 5.4, 0 ], "facing": "upright", "sway": { "amount": 0.1, "cycle": 6 } }
+	]
+}

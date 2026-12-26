@@ -1,0 +1,23 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "ceiling_stone",
+	"description": "石の天井",
+	"style": "stone_ceiling",
+	"size": [ 5.0, 5.0 ],
+	"pixels": [ 512, 512 ],
+	"seed": 58,
+	"pattern": {
+		"kind": "courses",
+		"rowHeight": 0.34,
+		"rowJitter": 0.3,
+		"blockWidth": 0.6,
+		"widthJitter": 0.45,
+		"splitChance": 0.16,
+		"warp": 0.028,
+		"tilt": 0.02,
+		"gap": 0.018,
+		"corner": [ 0.25, 0.6 ]
+	},
+	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 }
+}

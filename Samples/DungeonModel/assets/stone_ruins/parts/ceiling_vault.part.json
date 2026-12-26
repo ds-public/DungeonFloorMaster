@@ -1,0 +1,11 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "ceiling_vault",
+	"name": "かまぼこ天井",
+	"memo": "かまぼこ形に丸くなった天井。\n決まった向きがあるので、通路の向きに合わせて回す。",
+	"description": "かまぼこ形の天井",
+	"kind": "ceiling",
+	"materials": { "surface": "ceiling_stone" },
+	"shape": { "generator": "vault" }
+}

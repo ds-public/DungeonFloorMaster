@@ -1,0 +1,14 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "crown_top",
+	"description": "太い木の、上側の葉",
+	"style": "leaf_dark",
+	"size": [ 5, 3.75 ],
+	"pixels": [ 512, 384 ],
+	"paintPixels": [ 1024, 768 ],
+	"pattern": { "kind": "plain" },
+	"seed": 6,
+	"alpha": { "shape": "bush", "clumps": 60, "clump": 0.5, "leaf": 0.13 },
+	"relief": { "height": 0 }
+}

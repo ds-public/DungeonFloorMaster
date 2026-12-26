@@ -1,0 +1,12 @@
+{
+	"type": "dungeonPart",
+	"formatVersion": 1,
+	"id": "tree_round",
+	"name": "丸く茂る木",
+	"memo": "葉が丸く茂った木。",
+	"kind": "object",
+	"description": "丸く茂る木",
+	"assembly": [
+		{ "node": "Tree", "part": "board_round", "position": [ 0, 0, 0 ], "facing": "upright", "sway": { "amount": 0.14, "cycle": 5.5 } }
+	]
+}

@@ -1,0 +1,13 @@
+{
+	"type": "dungeonTexture",
+	"formatVersion": 1,
+	"id": "bough",
+	"description": "頭上に張り出す枝葉",
+	"style": "leaf",
+	"size": [ 5, 2.5 ],
+	"pixels": [ 512, 256 ],
+	"paintPixels": [ 1024, 512 ],
+	"pattern": { "kind": "plain" },
+	"alpha": { "shape": "leaves" },
+	"relief": { "height": 0 }
+}

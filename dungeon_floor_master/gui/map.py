@@ -341,7 +341,7 @@ class MapView(QWidget):
 		if self.session.floor is None:
 			painter.fillRect(self.rect(), QColor(theme.color("ruler")))
 			painter.setPen(QColor(theme.color("scale")))
-			painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "フロアがありません。「表示」の「フロア選択」から追加できます")
+			painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "フロアがありません。右上の「フロア作成」から作れます")
 			return
 		if self.layer is None:
 			self.layer = self._layer()

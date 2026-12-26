@@ -5,6 +5,7 @@
 	"description": "祭壇を中心に、東西の通路が巡る遺跡",
 	"size": [ 20, 17 ],
 	"loop": { "x": false, "y": false },
+	"partSet": "stone_ruins",
 	"slots": {
 		"wall": [
 			"",

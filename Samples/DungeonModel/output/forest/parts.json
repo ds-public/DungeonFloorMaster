@@ -2,7 +2,8 @@
 	"type": "dungeonPartList",
 	"formatVersion": 1,
 	"set": "forest",
-	"description": "森。土手と並木、草の床、木、低木、草、キノコ",
+	"name": "森",
+	"memo": "森。土手と並木、草の床、木、低木、草、キノコ",
 	"cell": { "size": 5.0, "height": 5.0 },
 	"materials": [
 		{

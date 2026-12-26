@@ -146,7 +146,7 @@ def test_csharp_reads_the_same(tmp_path):
 def game(ok, tmp_path):
 	"""2 つのフロアと、書き出し先。"""
 	for name in ("地下1階", "b"):
-		ok("floor", "new", name, "--size", "6,6")
+		ok("floor", "new", name, "--set", "test_set", "--size", "6,6")
 		for kind in ("wall", "floor", "ceiling"):
 			ok("slot", "set", name, kind, 1, f"test_set/{kind}")
 		ok("cell", name, "--rect", "1,1,3,3", "--use", "on")
@@ -167,7 +167,8 @@ def test_deploy(ok, dfm, root, game, snapshot):
 	listing = json.loads(out["DungeonFloorList.json"])
 	assert [f["id"] for f in listing["floors"]] == ["地下1階", "b"]
 	assert listing["files"] == {k: hashlib.sha256(v).hexdigest() for k, v in out.items() if k != "DungeonFloorList.json"}
-	assert out["Floors/floor_001.json"] == (root / "DungeonFloors/Floors/floor_001.floor.json").read_bytes()
+	# ゲーム用の形式には、パーツセットの項目を加えない
+	assert out["Floors/floor_001.json"].decode() == (root / "DungeonFloors/Floors/floor_001.floor.json").read_text(encoding="utf-8").replace('\t"partSet": "test_set",\n', "")
 	assert binary.decode(out["Floors/floor_001.bytes"]).to_json() == json.loads(out["Floors/floor_001.json"])
 	assert snapshot() == before
 	again = ok("deploy", "--to", game)

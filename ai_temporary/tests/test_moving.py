@@ -31,7 +31,7 @@ def make_floor():
 @pytest.fixture
 def made(ok):
 	"""6×6 の部屋。"""
-	ok("floor", "new", "f", "--size", "7,6")
+	ok("floor", "new", "f", "--set", "test_set", "--size", "7,6")
 	for args in (("wall", 1, "test_set/wall"), ("floor", 1, "test_set/floor"), ("ceiling", 1, "test_set/ceiling"), ("prop", 0, "test_set/barrel")):
 		ok("slot", "set", "f", *args)
 	ok("cell", "f", "--rect", "0,0,6,6", "--use", "on")

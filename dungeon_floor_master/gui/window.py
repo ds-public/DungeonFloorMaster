@@ -95,6 +95,7 @@ class MainWindow(QMainWindow):
 		session.selectionChanged.connect(self._show_side)
 		self.board.freed.connect(self._show_side)
 		session.projectChanged.connect(self._title)
+		session.projectChanged.connect(self._name_choice)
 		session.projectChanged.connect(lambda: self.show_display(self.display))
 		session.workChanged.connect(self._lock)
 		session.asked.connect(self._asked)
@@ -206,7 +207,9 @@ class MainWindow(QMainWindow):
 		line = QHBoxLayout()
 		line.setSpacing(4)
 		line.addWidget(self.layouts, 1)
-		for text, dialog in (("フロア選択", self.choosing), ("フロア設定", self.floor_setting), ("プロジェクト設定", self.setting)):
+		self.choose_button = QPushButton("フロア選択", clicked=lambda _: self.choose_floor(), focusPolicy=Qt.FocusPolicy.NoFocus)
+		line.addWidget(self.choose_button)
+		for text, dialog in (("フロア設定", self.floor_setting), ("プロジェクト設定", self.setting)):
 			line.addWidget(QPushButton(text, clicked=lambda _, d=dialog: self.open_dialog(d), focusPolicy=Qt.FocusPolicy.NoFocus))
 		box.addLayout(line)
 		box.addWidget(self.pair, 1)
@@ -474,7 +477,7 @@ class MainWindow(QMainWindow):
 		menu.addSeparator()
 		add(menu, "すべてのグリッドを選ぶ", self.select_all, "Ctrl+A", False)
 		menu = self.menuBar().addMenu("表示")
-		add(menu, "フロア選択…", lambda: self.open_dialog(self.choosing), edits=False)
+		self.choose_action = add(menu, "フロア選択…", self.choose_floor, edits=False)
 		menu.addSeparator()
 		for i, (name, text, tip) in enumerate(LAYOUTS):
 			add(menu, text, lambda name=name: self.show_layout(name), f"Ctrl+{i + 1}", False).setToolTip(tip)
@@ -625,6 +628,24 @@ class MainWindow(QMainWindow):
 		self.dialog.show()
 		self.dialog.raise_()
 
+	def choose_floor(self):
+		"""フロアの一覧を開く。フロアがなければ、代わりに作成の画面を開く。"""
+		if self.session.project.settings["floors"]:
+			self.open_dialog(self.choosing)
+		elif not self.session.locked:
+			self.floors.create()
+
+	def _name_choice(self):
+		"""フロアがない間は、ボタンとメニューを「フロア作成」にする。"""
+		empty = not self.session.project.settings["floors"]
+		text = "フロア作成" if empty else "フロア選択"
+		self.choose_button.setText(text)
+		self.choose_action.setText(text + "…")
+		tips.put(self.choose_button, tips.WINDOW[text])
+		self.choose_action.setToolTip(tips.WINDOW["フロア作成"][0] if empty else tips.WINDOW[text])
+		for w in (self.choose_button, self.choose_action):
+			w.setEnabled(not empty or not self.session.locked)
+
 	def open_dialog(self, dialog):
 		"""フロア選択、フロア設定、プロジェクト設定のどれか。出したまま、地図とプレビューを操作できる。"""
 		dialog.show()
@@ -680,6 +701,8 @@ class MainWindow(QMainWindow):
 			action.setEnabled(not locked)
 		self._title()
 		self.floors.add.setEnabled(not locked)
+		self.floors.gone.setEnabled(not locked and self.session.floor is not None)
+		self._name_choice()
 		self.adjust.setEnabled(not locked)
 		self.history.back.setEnabled(not locked)
 		self.slots.load()

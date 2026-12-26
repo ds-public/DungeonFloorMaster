@@ -34,6 +34,7 @@ def test_new_floor(size):
 def test_full_floor():
 	"""上限まで使ったフロア。"""
 	f = model.Floor("a", 128, 128)
+	f.part_set = "s"
 	for kind, top in model.SLOTS.items():
 		f.slots[kind] = [None] * (kind != "prop") + [{"part": f"s/{kind}{i}"} for i in range(1 if kind != "prop" else 0, top + 1)]
 	f.environments += [{"name": str(i)} for i in range(1, 16)]

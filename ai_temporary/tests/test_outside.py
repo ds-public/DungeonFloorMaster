@@ -20,7 +20,7 @@ F = "森"
 @pytest.fixture
 def wood(ok, root):
 	"""4×4 のうち 2 グリッドだけを使い、床を 3 つ登録したフロア。"""
-	ok("floor", "new", F, "--size", "4,4")
+	ok("floor", "new", F, "--set", "test_set", "--size", "4,4")
 	for i, part in enumerate(("floor", "ceiling", "floor")):
 		ok("slot", "set", F, "floor", i + 1, "test_set/floor")
 	ok("slot", "set", F, "ceiling", 1, "test_set/ceiling")

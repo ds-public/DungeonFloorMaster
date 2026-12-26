@@ -17,7 +17,7 @@ AXES = ("x", "y", "z")		# 壁の置物を回す軸。置物自身の、壁に沿
 # スロットの種類 → 番号の上限
 SLOTS = {"wall": 15, "floor": 15, "ceiling": 15, "pillar": 15, "prop": 254}
 KEYS = ("type", "formatVersion", "id", "description", "size", "loop", "slots", "upperWall", "environments", *GRIDS, "props", "faces")
-OPTIONAL = ("outside", "screen")
+OPTIONAL = ("partSet", "outside", "screen")
 # 縮尺は 0.1 刻みで入力する。親子を解消した値を表せるよう、データにはより細かい値も認める
 # 1 グリッドに置ける置物の最大数の、選べる範囲と既定値。プロジェクトを作るときに決める
 CROWD, CROWD_DEFAULT = (4, 64), 16
@@ -46,6 +46,7 @@ OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 class Floor:
 	"""グリッドの値は grid[ 項目 ][ y ][ x ] に数値で持つ。cells は 1 が使うグリッド。
 
+	part_set は、このフロアで使うパーツセットの名前。まだ決まっていなければ None とする。
 	slots は種類ごとの一覧で、空の番号は None、それ以外は {part, door?, animation?} とする。
 	outside は、使わないグリッドと、フロアの端の外に並べる床の {weights: {番号の文字列: 割合}, seed}。なければ None とする。
 	screen は、画面全体の演出（screen.full の値）。なければ None とする。
@@ -58,7 +59,7 @@ class Floor:
 		self.width, self.height = width, height
 		self.loop = {"x": False, "y": False}
 		self.slots = {k: [] if k == "prop" else [None] for k in SLOTS}
-		self.upper_wall = 0
+		self.upper_wall, self.part_set = 0, None
 		self.outside = self.screen = None
 		self.environments = [environment.base()]
 		self.grid = {k: [bytearray(width) for _ in range(height)] for k in GRIDS}
@@ -102,6 +103,8 @@ class Floor:
 
 	def to_json(self):
 		out = {"type": TYPE, "formatVersion": VERSION, "id": self.id, "description": self.description, "size": [self.width, self.height], "loop": dict(self.loop)}
+		if self.part_set:
+			out["partSet"] = self.part_set
 		out["slots"] = {k: _write_slots(k, v) for k, v in self.slots.items()}
 		out["upperWall"] = self.upper_wall
 		if self.outside:
@@ -206,6 +209,14 @@ def _read(cls, value, issues):
 		start = len(issues)
 		screen.check(value["screen"], issues)
 		floor.screen = screen.full(value["screen"]) if len(issues) == start else None
+	if "partSet" not in value:
+		# 以前の版のフロアには、記録がない
+		from . import partset
+		floor.part_set = None if issues else partset.guess(floor)
+	elif not isinstance(value["partSet"], str) or not re.fullmatch(r"[^/\\\s]{1,64}", value["partSet"]) or value["partSet"] == EFFECT:
+		fields.problem(issues, "partSet", "パーツセットの名前にしてください")
+	else:
+		floor.part_set = value["partSet"]
 	return floor
 
 

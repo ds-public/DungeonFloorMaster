@@ -10,6 +10,7 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from conftest import enter_set  # noqa: E402
 from test_gui import app  # noqa: E402, F401
 
 from dungeon_floor_master.errors import ToolError  # noqa: E402
@@ -67,17 +68,18 @@ def test_name_of_the_file(make):
 	assert about.path(moved).name == "Renamed.dfm.json"
 
 
-def test_every_save_leaves_the_time(make, raw):
+def test_every_save_leaves_the_time(make, raw, parts):
 	root = make("Game", "--name", "森")
+	enter_set(root, parts)
 	age(root)
-	assert raw("--project", root, "floor", "new", "a", "--size", "4,4", "--dry-run")[0] == 0 and about.read(root)["savedAt"] == OLD
-	code, out = raw("--project", root, "floor", "new", "a", "--size", "4,4")
+	assert raw("--project", root, "floor", "new", "a", "--set", "test_set", "--size", "4,4", "--dry-run")[0] == 0 and about.read(root)["savedAt"] == OLD
+	code, out = raw("--project", root, "floor", "new", "a", "--set", "test_set", "--size", "4,4")
 	assert code == 0 and about.read(root)["savedAt"] > OLD and about.read(root)["name"] == "森"
 	assert all(p.startswith(("DungeonFloors.json", "Floors/")) for p in history.scan(projects.Project(root)))
 	# 壊れた管理ファイルは上書きせず、保存全体をやめる
 	about.path(root).write_text("{", encoding="utf-8")
 	before = history.scan(projects.Project(root))
-	code, out = raw("--project", root, "floor", "new", "b", "--size", "4,4")
+	code, out = raw("--project", root, "floor", "new", "b", "--set", "test_set", "--size", "4,4")
 	assert code == 1 and out["errors"][0]["code"] == "json_invalid"
 	assert history.scan(projects.Project(root)) == before and about.path(root).read_text(encoding="utf-8") == "{"
 
@@ -154,7 +156,7 @@ def test_rows_and_rename(make, dialog, monkeypatch):
 	assert start.recent() == [str(two)] and one.is_dir()
 
 
-def test_create_and_browse(make, dialog, parts, tmp_path, monkeypatch):
+def test_create_and_browse(make, dialog, tmp_path, monkeypatch):
 	make("one")
 	box = dialog()
 
@@ -165,9 +167,7 @@ def test_create_and_browse(make, dialog, parts, tmp_path, monkeypatch):
 			assert not opened.accept_button.isEnabled()
 		opened.folder.setText("New_1")
 		opened.memo.setPlainText("--説明")
-		opened.parts.setText(str(tmp_path))
-		assert not opened.accept_button.isEnabled() and not (tmp_path / "New_1").exists()
-		opened.parts.setText(str(parts))
+		assert opened.accept_button.isEnabled() and not hasattr(opened, "parts") and not (tmp_path / "New_1").exists()
 		opened.most.setValue(8)
 		opened.finish()
 		return opened.result()
@@ -176,7 +176,7 @@ def test_create_and_browse(make, dialog, parts, tmp_path, monkeypatch):
 	box.create()
 	made = tmp_path / "New_1"
 	project = projects.Project(made)
-	assert (box.path, project.crowd, project.name, about.read(made)["memo"], len(project.settings["partSets"])) == (str(made), 8, "-新作", "--説明", 1)
+	assert (box.path, project.crowd, project.name, about.read(made)["memo"], len(project.settings["partSets"])) == (str(made), 8, "-新作", "--説明", 0)
 	for file in ("New_1.dfm.json", "DungeonFloors/DungeonFloors.json"):
 		box.path = None
 		monkeypatch.setattr(start.FileDialog, "getOpenFileName", lambda *a, file=file: (str(made / file), ""))

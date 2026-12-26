@@ -14,7 +14,7 @@ from ..cli import main as cli
 from ..errors import ToolError
 from ..files import backup, changes, jsonio, lock, project as projects, view as views, work
 from ..files.project import FLOORS, INDEX, SUFFIX
-from ..floor import cells, compare, family, inspect, model, operations, region, rules
+from ..floor import cells, compare, family, inspect, model, operations, partset, region, rules
 from ..layout.walk import Walker
 
 POLL, CHECK, REMEMBER = 500, 300, 400
@@ -288,6 +288,10 @@ class Session(QObject):
 				self.outsideChanged.emit(changed or set())
 		self.saved.emit()
 
+	def usable(self, name):
+		"""今のフロアで使えるもの（{セット名}/{名前}）か。セットが決まっていなければ、どれも使える。"""
+		return self.floor is None or not self.floor.part_set or name.partition("/")[0] == self.floor.part_set
+
 	#-----------------------------------------------------------
 	# 編集
 
@@ -331,6 +335,7 @@ class Session(QObject):
 		try:
 			work.idle(self.root)
 			results = act(new)
+			partset.guard(self.floor, new)
 			known, found = (inspect.slots(f, self.project.parts) + inspect.families(f, self.project.parts) for f in (self.floor, new))
 			bad = [i for i in found if i["level"] == "error" and i not in known]
 			if bad:

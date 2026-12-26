@@ -5,6 +5,7 @@
 	"description": "昼夜のある、屋外の遺跡の庭。南東に、屋根のある祠がある",
 	"size": [ 18, 18 ],
 	"loop": { "x": false, "y": false },
+	"partSet": "stone_ruins",
 	"slots": {
 		"wall": [
 			"",
@@ -40,7 +41,7 @@
 	},
 	"upperWall": 0,
 	"screen": {
-		"texture": [ "forest/snow" ],
+		"texture": [ "stone_ruins/snow" ],
 		"motion": "snow",
 		"density": 180,
 		"size": [ 0.01, 0.055 ],

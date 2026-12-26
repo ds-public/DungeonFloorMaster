@@ -37,6 +37,7 @@ BARREL, TORCH, MOSS, SPARKS, FIRE = 2, 3, 4, 5, 6
 def floor(monkeypatch):
 	monkeypatch.setattr("test_editing.PARTS", PARTS)
 	f = model.Floor("a", 8, 6)
+	f.part_set = "t"
 	f.slots = {k: [s and dict(s) for s in v] for k, v in SLOTS.items()}
 	f.slots["prop"].append({"part": "t/fire"})
 	do(f, "cell", rect=[0, 0, 8, 6], use=True)

@@ -10,7 +10,7 @@ import types
 from datetime import datetime
 
 import pytest
-from conftest import ROOT, put_set
+from conftest import ROOT, enter_set, put_set, set_file
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
@@ -47,8 +47,9 @@ def template(tmp_path_factory):
 	def ok(*args, at=folder):
 		_, code, _, _, errors, _ = execute([str(a) for a in args], at)
 		assert code == 0, errors
-	ok("project", "new", folder, "--set", put_set(base / "sets/test_set"), at=None)
-	ok("floor", "new", "f", "--size", "12,10")
+	ok("project", "new", folder, at=None)
+	enter_set(folder, put_set(base / "sets"))
+	ok("floor", "new", "f", "--set", "test_set", "--size", "12,10")
 	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("wall", 3, "test_set/arch"), ("wall", 4, "test_set/wall_b"), ("floor", 1, "test_set/floor"), ("floor", 2, "test_set/floor"), ("ceiling", 1, "test_set/ceiling"), ("pillar", 1, "test_set/pillar"), ("prop", 0, "test_set/barrel"), ("prop", 1, "test_set/torch"), ("prop", 2, "test_set/stairs_up")):
 		ok("slot", "set", "f", *args)
 	ok("cell", "f", "--rect", "1,1,6,6", "--use", "on")
@@ -60,7 +61,7 @@ def template(tmp_path_factory):
 @pytest.fixture
 def parts(tmp_path, template):
 	shutil.copytree(template, tmp_path, dirs_exist_ok=True)
-	return tmp_path / "sets/test_set"
+	return tmp_path / "sets/output/test_set"
 
 
 @pytest.fixture
@@ -694,14 +695,14 @@ def test_other_floor_copy(gui, twin):
 	s = gui.session
 	s.select([1, 1, 2, 2])
 	gui.board.copy()
-	s.command("floor", "new", "g", "--size", "8,8")
+	s.command("floor", "new", "g", "--set", "test_set", "--size", "8,8")
 	assert s.open_floor("floor_002")
 	# 「空間選択」のまま別のフロアを開くと、枠が出ていて、すぐに貼り付けられる
 	b = gui.board
 	assert b._target() == [1, 1, 2, 2] and b.paste["source"] is None
 	drag(b, (1.5, 1.5), (3.5, 3.5))
 	b.begin_paste()
-	twin("floor", "new", "g", "--size", "8,8")
+	twin("floor", "new", "g", "--set", "test_set", "--size", "8,8")
 	twin("copy", "f", "--rect", "1,1,2,2", "--to", "3,3", "--to-floor", "g")
 	same(gui, twin)
 	assert s.floor.used(3, 3)
@@ -963,7 +964,7 @@ def test_outside_change_of_another_file(gui, ok):
 	"""画面で変えていないファイルの外での変更は、未保存の変更を残したまま取り込む。"""
 	s = gui.session
 	s.edit(("cell", {"rect": [8, 8, 1, 1], "use": True}))
-	ok("floor", "new", "g", "--size", "4,4")
+	ok("floor", "new", "g", "--set", "test_set", "--size", "4,4")
 	ok("work", "end")
 	QTest.qWait(20)
 	s.poll()
@@ -2625,6 +2626,77 @@ def test_properties_steady(gui):
 		assert gui.pair.sizes()[0] == wide
 
 
+def fill_floor(monkeypatch, name, source, size=None):
+	"""フロア作成の画面の代わりに、入力して決める。"""
+	def fill(box):
+		ready = box.accept_button.isEnabled
+		assert box.windowTitle() == "フロア作成" and not ready() and {b.text() for b in box.findChildren(windows.QPushButton)} == {"選ぶ…", "作成する", "キャンセル"}
+		assert (box.width_.value(), box.height_.value()) == (20, 20)
+		box.name.setText(name)
+		assert not ready() and "パーツセット" in box.notice.text()
+		if box.set.list.findData(source) < 0:
+			monkeypatch.setattr(dialogs.FileDialog, "getOpenFileName", lambda *_: (source, ""))
+			box.set.pick.click()
+		else:
+			box.set.list.setCurrentIndex(box.set.list.findData(source))
+		assert ready() and not box.notice.text()
+		box.name.setText(" ")
+		assert not ready()
+		box.name.setText(name)
+		if size:
+			box.width_.setValue(size[0])
+			box.height_.setValue(size[1])
+		box.accept()
+		return box.result()
+	monkeypatch.setattr(dialogs.NewFloor, "exec", fill)
+
+
+def test_first_floor(gui, monkeypatch, tmp_path):
+	"""フロアがない間は「フロア作成」とし、一覧を出さずに作成の画面を開く。作ると、すぐに空間を作れる。"""
+	s, button = gui.session, gui.choose_button
+	monkeypatch.setattr(panels.QMessageBox, "question", lambda *_: panels.QMessageBox.StandardButton.No)
+	gui.floors.gone.click()
+	assert s.floor.id == "f" and button.text() == "フロア選択"
+	monkeypatch.setattr(panels.QMessageBox, "question", lambda *_: panels.QMessageBox.StandardButton.Yes)
+	gui.floors.gone.click()
+	assert s.floor is None and button.text() == "フロア作成" and gui.choose_action.text() == "フロア作成…" and not gui.floors.gone.isEnabled() and "最初のフロア" in button.toolTip()
+	s.undo()
+	assert s.floor.id == "f" and button.text() == "フロア選択"
+	s.redo()
+	fill_floor(monkeypatch, "-新しい階", str(set_file(put_set(tmp_path / "more", "more", {"walls": [{"part": "wall_b"}]}))))
+	button.click()
+	assert not gui.choosing.isVisible() and s.floor.id == "-新しい階" and s.floor.part_set == "more" and button.text() == "フロア選択"
+	assert s.floor.slot("wall", 1) == {"part": "more/wall_b"} and s.edit(("cell", {"rect": [2, 2, 3, 3], "use": True})) is not None
+
+
+def test_floor_part_set(gui, ok, monkeypatch, tmp_path):
+	"""フロア設定で、パーツセットを変える。候補は、フロアのパーツセットだけにする。"""
+	s, more = gui.session, put_set(tmp_path / "more", "more")
+	ok("floor", "new", "g", "--set", set_file(more), "--size", "4,4")
+	ok("work", "end")
+	s.poll()
+	assert gui.settings.part_set.text() == "test_set"
+	box = dialogs.PartDialog(gui, s, "wall", 1, lambda *_: None)
+	assert box.parts and all(n.startswith("test_set/") for n in box.parts) and all(box.door.itemText(i).startswith("test_set/") for i in range(box.door.count()))
+	# 使っている階段が、新しいセットにない
+	s.edit(("prop add", {"at": [3, 3], "slot": 0, "anchor": "floor"}))
+	value = json.loads((more / "parts.json").read_text(encoding="utf-8"))
+	(more / "parts.json").write_text(json.dumps({**value, "parts": [p for p in value["parts"] if p["id"] != "barrel"]}), encoding="utf-8")
+	def fill(box):
+		box.set.list.setCurrentIndex(box.set.list.findData("more"))
+		box.accept()
+		texts.append(box.notice.text())
+	texts = []
+	monkeypatch.setattr(dialogs.ChangeSet, "exec", fill)
+	gui.settings.change.click()
+	assert "barrel" in texts[0] and s.floor.part_set == "test_set"
+	(more / "parts.json").write_text(json.dumps(value), encoding="utf-8")
+	gui.settings.change.click()
+	assert not texts[1] and s.floor.part_set == gui.settings.part_set.text() == "more" and s.floor.slot("wall", 1) == {"part": "more/wall"}
+	s.undo()
+	assert s.floor.part_set == "test_set"
+
+
 def test_floor_dialog(gui, ok, monkeypatch):
 	"""フロアは、出したまま選べる画面で切り替える。左の領域には、パーツの一覧だけを出す。"""
 	s, box, names = gui.session, gui.choosing, gui.floors.list
@@ -2632,17 +2704,16 @@ def test_floor_dialog(gui, ok, monkeypatch):
 	assert gui.left is gui.slots and gui.floors.window() is box and not box.isVisible()
 	next(w for w in gui.findChildren(windows.QPushButton) if w.text() == "フロア選択").click()
 	assert box.isVisible() and not box.isModal() and {a.text() for a in box.actions()} == {"保存", "元に戻す", "やり直す"}
-	answers = iter(("g", "9,9"))
-	monkeypatch.setattr(panels, "ask", lambda *_: next(answers))
+	fill_floor(monkeypatch, "g", "test_set", (9, 7))
 	gui.floors.add.click()
-	assert s.floor.id == "g" and names.count() == 2 and names.currentItem().text() == "g *" and box.isVisible()
+	assert s.floor.id == "g" and (s.floor.width, s.floor.height, s.floor.part_set) == (9, 7, "test_set") and names.count() == 2 and names.currentItem().text() == "g *" and box.isVisible()
 	names.setCurrentRow(0)
 	assert s.floor.id == "f" and box.isVisible()
 	s.save()
 	# AI の作業中は、切り替えだけができる
 	ok("work", "begin", "直す")
 	s.poll()
-	assert names.isEnabled() and not gui.floors.add.isEnabled() and not any(a.isEnabled() for a in gui.floors._menu().actions() if a.text())
+	assert names.isEnabled() and not gui.floors.add.isEnabled() and not gui.floors.gone.isEnabled() and not any(a.isEnabled() for a in gui.floors._menu().actions() if a.text())
 	names.setCurrentRow(1)
 	assert s.floor.id == "g"
 	ok("work", "end")

@@ -1,0 +1,9 @@
+{
+	"type": "dungeonStyle",
+	"formatVersion": 1,
+	"name": "fallen",
+	"description": "散る葉と花びら",
+	"palette": [
+		{ "color": "#FFFFFF", "weight": 1 }
+	]
+}

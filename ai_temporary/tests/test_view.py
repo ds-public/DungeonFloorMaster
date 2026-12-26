@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 import pytest
-from conftest import catalog
+from conftest import catalog, put_set
 from dungeon_kit import model as models
 from dungeon_kit.render import Renderer
 from PIL import Image
@@ -29,8 +29,8 @@ COLORS = {"wall": "#C04040", "floor": "#40C040", "ceiling": "#4040C0", "pillar":
 @pytest.fixture
 def parts(tmp_path):
 	"""小さなモデルを持つパーツセット。扉は左に開く 1 枚の板。"""
-	folder = tmp_path / "sets" / "test_set"
-	(folder / "Models").mkdir(parents=True)
+	folder = put_set(tmp_path / "sets")
+	(folder / "Models").mkdir()
 	value = catalog()
 	value["parts"].append({**value["parts"][0], "id": "leaf", "kind": "door"})
 	for part in value["parts"]:
@@ -55,7 +55,7 @@ def parts(tmp_path):
 @pytest.fixture
 def made(ok):
 	"""3×5 の部屋。中央の (1,2) の北に扉がある。"""
-	ok("floor", "new", "f", "--size", "4,5")
+	ok("floor", "new", "f", "--set", "test_set", "--size", "4,5")
 	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("floor", 1, "test_set/floor"), ("ceiling", 1, "test_set/ceiling"), ("prop", 0, "test_set/barrel")):
 		ok("slot", "set", "f", *args)
 	ok("cell", "f", "--rect", "0,0,3,5", "--use", "on")

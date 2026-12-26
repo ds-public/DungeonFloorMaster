@@ -2,13 +2,14 @@
 
 import argparse
 import math
+from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget
 
 from ..errors import ToolError
 from ..files import project as projects
-from ..floor import inspect, model, operations
+from ..floor import fields, inspect, model, operations, partset
 from . import theme, tips
 from .fields import Choice, Decimal, Whole
 from .qt_dialogs import FileDialog
@@ -67,6 +68,156 @@ def ask(parent, title, text, value=""):
 
 def ask_folder(parent, title, start=""):
 	return FileDialog.getExistingDirectory(parent, title, str(start)) or None
+
+
+def ask_set(parent, project):
+	"""DungeonModelMaster のパーツセットのファイル。やめたら None。登録済みのものがあれば、そのプロジェクトから探し始める。"""
+	near = [p for p in ((project.data / s["path"]).resolve().parents[1] / "assets" for s in project.settings["partSets"]) if p.is_dir()]
+	return FileDialog.getOpenFileName(parent, "パーツセットを選ぶ", str(near[0] if near else project.root), f"パーツセット (*{projects.SET_FILE})")[0] or None
+
+
+class SetBox(QWidget):
+	"""パーツセットの選択。登録済みのものは一覧から、ほかのものはファイルで選ぶ。"""
+
+	changed = Signal()
+
+	def __init__(self, session, current=None):
+		super().__init__()
+		self.session, self.error, self.note = session, "", ""
+		self.list = Choice(placeholderText="選んでください")
+		for item in session.project.settings["partSets"]:
+			self.list.addItem(item["name"], item["name"])
+		self.list.setCurrentIndex(self.list.findData(current))
+		self.pick = QPushButton("選ぶ…", clicked=self.browse, autoDefault=False)
+		box = QHBoxLayout(self)
+		box.setContentsMargins(0, 0, 0, 0)
+		box.addWidget(self.list, 1)
+		box.addWidget(self.pick)
+		self.list.currentIndexChanged.connect(self._check)
+		self._check()
+
+	def value(self):
+		"""登録済みの名前か、ファイルのパス。選んでいなければ None。"""
+		return self.list.currentData()
+
+	def browse(self):
+		path = ask_set(self, self.session.project)
+		if path is None:
+			return
+		index = self.list.findData(path)
+		if index < 0:
+			self.list.addItem(f"{Path(path).name.removesuffix(projects.SET_FILE)}　{path}", path)
+			index = self.list.count() - 1
+		self.list.setCurrentIndex(index)
+
+	def _check(self):
+		"""選んだものを読み、使えない理由（error）と、足りないパーツ（note）を調べる。登録は、決めたときに行う。"""
+		self.error, self.note = "", ""
+		if self.value():
+			try:
+				trial = projects.Project(self.session.root)
+				trial.pending = dict(self.session.project.pending)
+				found = trial.choose_set(self.value())
+				self.note = "\n".join(partset.lack(partset.lacking(projects.parts_of(found.catalog))))
+			except ToolError as e:
+				self.error = e.message
+		self.changed.emit()
+
+
+class NewFloor(QDialog):
+	"""フロア作成。名前とパーツセットが決まるまで、作成できない。結果は made。"""
+
+	SIZE = 20		# 始めの大きさ
+
+	def __init__(self, parent, session):
+		super().__init__(parent)
+		self.session, self.made = session, None
+		self.setWindowTitle("フロア作成")
+		self.resize(520, 0)
+		self.name = QLineEdit(maxLength=fields.NAME_LIMIT)
+		self.set = SetBox(session)
+		self.width_, self.height_ = (Whole(minimum=model.LOW, maximum=model.HIGH, value=self.SIZE) for _ in range(2))
+		size = QHBoxLayout()
+		for w, stretch in ((self.width_, 0), (QLabel("×"), 0), (self.height_, 0), (QLabel(""), 1)):
+			size.addWidget(w, stretch)
+		self.notice, self.note = (QLabel("", wordWrap=True, textFormat=Qt.TextFormat.PlainText) for _ in range(2))
+		theme.paint(self.notice, "color: {bad};")
+		theme.paint(self.note, "color: {notice};")
+		form = QFormLayout(self)
+		for label, field in (("名前", self.name), ("パーツセット", self.set), ("フロアサイズ（東西×南北）", size)):
+			form.addRow(label, field)
+		form.addRow(self.note)
+		form.addRow(self.notice)
+		box = QDialogButtonBox()
+		self.accept_button = box.addButton("作成する", QDialogButtonBox.ButtonRole.AcceptRole)
+		box.addButton("キャンセル", QDialogButtonBox.ButtonRole.RejectRole)
+		box.accepted.connect(self.accept)
+		box.rejected.connect(self.reject)
+		form.addRow(box)
+		tips.describe(self, tips.NEW_FLOOR, fields=tips.NEW_FLOOR_FIELDS)
+		tips.put(self.set.list, tips.SET_LIST)
+		self.name.textChanged.connect(self.check)
+		self.set.changed.connect(self.check)
+		self.check()
+
+	def problem(self):
+		name = self.name.text().strip()
+		if not name:
+			return "名前を入力してください"
+		try:
+			self.session.project.free_identifier(name)
+		except ToolError as e:
+			return e.message
+		return self.set.error or ("" if self.set.value() else "パーツセットを選んでください")
+
+	def check(self):
+		text = self.problem()
+		self.notice.setText(text)
+		self.note.setText(self.set.note)
+		self.note.setVisible(bool(self.set.note))
+		self.accept_button.setEnabled(not text)
+
+	def accept(self):
+		self.made = self.session.command("floor", "new", f"--set={self.set.value()}", f"--size={self.width_.value()},{self.height_.value()}", "--", self.name.text().strip())
+		if self.made is None:
+			self.notice.setText(self.session.error.message)
+			return
+		super().accept()
+
+
+class ChangeSet(QDialog):
+	"""今のフロアのパーツセットの変更。"""
+
+	def __init__(self, parent, session):
+		super().__init__(parent)
+		self.session = session
+		self.setWindowTitle("パーツセットの変更")
+		self.resize(520, 0)
+		self.set = SetBox(session, session.floor.part_set)
+		self.notice = QLabel("", wordWrap=True, textFormat=Qt.TextFormat.PlainText)
+		theme.paint(self.notice, "color: {bad};")
+		note = QLabel("同じ識別名のパーツに置き換えます。\nフロアで使っているものが、新しいパーツセットにすべてあるときだけ変えられます。", wordWrap=True)
+		theme.paint(note, "color: {weak};")
+		form = QFormLayout(self)
+		form.addRow("パーツセット", self.set)
+		form.addRow(note)
+		form.addRow(self.notice)
+		self.choice = buttons(self)
+		form.addRow(self.choice)
+		tips.describe(self, tips.NEW_FLOOR)
+		tips.put(self.set.list, tips.SET_LIST)
+		self.set.changed.connect(self.check)
+		self.check()
+
+	def check(self):
+		self.notice.setText(self.set.error)
+		self.choice.button(QDialogButtonBox.StandardButton.Ok).setEnabled(bool(self.set.value()) and not self.set.error)
+
+	def accept(self):
+		if self.session.command("floor", "part-set", self.session.name, self.set.value()) is None:
+			self.notice.setText(self.session.error.message)
+			return
+		super().accept()
 
 
 class OperationDialog(QDialog):
@@ -156,7 +307,8 @@ class PartDialog(QDialog):
 		self.list = QListWidget(iconSize=QSize(56, 56), spacing=3, wordWrap=True, horizontalScrollBarPolicy=Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 		self.list.setItemDelegate(theme.Dimmer(self.list))
 		self.parts = {}
-		for head, items in session.project.parts.sets.items():
+		sets = {k: v for k, v in session.project.parts.sets.items() if session.usable(k + "/")}
+		for head, items in sets.items():
 			for p in (items or {}).values():
 				if inspect.KINDS.get(p["kind"]) == kind and (session.tool not in ("prop", "stairs") or (p["kind"] in STAIRS) == (session.tool == "stairs")):
 					self._add(f"{head}/{p['id']}", p, p.get("memo") or p.get("description", ""), icon(p["kind"], f"{head}/{p['id']}"))
@@ -164,7 +316,7 @@ class PartDialog(QDialog):
 			for name, e in session.project.parts.effects.items():
 				self._add(f"{model.EFFECT}/{name}", {"kind": "effect", "name": e["name"]}, e.get("memo"), None)
 		self.door, self.animation = Choice(), Choice()
-		for head, items in session.project.parts.sets.items():
+		for head, items in sets.items():
 			for p in (items or {}).values():
 				if p["kind"] == "door":
 					self.door.addItem(f"{head}/{p['id']}")
@@ -232,7 +384,7 @@ def loops(part):
 
 
 class ProjectDialog(QDialog):
-	"""パーツセットとエフェクトの登録。"""
+	"""パーツセットの場所と、エフェクトの登録。パーツセットは、フロアを作るときに登録される。"""
 
 	def __init__(self, parent, session):
 		super().__init__(parent)
@@ -241,7 +393,7 @@ class ProjectDialog(QDialog):
 		self.resize(640, 460)
 		self.sets, self.effects = QListWidget(), QListWidget()
 		box = QVBoxLayout(self)
-		for title, widget, items in (("パーツセット", self.sets, (("登録…", self._add_set), ("場所の変更…", self._move_set), ("登録の解除", self._remove_set))), ("エフェクト", self.effects, (("登録…", self._add_effect), ("変更…", self._set_effect), ("登録の解除", self._remove_effect)))):
+		for title, widget, items in (("パーツセット", self.sets, (("場所の変更…", self._move_set), ("登録の解除", self._remove_set))), ("エフェクト", self.effects, (("登録…", self._add_effect), ("変更…", self._set_effect), ("登録の解除", self._remove_effect)))):
 			box.addWidget(QLabel(title))
 			box.addWidget(widget)
 			line = QHBoxLayout()
@@ -276,16 +428,11 @@ class ProjectDialog(QDialog):
 	def _current(widget):
 		return widget.currentItem().data(Qt.ItemDataRole.UserRole) if widget.currentItem() else None
 
-	def _add_set(self):
-		folder = ask_folder(self, "parts.json のあるフォルダ", self.session.root)
-		if folder:
-			self.session.command("project", "add-set", folder)
-
 	def _move_set(self):
 		item = self._current(self.sets)
-		folder = item and ask_folder(self, f"{item['name']} の parts.json のあるフォルダ", self.session.root)
-		if folder:
-			self.session.command("project", "set-path", item["name"], folder)
+		path = item and ask_set(self, self.session.project)
+		if path:
+			self.session.command("project", "set-path", item["name"], path)
 
 	def _remove_set(self):
 		if self._current(self.sets):

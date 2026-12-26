@@ -20,7 +20,7 @@ LEAF = {"texture": ["forest/leaf_green"], "motion": "leaf"}
 
 @pytest.fixture
 def yard(ok, root):
-	ok("floor", "new", F, "--size", "4,4")
+	ok("floor", "new", F, "--set", "test_set", "--size", "4,4")
 	return lambda: (lambda p: p.load(p.resolve(F)))(Project(root))
 
 
@@ -34,16 +34,16 @@ def renderer():
 def test_command(ok, dfm, yard):
 	before = yard().to_json()
 	assert "screen" not in before and ok("show", F)["screen"] is None
-	assert dfm("screen", F, "--texture", "a/b")[0] != 0 and dfm("screen", F, "--motion", "leaf")[0] != 0
-	ok("screen", F, "--texture", "a/b,a/c", "--motion", "leaf", "--wind=-0.5", "--density", 40)
+	assert dfm("screen", F, "--texture", "test_set/b")[0] != 0 and dfm("screen", F, "--motion", "leaf")[0] != 0
+	ok("screen", F, "--texture", "test_set/b,test_set/c", "--motion", "leaf", "--wind=-0.5", "--density", 40)
 	value = yard().screen
-	assert value == {**screen.DEFAULTS["leaf"], "texture": ["a/b", "a/c"], "motion": "leaf", "wind": -0.5, "density": 40}
+	assert value == {**screen.DEFAULTS["leaf"], "texture": ["test_set/b", "test_set/c"], "motion": "leaf", "wind": -0.5, "density": 40}
 	assert ok("show", F)["screen"] == value
 	# 動かし方を変えると、数、大きさ、光を合わせ、ほかは保つ
 	ok("screen", F, "--motion", "spore", "--density", 7)
 	snow = yard().screen
 	assert (snow["density"], snow["size"], snow["glow"], snow["wind"]) == (7, screen.DEFAULTS["spore"]["size"], screen.DEFAULTS["spore"]["glow"], -0.5)
-	for args in (("--density", 0), ("--density", 301), ("--size", "0.2,0.1"), ("--size", "0,0.1"), ("--motion", "rain"), ("--color", "red"), ("--texture", "a/b,a/b"), ("--texture", "a"), ("--speed", 6), ("--clear", "--speed", 1)):
+	for args in (("--density", 0), ("--density", 301), ("--size", "0.2,0.1"), ("--size", "0,0.1"), ("--motion", "rain"), ("--color", "red"), ("--texture", "test_set/b,test_set/b"), ("--texture", "a"), ("--speed", 6), ("--clear", "--speed", 1)):
 		assert dfm("screen", F, *args)[0] != 0, args
 	assert yard().screen == snow
 	ok("screen", F, "--clear")
@@ -51,7 +51,7 @@ def test_command(ok, dfm, yard):
 
 
 def test_missing_picture(dfm, ok, yard):
-	ok("screen", F, "--texture", "a/b", "--motion", "leaf")
+	ok("screen", F, "--texture", "test_set/b", "--motion", "leaf")
 	code, out = dfm("check", F)
 	assert code == 3 and "screen_missing" in json.dumps(out, ensure_ascii=False)
 
@@ -234,4 +234,4 @@ def test_samples():
 	"""見本で、3 種類の動きを見られる。"""
 	p = Project(SAMPLE)
 	assert {n: p.load(p.resolve(n)).screen["motion"] for n in ("森", "地上", "地下2階")} == {"森": "leaf", "地上": "snow", "地下2階": "spore"}
-	assert len(p.parts.overlays) == 6 and all(p.parts.textures[n]["name"] and p.parts.textures[n]["memo"] for n in p.parts.overlays)
+	assert len(p.parts.overlays) == 8 and all(p.parts.textures[n]["name"] and p.parts.textures[n]["memo"] for n in p.parts.overlays)

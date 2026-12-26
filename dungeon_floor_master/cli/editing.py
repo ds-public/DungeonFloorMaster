@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..errors import ToolError
 from ..files import STATE, jsonio, view as views
-from ..floor import cells, environment, family, model, operations, region, rules, textmap
+from ..floor import cells, environment, family, model, operations, partset, region, rules, textmap
 from ..layout.stage import FAR, NEAR
 from .manage import done, floor_change
 
@@ -139,9 +139,10 @@ def run_operation(args, project):
 def _copy_between(args, project, values):
 	source, name = project.load(project.resolve(args.floor)), project.resolve(args.to_floor)
 	target = project.load(name)
-	before = family.crowds(target)
+	before, old = family.crowds(target), target.copy()
 	result = region.copy_region(source, target, project.parts, **values)
 	cells.check_crowd(target, before, project.parts)
+	partset.guard(old, target)
 	project.save(name, target)
 	return done(f"{source.id} から {target.id} へコピーしました" + _summary(result), **result)
 

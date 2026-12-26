@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
+from typing import NamedTuple
 
 from dungeon_kit import catalog
 
@@ -17,6 +18,7 @@ FOLDER, INDEX, FLOORS, SUFFIX = "DungeonFloors", "DungeonFloors.json", "Floors",
 CELL = 5
 # プレビューの解像度（縦横比に使う）と、カメラの縦の画角（度）
 PREVIEW, SIZES, ANGLES = {"size": [1920, 1080], "fov": 60}, (16, 16384), (20, 120)
+SET_FILE = ".set.json"		# DungeonModelMaster の、パーツセットのファイル名の終わり
 SET_NAME = re.compile(r"[^/\\\s]{1,64}")
 
 
@@ -118,6 +120,41 @@ def _check_effect(item, at, issues):
 
 def digest(data):
 	return hashlib.sha256(data).hexdigest()
+
+
+class Source(NamedTuple):
+	"""*.set.json で選んだパーツセット。folder は、書き出し済みの parts.json のあるフォルダ。"""
+	name: str
+	folder: Path
+	catalog: dict
+
+
+def find_set(path):
+	"""DungeonModelMaster のプロジェクトの assets/{名前}/{名前}.set.json から、書き出し済みの output/{名前} を探す。"""
+	path = Path(path).resolve()
+	name = path.name.removesuffix(SET_FILE)
+	if not path.name.endswith(SET_FILE) or path.parent.name != name or path.parent.parent.name != "assets":
+		raise ToolError("set_invalid", f"DungeonModelMaster のプロジェクトの assets/{{セット名}}/ にある、{{セット名}}{SET_FILE} を選んでください", str(path))
+	if not path.is_file():
+		raise ToolError("not_found", "パーツセットのファイルが見つかりません", str(path))
+	folder = path.parents[2] / "output" / name
+	if not (folder / "parts.json").is_file():
+		raise ToolError("set_not_exported", f"パーツセット {name} は、まだ書き出されていません。DungeonModelMaster で書き出してから、選び直してください", str(folder))
+	value = read_catalog(folder)
+	if value["set"] != name:
+		raise ToolError("set_invalid", f"書き出されているパーツセットの名前 {value['set']} が、{name} と違います。DungeonModelMaster で書き出し直してください", str(folder))
+	return Source(name, folder, value)
+
+
+def assignment(folder):
+	"""書き出し済みのフォルダから、DungeonModelMaster で決めた初期の割り当て（preview）を探す。なければ空。"""
+	path = folder.resolve()
+	path = path.parent.parent / "assets" / path.name / (path.name + SET_FILE)
+	try:
+		value = jsonio.load(path).get("preview") if path.is_file() else {}
+	except (ToolError, AttributeError):
+		value = {}
+	return value if isinstance(value, dict) else {}
 
 
 class Project:
@@ -289,6 +326,29 @@ class Project:
 			return PurePosixPath(Path(os.path.relpath(folder, self.data)).as_posix()).as_posix()
 		except ValueError as e:
 			raise ToolError("path_invalid", "パーツセットは、プロジェクトと同じドライブに置いてください", str(folder)) from e
+
+	def place(self, name):
+		"""登録済みのパーツセットの、parts.json のあるフォルダ。"""
+		for item in self.settings["partSets"]:
+			if item["name"] == name:
+				return (self.data / item["path"]).resolve()
+		raise ToolError("not_found", f"パーツセット {name} は登録されていません", name)
+
+	def choose_set(self, text):
+		"""登録済みの名前か、*.set.json のパスから、パーツセットを決める。まだなければ登録する。"""
+		if any(s["name"] == text for s in self.settings["partSets"]):
+			folder = self.place(text)
+			return Source(text, folder, read_catalog(folder))
+		if not str(text).endswith(".json"):
+			raise ToolError("not_found", f"パーツセット {text} は登録されていません。{{セット名}}{SET_FILE} のパスを指定してください", str(text))
+		found, settings = find_set(text), self.settings
+		if any(s["name"] == found.name for s in settings["partSets"]):
+			if self.place(found.name) != found.folder.resolve():
+				raise ToolError("set_conflict", f"同じ名前のパーツセット {found.name} が、別の場所で登録されています。「パーツセットとエフェクト」か dfm project set-path で、場所を変えてください", str(self.place(found.name)))
+			return found
+		settings["partSets"].append({"name": found.name, "path": self.relative(found.folder)})
+		self.save_settings(settings)
+		return found
 
 	def catalog(self, item):
 		"""登録済みのパーツセットの parts.json。"""

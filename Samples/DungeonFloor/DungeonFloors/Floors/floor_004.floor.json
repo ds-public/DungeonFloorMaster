@@ -5,6 +5,7 @@
 	"description": "土手と並木に囲まれた森。小道が、木立と草地をつなぐ。外側のグリッドにも木が並ぶ",
 	"size": [ 20, 20 ],
 	"loop": { "x": false, "y": false },
+	"partSet": "forest",
 	"slots": {
 		"wall": [ "", "forest/wall_trees", "forest/wall_bank", "forest/wall_firs" ],
 		"floor": [

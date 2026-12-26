@@ -13,7 +13,7 @@ NAME = "地下1階"
 
 @pytest.fixture
 def floor(ok):
-	ok("floor", "new", NAME, "--size", "20,20")
+	ok("floor", "new", NAME, "--set", "test_set", "--size", "20,20")
 	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("wall", 3, "test_set/arch"), ("wall", 4, "test_set/wall_b"), ("floor", 1, "test_set/floor"), ("floor", 3, "test_set/floor"), ("ceiling", 1, "test_set/ceiling"), ("pillar", 1, "test_set/pillar"), ("prop", 0, "test_set/barrel"), ("prop", 1, "test_set/torch")):
 		ok("slot", "set", NAME, *args)
 	return NAME
@@ -67,7 +67,7 @@ def test_specification_example(ok, dfm, floor, tmp_path):
 
 def test_copy_between_floors(ok, dfm, floor):
 	ok("cell", floor, "--rect", "0,0,2,2", "--use", "on")
-	ok("floor", "new", "b", "--size", "5,5")
+	ok("floor", "new", "b", "--set", "test_set", "--size", "5,5")
 	ok("copy", floor, "--rect", "0,0,2,2", "--to", "1,1", "--to-floor", "b")
 	assert ok("show", "b", "1,1")["west"] == {"slot": 1, "part": "test_set/wall"}
 

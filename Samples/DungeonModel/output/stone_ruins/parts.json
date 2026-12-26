@@ -2,7 +2,8 @@
 	"type": "dungeonPartList",
 	"formatVersion": 1,
 	"set": "stone_ruins",
-	"description": "石の遺跡。緑と黄土色のまだらな石積み",
+	"name": "石の遺跡",
+	"memo": "石の遺跡。緑と黄土色のまだらな石積み",
 	"cell": { "size": 5.0, "height": 5.0 },
 	"materials": [
 		{
@@ -249,6 +250,27 @@
 			"color": "Models/Backdrop/Textures/mountains_color.png",
 			"normal": "Models/Backdrop/Textures/mountains_normal.png",
 			"size": [ 20, 5 ],
+			"alpha": "blend",
+			"variants": []
+		},
+		{
+			"id": "spore",
+			"name": "胞子",
+			"memo": "漂う胞子や、蛍の光。「動かし方」は「胞子」が合う",
+			"color": "Models/Overlay/Textures/spore_color.png",
+			"normal": "Models/Overlay/Textures/spore_normal.png",
+			"size": [ 0.1, 0.1 ],
+			"alpha": "blend",
+			"glow": 1,
+			"variants": []
+		},
+		{
+			"id": "snow",
+			"name": "雪",
+			"memo": "雪の粒。「動かし方」は「雪」が合う",
+			"color": "Models/Overlay/Textures/snow_color.png",
+			"normal": "Models/Overlay/Textures/snow_normal.png",
+			"size": [ 0.1, 0.1 ],
 			"alpha": "blend",
 			"variants": []
 		}
@@ -807,6 +829,7 @@
 		}
 	],
 	"backdrops": [ "forest_line", "mountains" ],
+	"overlays": [ "spore", "snow" ],
 	"files": {
 		"Models/Backdrop/Textures/forest_line_color.png": "23ee7eb0cd3df5987e0f803bd17eca17d9904a50985010a4ee6da96da8c438e5",
 		"Models/Backdrop/Textures/forest_line_normal.png": "d7fae9161af2e352e97b34c6d1c03dbc0f2d28677df19cea785d3570da4588d6",
@@ -878,6 +901,10 @@
 		"Models/Object/Textures/stream_rise_normal.png": "c7252440778b3eeaa28f3fdee8c3d5d48013281cca7cd917c45318fcdb949ec1",
 		"Models/Object/Textures/void_color.png": "5848ad2f0b3b116bbdcef826615d09364970b5124d666ce1abf9ee8b10f9fd36",
 		"Models/Object/Textures/void_normal.png": "75dd10c19da9c854c8a26620fc7ce7e0788684b2f474afda20e0a8ccbcde8629",
+		"Models/Overlay/Textures/snow_color.png": "ad3a42185ed992df60de5714a1269627782e13e13fe4202ef3c37815fa6e9053",
+		"Models/Overlay/Textures/snow_normal.png": "05ab8f18a74566086ff67380d6284bcda971a9a6d5c4529270673d84b999c0bf",
+		"Models/Overlay/Textures/spore_color.png": "de34e5aa5acc3d5f642d8c642df7ae816440c58cc7d573a72f55954abe7d8837",
+		"Models/Overlay/Textures/spore_normal.png": "05ab8f18a74566086ff67380d6284bcda971a9a6d5c4529270673d84b999c0bf",
 		"Models/Particle/Textures/dust_mote_color.png": "34399e03b12edfb883e7f0fa73627330d06255fda119337be102b8eeeb0e14d2",
 		"Models/Particle/Textures/dust_mote_normal.png": "57e65954db64fb1990fbbb744be92983a6b71f9abadb443b2e01e9eb75eafb21",
 		"Models/Particle/Textures/glow_soft_color.png": "c3c156feb8492967dd732882dad5d16718e3c6d6241e714aa5f9d1c4dbf1d66b",

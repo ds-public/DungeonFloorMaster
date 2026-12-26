@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..errors import ToolError
 from ..files import STATE, about, history, lock, project as projects, work
-from ..floor import edit, fields, model
+from ..floor import edit, fields, model, partset
 
 
 def register(b):
@@ -17,18 +17,15 @@ def register(b):
 	p.add_argument("folder")
 	p.add_argument("--name", help="省略時はフォルダの名前")
 	p.add_argument("--memo", default="", help="プロジェクトの説明")
-	p.add_argument("--set", action="append", default=[], metavar="フォルダ", help="parts.json のあるフォルダ。繰り返して指定できる")
 	p.add_argument("--max-props", type=int, default=model.CROWD_DEFAULT, metavar="個数", help="1 グリッドに置ける置物の最大数。{}～{}。作った後は変えられない".format(*model.CROWD))
 	p = b.add("project describe", run_describe, "プロジェクトの名前と説明の変更。履歴には残らない")
 	p.add_argument("--name")
 	p.add_argument("--memo", help="空の文字で消す")
-	p = b.add("project add-set", run_add_set, "パーツセットの登録", True)
-	p.add_argument("path", metavar="フォルダ")
 	p = b.add("project remove-set", run_remove_set, "パーツセットの解除", True)
 	p.add_argument("name")
 	p = b.add("project set-path", run_set_path, "パーツセットの場所の変更", True)
 	p.add_argument("name")
-	p.add_argument("path", metavar="フォルダ")
+	p.add_argument("path", metavar="ファイル", help="移した先の {セット名}.set.json")
 	p = b.add("project preview", run_preview, "プレビューの解像度（縦横比）と、カメラの縦の画角", True)
 	p.add_argument("--size", type=resolution, metavar="幅x高さ", help="想定する画面の解像度")
 	p.add_argument("--fov", type=float, metavar="度", help=f"縦の画角。{projects.ANGLES[0]}～{projects.ANGLES[1]}")
@@ -44,10 +41,14 @@ def register(b):
 	b.group("floor", "フロアの作成と設定")
 	p = b.add("floor new", run_floor_new, "フロアの作成", True)
 	p.add_argument("id")
+	p.add_argument("--set", metavar="パーツセット", help="使うパーツセット。{セット名}.set.json のパスか、登録済みの名前。壁、床、天井、柱の 1 番を自動で埋める")
 	p.add_argument("--size", type=integers(2), metavar="X,Y")
 	group = p.add_mutually_exclusive_group()
-	group.add_argument("--from", dest="source", metavar="フロア", help="中身も含めて複製する")
-	group.add_argument("--slots-from", metavar="フロア", help="スロットだけを写す")
+	group.add_argument("--from", dest="source", metavar="フロア", help="中身も含めて複製する。パーツセットも引き継ぐ")
+	group.add_argument("--slots-from", metavar="フロア", help="スロットだけを写す。パーツセットも引き継ぐ")
+	p = b.add("floor part-set", run_floor_part_set, "パーツセットの変更。同じ識別名のパーツに置き換える。使っているものが新しいセットになければ止める", True)
+	p.add_argument("floor")
+	p.add_argument("set", metavar="パーツセット", help="{セット名}.set.json のパスか、登録済みの名前")
 	p = b.add("floor rename", run_floor_rename, "識別名の変更", True)
 	p.add_argument("floor")
 	p.add_argument("id")
@@ -140,7 +141,9 @@ def floor_change(args, project, action):
 	"""フロアを読み、変えて、下書きにする。action の戻り値を返す。"""
 	name = project.resolve(args.floor)
 	floor = project.load(name)
+	before = floor.copy()
 	result = action(floor)
+	partset.guard(before, floor)
 	project.save(name, floor)
 	return floor, result
 
@@ -154,8 +157,6 @@ def make_project(args):
 
 
 def run_project_new(args, project):
-	for path in args.set:
-		add_set(project, path)
 	warnings = []
 	if not projects.ignored_by_git(project.root):
 		warnings.append({"level": "warning", "code": "state_not_ignored", "message": f"{STATE}/ を .gitignore に加えてください。個人用の作業状態と履歴が入ります", "target": str(project.root)})
@@ -174,21 +175,6 @@ def run_describe(args, project):
 	return done("名前と説明を保存しました", name=project.name, memo=about.read(project.root).get("memo", ""))
 
 
-def add_set(project, path):
-	value = projects.read_catalog(Path(path).resolve())
-	settings = project.settings
-	if any(s["name"] == value["set"] for s in settings["partSets"]):
-		raise ToolError("exists", f"パーツセット {value['set']} は、すでに登録されています")
-	settings["partSets"].append({"name": value["set"], "path": project.relative(path)})
-	project.save_settings(settings)
-	return value["set"]
-
-
-def run_add_set(args, project):
-	name = add_set(project, args.path)
-	return done(f"パーツセット {name} を登録しました", name=name)
-
-
 def _named(items, name, label, key="name"):
 	for item in items:
 		if item[key] == name:
@@ -197,11 +183,11 @@ def _named(items, name, label, key="name"):
 
 
 def _users(project, head):
-	"""スロットで使っているフロアの識別名。"""
+	"""使っているフロアの識別名。head は、エフェクトの名前か、セット名と /。"""
 	out = []
 	for name in project.settings["floors"]:
 		floor = project.load(name)
-		used = [v for items in floor.slots.values() for s in items if s for v in (s["part"], s.get("door", ""))]
+		used = [*(s["part"] for items in floor.slots.values() for s in items if s), *partset.names(floor), f"{floor.part_set}/"]
 		if any(v == head or (head.endswith("/") and v.startswith(head)) for v in used):
 			out.append(floor.id)
 	return out
@@ -221,10 +207,10 @@ def run_remove_set(args, project):
 def run_set_path(args, project):
 	settings = project.settings
 	item = _named(settings["partSets"], args.name, "パーツセット")
-	value = projects.read_catalog(Path(args.path).resolve())
-	if value["set"] != args.name:
-		raise ToolError("value_invalid", f"指定したフォルダのパーツセットは {value['set']} です", args.name)
-	item["path"] = project.relative(args.path)
+	found = projects.find_set(args.path)
+	if found.name != args.name:
+		raise ToolError("value_invalid", f"指定したパーツセットは {found.name} です", args.name)
+	item["path"] = project.relative(found.folder)
 	project.save_settings(settings)
 	return done(f"パーツセット {args.name} の場所を変えました", path=item["path"])
 
@@ -289,24 +275,46 @@ def run_effect_remove(args, project):
 
 def run_floor_new(args, project):
 	project.free_identifier(args.id)
+	missing = []
+	if args.set and (args.source or args.slots_from):
+		raise ToolError("arguments", "--from と --slots-from では、元のフロアのパーツセットを引き継ぎます。--set は指定できません")
 	if args.source:
 		if args.size:
 			raise ToolError("arguments", "--from では大きさも複製します。--size は指定できません")
 		floor = project.load(project.resolve(args.source))
 		floor.id = args.id
 	else:
+		if not args.set and not args.slots_from:
+			raise ToolError("arguments", "--set で、使うパーツセットを指定してください")
 		if not args.size:
 			raise ToolError("arguments", "--size X,Y を指定してください")
 		if not all(model.LOW <= v <= model.HIGH for v in args.size):
 			raise ToolError("value_invalid", f"大きさは {model.LOW}～{model.HIGH} にしてください")
 		floor = model.Floor(args.id, *args.size)
 		if args.slots_from:
-			floor.slots = project.load(project.resolve(args.slots_from)).copy().slots
+			old = project.load(project.resolve(args.slots_from)).copy()
+			floor.slots, floor.part_set = old.slots, old.part_set
+		else:
+			found = project.choose_set(args.set)
+			floor.part_set = found.name
+			missing = partset.fill(floor, projects.parts_of(found.catalog), projects.assignment(found.folder))
 	name, settings = project.new_name(), project.settings
 	project.save(name, floor)
 	settings["floors"].append(name)
 	project.save_settings(settings)
-	return done(f"フロア {args.id} を作りました（{floor.width}×{floor.height}、{name}）", id=args.id, file=name, size=[floor.width, floor.height])
+	return done(f"フロア {args.id} を作りました（{floor.width}×{floor.height}、{name}）", _lacks(floor, missing), id=args.id, file=name, size=[floor.width, floor.height], partSet=floor.part_set, missing=missing)
+
+
+def _lacks(floor, missing):
+	return [{"level": "warning", "code": "set_incomplete", "message": f"パーツセット {floor.part_set} に{text}", "target": floor.id} for text in partset.lack(missing)]
+
+
+def run_floor_part_set(args, project):
+	name = project.resolve(args.floor)
+	floor, found = project.load(name), project.choose_set(args.set)
+	emptied, missing = partset.replace(floor, found.name, projects.parts_of(found.catalog), {m["id"] for m in found.catalog["materials"]}, projects.assignment(found.folder))
+	project.save(name, floor)
+	return done(f"{floor.id} のパーツセットを {found.name} に変えました" + (f"。使っていないスロット {'、'.join(emptied)} は、同じ識別名のパーツがないため、空にしました" if emptied else ""), _lacks(floor, missing), partSet=found.name, emptied=emptied, missing=missing)
 
 
 def run_floor_rename(args, project):

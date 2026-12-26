@@ -1,5 +1,6 @@
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from dungeon_floor_master.cli.main import main  # noqa: E402
+from dungeon_floor_master.files import STATE, project as projects  # noqa: E402
 
 BOX = {"min": [-2.5, 0, 0], "max": [2.5, 5, 0.3]}
 # 種類ごとの範囲。モデルがないときに代わりに置かれる箱に合わせる
@@ -29,10 +31,26 @@ def catalog(name="test_set", size=5.0):
 	return {"type": "dungeonPartList", "formatVersion": 1, "set": name, "description": "", "cell": {"size": size, "height": 5.0}, "materials": [], "parts": parts, "files": {}}
 
 
-def put_set(folder, **options):
-	folder.mkdir(parents=True, exist_ok=True)
-	(folder / "parts.json").write_text(json.dumps(catalog(**options)), encoding="utf-8")
+def put_set(base, name="test_set", preview=None, **options):
+	"""base を DungeonModelMaster のプロジェクトとし、書き出し済みのセットを置く。parts.json のあるフォルダを返す。"""
+	folder = base / "output" / name
+	for path, value in ((folder / "parts.json", catalog(name, **options)), (set_file(folder), {"type": "dungeonSet", "formatVersion": 1, "id": name, **({"preview": preview} if preview else {})})):
+		path.parent.mkdir(parents=True, exist_ok=True)
+		path.write_text(json.dumps(value), encoding="utf-8")
 	return folder
+
+
+def enter_set(root, folder):
+	"""フロアを作らずに、パーツセットを登録しておく。始めから登録してあったものとし、履歴には残さない。"""
+	project = projects.Project(root)
+	project.choose_set(str(set_file(folder)))
+	project.commit()
+	shutil.rmtree(root / STATE / "history", ignore_errors=True)
+
+
+def set_file(folder):
+	"""書き出し済みのフォルダに対応する、*.set.json。"""
+	return folder.parents[1] / "assets" / folder.name / f"{folder.name}.set.json"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -51,7 +69,7 @@ def isolated_system(tmp_path_factory, monkeypatch):
 
 @pytest.fixture
 def parts(tmp_path):
-	return put_set(tmp_path / "sets" / "test_set")
+	return put_set(tmp_path / "sets")
 
 
 @pytest.fixture
@@ -66,8 +84,9 @@ def raw(capsys):
 @pytest.fixture
 def root(tmp_path, parts, raw):
 	folder = tmp_path / "game"
-	code, out = raw("project", "new", folder, "--set", parts)
+	code, out = raw("project", "new", folder)
 	assert code == 0, out
+	enter_set(folder, parts)
 	return folder
 
 

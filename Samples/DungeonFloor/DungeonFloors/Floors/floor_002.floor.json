@@ -5,6 +5,7 @@
 	"description": "穴の部屋と、一方通行の抜け道がある遺跡の奥",
 	"size": [ 20, 17 ],
 	"loop": { "x": false, "y": false },
+	"partSet": "stone_ruins",
 	"slots": {
 		"wall": [
 			"",
@@ -42,7 +43,7 @@
 	},
 	"upperWall": 6,
 	"screen": {
-		"texture": [ "forest/spore" ],
+		"texture": [ "stone_ruins/spore" ],
 		"motion": "spore",
 		"density": 50,
 		"size": [ 0.03, 0.12 ],

@@ -172,7 +172,7 @@ class Describe(QDialog):
 
 
 class NewProject(Describe):
-	"""プロジェクト名、フォルダ名、置物の最大数、パーツセットを決めて作る。"""
+	"""プロジェクト名、フォルダ名、置物の最大数を決めて作る。パーツセットは、フロアを作るときに選ぶ。"""
 
 	title, accept_text, notes = "新規にプロジェクトを作成する", "プロジェクト作成", tips.NEW_FIELDS
 
@@ -188,23 +188,11 @@ class NewProject(Describe):
 		count = QHBoxLayout()
 		count.addWidget(self.most)
 		count.addWidget(note, 1)
-		self.parts = QLineEdit(placeholderText="省略できます。parts.json のあるフォルダ")
-		pick = QPushButton("選ぶ…", autoDefault=False)
-		pick.clicked.connect(self.pick)
-		line = QHBoxLayout()
-		line.addWidget(self.parts, 1)
-		line.addWidget(pick)
 		self.target = QLabel(wordWrap=True, textFormat=Qt.TextFormat.PlainText)
 		for label, widget in (("プロジェクトフォルダ名", self.folder), ("説明", self.memo),
-							("置物の最大数（1 グリッド）", count), ("パーツセット", line), ("作成先", self.target)):
+							("置物の最大数（1 グリッド）", count), ("作成先", self.target)):
 			self.layout_.addRow(label, widget)
 		self.folder.textChanged.connect(self.check)
-		self.parts.textChanged.connect(self.check)
-
-	def pick(self):
-		folder = FileDialog.getExistingDirectory(self, "使うパーツセット（parts.json のあるフォルダ）", self.parts.text())
-		if folder:
-			self.parts.setText(str(Path(folder)))
 
 	def problem(self):
 		if text := super().problem():
@@ -218,9 +206,6 @@ class NewProject(Describe):
 			path = self.place / folder
 			if path.exists() and (not path.is_dir() or any(p.name != STATE for p in path.iterdir())):
 				return "同じ名前のフォルダかファイルがあります。別の名前にしてください"
-			if parts := self.parts.text().strip():
-				projects.read_catalog(Path(parts).resolve())
-				projects.Project(path).relative(parts)
 		except ERRORS as error:
 			return message(error)
 		return ""
@@ -231,9 +216,9 @@ class NewProject(Describe):
 
 	def finish(self):
 		from ..cli import main as cli
-		values, path, parts = self.values(), self.place / self.folder.text(), self.parts.text().strip()
+		values, path = self.values(), self.place / self.folder.text()
 		given = ["project", "new", str(path), "--name=" + values["name"], "--memo=" + values["memo"], "--max-props", str(self.most.value())]
-		errors = cli.execute([*given, *(["--set", parts] if parts else [])], None, "human")[4]
+		errors = cli.execute(given, None, "human")[4]
 		if errors:
 			self.notice.setText(f"プロジェクトを作れません\n{errors[0]['message']}")
 			return

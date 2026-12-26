@@ -110,10 +110,11 @@ AI がマップを読み書きするための形式とする（Q25）。`dfm map
 
 | コマンド | 内容 |
 | --- | --- |
-| `project new <フォルダ> --set <パス> [--name 名前] [--memo 説明] [--max-props 16]` | プロジェクトの作成。パーツセットの場所を指定する（P03）。`--max-props` は 1 グリッドに置ける置物の最大数（4～64）で、作った後は変えられない |
+| `project new <フォルダ> [--name 名前] [--memo 説明] [--max-props 16]` | プロジェクトの作成。パーツセットは、フロアを作るときに指定する。`--max-props` は 1 グリッドに置ける置物の最大数（4～64）で、作った後は変えられない |
 | `project describe --name 名前 --memo 説明` | プロジェクトの名前と説明の変更。片方だけでもよい。直ちに保存し、履歴には残さない |
-| `project add-set`、`remove-set`、`set-path` | パーツセットの登録、解除、場所の変更 |
-| `floor new <識別名> --size X,Y` | フロアの作成。`--from` で複製し、`--slots-from` でスロットだけを写す |
+| `project remove-set <名前>`、`set-path <名前> <ファイル>` | パーツセットの登録の解除、場所の変更。登録は、フロアを作るときに自動で行う |
+| `floor new <識別名> --set <パーツセット> --size X,Y` | フロアの作成。`--set` には、`{セット名}.set.json` のパス（P03）か、登録済みの名前を書く。壁、床、天井、柱の 1 番を自動で埋め、セットに壁か床がなければ `set_incomplete` で知らせる。`--from` で複製し、`--slots-from` でスロットだけを写す。どちらも、元のフロアのパーツセットを引き継ぐ |
+| `floor part-set <フロア> <パーツセット>` | パーツセットの変更。同じ識別名のパーツに置き換える。使っているものが新しいセットになければ、`set_lacks` で止める |
 | `floor rename`、`delete`、`move` | 識別名の変更、削除、一覧の中での移動 |
 | `floor resize <フロア> --size X,Y` | 東と北の端を広げる、または縮める。縮めて内容が失われる場合は一覧を返し、`--force` がなければ止める（Q22） |
 | `floor set <フロア> loop.x=true …` | `loop`、`upperWall`、説明の変更 |
@@ -155,7 +156,7 @@ AI がマップを読み書きするための形式とする（Q25）。`dfm map
 
 ```text
 dfm work begin "地下1階の雛形を作成中"
-dfm floor new 地下1階 --size 20,20
+dfm floor new 地下1階 --set …/assets/stone_ruins/stone_ruins.set.json --size 20,20
 dfm slot set 地下1階 wall 1 stone_ruins/wall_plain
 dfm slot set 地下1階 wall 2 stone_ruins/wall_door --door stone_ruins/door_double
 dfm slot set 地下1階 floor 1 stone_ruins/floor
@@ -200,6 +201,7 @@ dfm work end
 | エラー | `prop_limit` | 親子を計算し終えた位置か縮尺が、上限を超えている |
 | エラー | `props_over` | 1 グリッドの置物が、最大数を超えている。ファイルを直接書いたときにだけ起こる |
 | エラー | `floor_id_duplicate` | 識別名の重複 |
+| 警告 | `set_mixed` | フロアのパーツセットではないものを使っている |
 | 警告 | `set_missing`、`part_missing` | パーツセットかパーツが見つからない |
 | 警告 | `animation_missing`、`animation_not_loop` | 指定した名前がない、またはループしない |
 | 警告 | `mount_missing` | 親のパーツに、指定した取り付け位置がない。親の原点に置く |

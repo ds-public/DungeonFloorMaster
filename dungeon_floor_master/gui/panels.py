@@ -15,7 +15,7 @@ from ..preview import plan, thumbs
 from ..preview.library import Library
 from . import theme, tips
 from .fields import Choice, Decimal, Whole
-from .dialogs import FACES, KINDS, PLACES, PartDialog, ask, buttons, loops
+from .dialogs import FACES, KINDS, PLACES, ChangeSet, NewFloor, PartDialog, ask, buttons, loops
 from .qt_dialogs import ColorDialog
 from .session import CARRY, NONE, STAIRS, SWAPS
 
@@ -174,10 +174,11 @@ class FloorList(QWidget):
 		self.list.currentItemChanged.connect(lambda item: item and item.data(ROLE) != session.name and session.open_floor(item.data(ROLE)))
 		self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
 		self.list.customContextMenuRequested.connect(lambda p: self._menu().exec(self.list.mapToGlobal(p)))
-		self.add = QPushButton("追加…", clicked=self.create)
+		self.add = QPushButton("作成…", clicked=self.create)
 		self.more = QPushButton("操作", clicked=lambda: self._menu().exec(self.more.mapToGlobal(self.more.rect().bottomLeft())))
+		self.gone = QPushButton("削除…", clicked=self.delete)
 		line = QHBoxLayout()
-		for w in (self.add, self.more):
+		for w in (self.add, self.more, self.gone):
 			line.addWidget(w)
 		box = QVBoxLayout(self)
 		box.setContentsMargins(6, 6, 6, 6)
@@ -189,6 +190,7 @@ class FloorList(QWidget):
 
 	def load(self, *_):
 		session = self.session
+		self.gone.setEnabled(session.floor is not None and not session.locked)
 		with quiet(self.list):
 			self.list.clear()
 			for name in session.project.settings["floors"]:
@@ -223,10 +225,10 @@ class FloorList(QWidget):
 			self.session.open_floor(data["file"])
 
 	def create(self):
-		name = ask(self, "フロアの追加", "名前")
-		size = name and self._size()
-		if size:
-			self._open(self.session.command("floor", "new", name, "--size", size))
+		"""一覧を開かずに呼ぶこともあるため、親は、見えている画面にする。"""
+		dialog = NewFloor(self if self.isVisible() else self.window().parent(), self.session)
+		if dialog.exec():
+			self._open(dialog.made)
 
 	def _from(self, option):
 		name = ask(self, "フロアの追加", "新しいフロアの名前")
@@ -1036,7 +1038,7 @@ class ZonePanel(QWidget):
 			field = number(*limit, .1 if limit[1] <= 20 else 1, 2, lambda v: self._set(path, plain(v)))
 			show, parts = field.setValue, [field]
 		elif kind == "layers":
-			field = LayerList(lambda: list(self.session.project.parts.textures or ()), lambda v: self._set(path, v))
+			field = LayerList(lambda: [n for n in self.session.project.parts.textures or () if self.session.usable(n)], lambda v: self._set(path, v))
 			show, parts = field.show_layers, [field]
 		else:
 			parts = [number(*limit, .1, 2, lambda _: self._set(path, [plain(w.value()) for w in parts])) for _ in range(3)]
@@ -1176,7 +1178,7 @@ class ScreenBox(QGroupBox):
 	def _names(self):
 		"""選べる絵。使っているものは、見つからなくても並べる。"""
 		value = self.session.floor.screen
-		return list(dict.fromkeys([*(value["texture"] if value else ()), *self.session.project.parts.overlays]))
+		return list(dict.fromkeys([*(value["texture"] if value else ()), *filter(self.session.usable, self.session.project.parts.overlays)]))
 
 	def _switch(self, on):
 		self.timer.stop()
@@ -1186,7 +1188,7 @@ class ScreenBox(QGroupBox):
 		elif self._names():
 			self.session.edit(("screen", {"texture": self._names()[:1], "motion": "leaf"}))
 		else:
-			self.session.notice.emit("画面に降らせる絵が、登録したパーツセットにありません")
+			self.session.notice.emit("画面に降らせる絵が、このフロアのパーツセットにありません")
 		self.load()
 
 	def _pick(self, _):
@@ -1236,7 +1238,7 @@ class ScreenBox(QGroupBox):
 
 
 class FloorPanel(QWidget):
-	"""フロアの大きさ、つながり、上の段の壁、説明。"""
+	"""フロアのパーツセット、大きさ、つながり、上の段の壁、説明。"""
 
 	def __init__(self, session):
 		super().__init__()
@@ -1257,7 +1259,12 @@ class FloorPanel(QWidget):
 		size = QHBoxLayout()
 		for w, stretch in ((self.width_, 1), (QLabel("×"), 0), (self.height_, 1), (QPushButton("変える", clicked=self.resize_floor), 0)):
 			size.addWidget(w, stretch)
+		self.part_set, self.change = QLabel(""), QPushButton("変更…", clicked=lambda: ChangeSet(self, self.session).exec())
+		used = QHBoxLayout()
+		used.addWidget(self.part_set, 1)
+		used.addWidget(self.change)
 		form = QFormLayout(self)
+		form.addRow("パーツセット", used)
 		form.addRow("大きさ", size)
 		for box in self.loops.values():
 			form.addRow(box)
@@ -1310,6 +1317,7 @@ class FloorPanel(QWidget):
 		if floor is None:
 			return
 		with quiet(self.width_, self.height_, *self.loops.values(), self.upper, self.outside, self.seed, self.description):
+			self.part_set.setText(floor.part_set or "（なし）")
 			self.width_.setValue(floor.width)
 			self.height_.setValue(floor.height)
 			for k, box in self.loops.items():

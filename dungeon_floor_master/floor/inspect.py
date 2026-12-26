@@ -58,6 +58,9 @@ def slots(floor, parts):
 		for name in floor.screen["texture"] if floor.screen else ():
 			if name not in parts.textures:
 				out.append(_issue("warning", "screen_missing", f"画面に降らせる絵 {name} が見つかりません", floor))
+	from . import partset
+	for name in partset.foreign(floor):
+		out.append(_issue("warning", "set_mixed", f"{name} は、フロアのパーツセット {floor.part_set} のものではありません", floor))
 	return out
 
 

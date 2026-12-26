@@ -55,7 +55,7 @@ def run_list(args, project):
 	for name in settings["floors"]:
 		try:
 			f = project.load(name)
-			floors.append({"id": f.id, "file": name, "size": [f.width, f.height], "description": f.description})
+			floors.append({"id": f.id, "file": name, "size": [f.width, f.height], "partSet": f.part_set, "description": f.description})
 		except ToolError as e:
 			floors.append({"id": None, "file": name, "error": e.code})
 			warnings.append({"level": "warning", **e.to_json()})
@@ -67,7 +67,7 @@ def run_list(args, project):
 	name, memo = project.name, about.read(project.root).get("memo", "")
 	data = {"project": name, "memo": memo, "folder": str(project.root), "floors": floors, "partSets": sets, "effects": settings["effects"], "maxPropsPerCell": project.crowd, "preview": project.preview}
 	lines = [f"プロジェクト: {name}", *(f"　{line}" for line in memo.splitlines())]
-	lines += [f"フロア\t{f['id'] or '（読めません）'}\t{f['file']}" + (f"\t{f['size'][0]}×{f['size'][1]}" if f["id"] else "") for f in floors]
+	lines += [f"フロア\t{f['id'] or '（読めません）'}\t{f['file']}" + (f"\t{f['size'][0]}×{f['size'][1]}\t{f['partSet'] or 'パーツセットなし'}" if f["id"] else "") for f in floors]
 	lines += [f"パーツセット\t{s['name']}\t{'読めません' if s['parts'] is None else str(s['parts']) + ' パーツ'}\t{s['path']}" for s in sets]
 	lines += [f"エフェクト\t{e['id']}\t{e['name']}\t{e.get('memo', '')}" for e in settings["effects"]]
 	lines.append(f"1 グリッドの置物の最大数\t{project.crowd}")
@@ -104,6 +104,7 @@ def run_show(args, project):
 	else:
 		value = floor.to_json()
 		data = {k: value[k] for k in ("id", "description", "size", "loop", "slots", "upperWall", "environments")}
+		data["partSet"] = floor.part_set
 		data["outside"], data["screen"] = value.get("outside"), value.get("screen")
 		data["file"] = name
 		data["counts"] = {"cells": sum(map(sum, floor.grid["cells"])), "props": len(floor.props), "faces": len(floor.faces)}

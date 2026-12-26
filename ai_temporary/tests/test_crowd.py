@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from conftest import enter_set
 from dungeon_floor_master.floor import model
 
 
@@ -15,10 +16,11 @@ def settings(root):
 def small(tmp_path, parts, raw):
 	"""最大数が 4 のプロジェクト。1,1 に 4 個ある。"""
 	folder = tmp_path / "small"
-	assert raw("project", "new", folder, "--set", parts, "--max-props", 4)[0] == 0
+	assert raw("project", "new", folder, "--max-props", 4)[0] == 0
+	enter_set(folder, parts)
 	def run(*args):
 		return raw("--project", folder, *args)
-	for args in (("floor", "new", "B1F", "--size", "6,6"), *[("slot", "set", "B1F", k, 1, f"test_set/{k}") for k in ("wall", "floor", "ceiling")], ("cell", "B1F", "--rect", "0,0,6,6", "--use", "on"), ("slot", "set", "B1F", "prop", 0, "test_set/barrel"), *[("prop", "add", "B1F", "1,1", "--slot", 0)] * 4):
+	for args in (("floor", "new", "B1F", "--set", "test_set", "--size", "6,6"), *[("slot", "set", "B1F", k, 1, f"test_set/{k}") for k in ("wall", "floor", "ceiling")], ("cell", "B1F", "--rect", "0,0,6,6", "--use", "on"), ("slot", "set", "B1F", "prop", 0, "test_set/barrel"), *[("prop", "add", "B1F", "1,1", "--slot", 0)] * 4):
 		code, out = run(*args)
 		assert code == 0, out
 	run.root = folder

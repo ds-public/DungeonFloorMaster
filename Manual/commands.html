@@ -42,14 +42,14 @@
 			</ul>
 			<h2 id="steps">作業の手順</h2>
 			<p>ツールのフォルダで上から実行すると、階段、扉、松明のある小さなフロアができます。</p>
-			<p><strong>1. プロジェクトを作り、使うパーツを調べる。</strong></p>
-			<pre id="try-1"><code>.\dfm.bat project new ..\MyDungeon --set Samples\DungeonModel\output\stone_ruins
+			<p><strong>1. プロジェクトと、パーツセットを決めたフロアを作り、使えるパーツを調べる。</strong> 壁、床、天井、柱の 1 番は、自動で登録されます。</p>
+			<pre id="try-1"><code>.\dfm.bat project new ..\MyDungeon
+.\dfm.bat --project ..\MyDungeon floor new 地下1階 --set Samples\DungeonModel\assets\stone_ruins\stone_ruins.set.json --size 9,8
 .\dfm.bat --project ..\MyDungeon parts</code></pre>
-			<p><strong>2. 作業の開始を知らせ、フロアを作って、スロットにパーツを登録する。</strong> 続く手順でも <code>--project</code> を省けるよう、プロジェクトのフォルダへ移ります。<code>$dfm</code> には、ツールの場所を入れます。</p>
+			<p><strong>2. 作業の開始を知らせ、スロットにパーツを登録する。</strong> 続く手順でも <code>--project</code> を省けるよう、プロジェクトのフォルダへ移ります。<code>$dfm</code> には、ツールの場所を入れます。</p>
 			<pre id="try-2"><code>$dfm = Resolve-Path .\dfm.bat
 cd ..\MyDungeon
 &amp; $dfm work begin &quot;地下1階の雛形を作成中&quot;
-&amp; $dfm floor new 地下1階 --size 9,8
 &amp; $dfm slot set 地下1階 wall 1 stone_ruins/wall_brick
 &amp; $dfm slot set 地下1階 wall 2 stone_ruins/wall_door --door stone_ruins/door_double
 &amp; $dfm slot set 地下1階 wall 3 stone_ruins/opening_arch
@@ -123,11 +123,12 @@ cd ..\MyDungeon
 						<tr><th>変更する</th><th>役割</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><code>project new / add-set / remove-set / set-path</code></td><td>プロジェクトの作成、パーツセットの登録、解除、場所の変更。作るときの <code>--max-props</code> で、1 グリッドに置ける置物の最大数（4～64、省略時は 16）を決める</td></tr>
+						<tr><td><code>project new / remove-set / set-path</code></td><td>プロジェクトの作成、パーツセットの登録の解除、場所の変更。パーツセットは、フロアを作ると登録される。作るときの <code>--max-props</code> で、1 グリッドに置ける置物の最大数（4～64、省略時は 16）を決める</td></tr>
 						<tr><td><code>project describe --name 名前 --memo 説明</code></td><td>プロジェクトの名前と説明の変更。片方だけでもよい</td></tr>
 						<tr><td><code>project preview --size 1920x1080 --fov 60</code></td><td>プレビューの解像度（縦横比）と、カメラの縦の画角。片方だけでもよい</td></tr>
 						<tr><td><code>project effect add / set / remove</code></td><td>ゲーム側で表示するエフェクトの登録。<code>--name</code> で表示する名前、<code>--memo</code> で説明を付ける</td></tr>
-						<tr><td><code>floor new / rename / delete / move / resize / set</code></td><td>フロアの作成、改名、削除、並べ替え、大きさと設定の変更</td></tr>
+						<tr><td><code>floor new / rename / delete / move / resize / set</code></td><td>フロアの作成、改名、削除、並べ替え、大きさと設定の変更。作るときの <code>--set</code> で、使うパーツセット（<code>セット名.set.json</code> か、登録済みの名前）を 1 つ決める</td></tr>
+						<tr><td><code>floor part-set</code></td><td>フロアのパーツセットの変更。同じ識別名のパーツに置き換える。使っているものが新しいセットになければ止まる</td></tr>
 						<tr><td><code>slot set / clear / swap</code></td><td>スロットの登録、空にする、番号の入れ替え</td></tr>
 						<tr><td><code>draw</code></td><td>文字の地図の取り込み</td></tr>
 						<tr><td><code>cell</code></td><td>使うグリッドの切り替え。周りの壁も置く</td></tr>

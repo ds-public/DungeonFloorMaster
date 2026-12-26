@@ -12,6 +12,7 @@ def floors(old, new):
 	out = []
 	for key in ("id", "description", "size", "loop", "upperWall"):
 		_add(out, key, old[key], new[key])
+	_add(out, "partSet", old.get("partSet"), new.get("partSet"))
 	_add(out, "outside", old.get("outside"), new.get("outside"))
 	_add(out, "screen", old.get("screen"), new.get("screen"))
 	for kind in model.SLOTS:

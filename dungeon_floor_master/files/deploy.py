@@ -17,8 +17,9 @@ _FILE = re.compile(FOLDER + r"/[A-Za-z0-9_-]{1,64}\.(json|bytes)")
 
 
 def flattened(floor, parts):
-	"""置物の親子を解消し、番号を除いたフロア。"""
+	"""置物の親子を解消し、番号を除いたフロア。パーツセットの名前はスロットにもあるため、ゲーム用の形式には加えない。"""
 	out = floor.copy()
+	out.part_set = None
 	out.props = rules.View(floor, parts).flat
 	return out
 

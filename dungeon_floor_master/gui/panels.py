@@ -1,10 +1,10 @@
-"""左右の領域（フロアの一覧、スロットの一覧、選択中の内容）と、フロア設定、プロジェクト設定（環境、履歴）の中身。"""
+"""左右の領域（フロアの一覧、スロットの一覧、選択中の内容）と、フロア設定（フロア、環境）、プロジェクト設定の「履歴」の中身。"""
 
 import os
 
 from dungeon_kit import daytime
 from dungeon_kit.render import Renderer
-from PySide6.QtCore import QMimeData, QPoint, QPointF, QSize, Qt, QTimer
+from PySide6.QtCore import QMimeData, QPoint, QPointF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QDrag, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
@@ -272,9 +272,17 @@ def swap_image(ratio):
 
 
 class PartList(QListWidget):
-	"""パーツの一覧。プレビューへドラッグして、置物は置き、ほかは同じ種類のパーツと差し替える。"""
+	"""パーツの一覧。プレビューへドラッグして、置物は置き、ほかは同じ種類のパーツと差し替える。一覧の中でドラッグすると、番号を入れ替える。"""
+
+	exchanged = Signal(int, int)		# ドラッグした番号と、落とした所の番号
 
 	tool = ""		# 今の道具
+
+	def __init__(self, **options):
+		super().__init__(**options)
+		self.over = None		# 落とすと番号が入れ替わる項目
+		self.setAcceptDrops(True)
+		self.viewport().setAcceptDrops(True)
 
 	def mimeData(self, items):
 		"""別に起動した画面へは落とせないよう、このプログラムの番号も入れる。途中で道具が変わったときのため、道具も入れる。"""
@@ -294,7 +302,68 @@ class PartList(QListWidget):
 			drag.setHotSpot(QPoint(-42, -30) if self.tool in SWAPS else QPoint(-18, -18))
 		if self.tool in SWAPS:
 			drag.setDragCursor(swap_image(self.devicePixelRatioF()), Qt.DropAction.CopyAction)
-		drag.exec(Qt.DropAction.CopyAction)
+		# 一覧の中では「移動」とし、プレビューに「置く」置物でも、入れ替えのマウスポインターを出す
+		drag.setDragCursor(swap_image(self.devicePixelRatioF()), Qt.DropAction.MoveAction)
+		drag.exec(Qt.DropAction.CopyAction | Qt.DropAction.MoveAction, Qt.DropAction.CopyAction)
+
+	def _movable(self, number):
+		"""番号を入れ替えられるか。「なし」を表す項目は入れ替えない。"""
+		return number != NONE and (number > 0 or self.tool in ("prop", "stairs", "zone"))
+
+	def _carried(self, event):
+		"""この一覧からドラッグしてきた、入れ替えられるパーツの番号。なければ None。"""
+		data = bytes(event.mimeData().data(CARRY)).decode().split()
+		if len(data) != 3 or data[:2] != [str(os.getpid()), self.tool] or not self.dragEnabled() or not self._movable(int(data[2])):
+			return None
+		return int(data[2])
+
+	def _exchange(self, event):
+		"""(ドラッグしている番号, 落とす所の項目)。入れ替えられない所では None。"""
+		number, item = self._carried(event), self.itemAt(event.position().toPoint())
+		return None if number is None or item is None or item.data(ROLE) == number or not self._movable(item.data(ROLE)) else (number, item)
+
+	def _point(self, item):
+		if item is not self.over:
+			self.over = item
+			self.viewport().update()
+
+	def _answer(self, event, taken):
+		event.setDropAction(Qt.DropAction.MoveAction)
+		event.setAccepted(taken)
+
+	def dragEnterEvent(self, event):
+		# 入れ替えられない項目の上から始まっても、続きの動きを受け取る
+		self._answer(event, self._carried(event) is not None)
+
+	def dragMoveEvent(self, event):
+		super().dragMoveEvent(event)		# 端に近づけたときの自動スクロール
+		found = self._exchange(event)
+		self._point(found and found[1])
+		self._answer(event, found is not None)
+
+	def dragLeaveEvent(self, event):
+		super().dragLeaveEvent(event)
+		self._point(None)
+
+	def dropEvent(self, event):
+		self.stopAutoScroll()
+		found = self._exchange(event)
+		self._point(None)
+		self._answer(event, found is not None)
+		if found:
+			self.exchanged.emit(found[0], found[1].data(ROLE))
+
+	def paintEvent(self, event):
+		super().paintEvent(event)
+		if self.over is not None:
+			painter = QPainter(self.viewport())
+			painter.setPen(QPen(QColor("#FFB000"), 2))
+			painter.drawRect(self.visualItemRect(self.over).adjusted(1, 1, -1, -1))
+			painter.end()
+
+	def clear(self):
+		self.over = None
+		super().clear()
 
 
 def list_item(number, text, icon, memo=""):
@@ -360,6 +429,7 @@ class SlotList(QWidget):
 		self.list.itemDoubleClicked.connect(lambda item: self.kind() != "zone" and item.data(ROLE) not in (None, NONE) and self.assign(item.data(ROLE)))
 		self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
 		self.list.customContextMenuRequested.connect(self._menu)
+		self.list.exchanged.connect(self.exchange)
 		self.add = QPushButton("登録…", clicked=self.assign_next)
 		self.hint = QLabel("", wordWrap=True)
 		theme.paint(self.hint, "color: {weak};")
@@ -463,6 +533,12 @@ class SlotList(QWidget):
 		text = ask(self, "番号の入れ替え", f"{number} 番と入れ替える番号")
 		if text and text.isdigit():
 			self.session.edit(("slot swap", {"kind": self.kind(), "a": number, "b": int(text)}))
+
+	def exchange(self, number, to):
+		"""一覧の中でのドラッグで、番号を入れ替える。選択は、ドラッグしたパーツに付いていく。"""
+		kind = self.kind()
+		if self.session.edit(("environment swap", {"a": number, "b": to}) if kind == "zone" else ("slot swap", {"kind": kind, "a": number, "b": to})) is not None:
+			self.session.choose(None, to)
 
 
 class SelectionPanel(QWidget):
@@ -1317,7 +1393,7 @@ class FloorPanel(QWidget):
 		if floor is None:
 			return
 		with quiet(self.width_, self.height_, *self.loops.values(), self.upper, self.outside, self.seed, self.description):
-			self.part_set.setText(floor.part_set or "（なし）")
+			self.part_set.setText(self.session.project.parts.set_label(floor.part_set) if floor.part_set else "（なし）")
 			self.width_.setValue(floor.width)
 			self.height_.setValue(floor.height)
 			for k, box in self.loops.items():

@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
-from dungeon_kit import catalog
+from dungeon_kit import catalog, daytime
 
 from ..errors import ToolError
 from ..floor import fields, inspect, model
@@ -344,7 +344,7 @@ class Project:
 		found, settings = find_set(text), self.settings
 		if any(s["name"] == found.name for s in settings["partSets"]):
 			if self.place(found.name) != found.folder.resolve():
-				raise ToolError("set_conflict", f"同じ名前のパーツセット {found.name} が、別の場所で登録されています。「パーツセットとエフェクト」か dfm project set-path で、場所を変えてください", str(self.place(found.name)))
+				raise ToolError("set_conflict", f"同じ名前のパーツセット {found.name} が、別の場所で登録されています。「プロジェクト設定」の「パーツセット」か dfm project set-path で、場所を変えてください", str(self.place(found.name)))
 			return found
 		settings["partSets"].append({"name": found.name, "path": self.relative(found.folder)})
 		self.save_settings(settings)
@@ -358,18 +358,18 @@ class Project:
 	def parts(self):
 		"""検査に使うパーツの情報。読めないセットは None にする。"""
 		if self._parts is None:
-			sets, textures, overlays, settings = {}, {}, [], self.settings
+			sets, labels, textures, overlays, settings = {}, {}, {}, [], self.settings
 			for item in settings["partSets"]:
 				try:
 					found = self.catalog(item)
-					sets[item["name"]] = parts_of(found)
+					sets[item["name"]], labels[item["name"]] = parts_of(found), set_label(found, item["name"])
 					# 背景向けの絵を先に並べる
 					materials = {m["id"]: m for m in found["materials"]}
 					overlays += [f"{item['name']}/{n}" for n in found.get("overlays", ())]
 					textures.update({f"{item['name']}/{n}": materials[n] for n in (*found.get("backdrops", ()), *materials)})
 				except ToolError:
 					sets[item["name"]] = None
-			self._parts = inspect.Parts(sets, {e["id"]: e for e in settings["effects"]}, textures, overlays, self.crowd)
+			self._parts = inspect.Parts(sets, {e["id"]: e for e in settings["effects"]}, textures, overlays, self.crowd, daytime.PRESETS, labels)
 		return self._parts
 
 
@@ -379,6 +379,12 @@ def parts_of(catalog):
 	for p in catalog.get("particles", ()):
 		out[p["id"]] = {**p, "kind": "particle", "animations": [{"name": b["name"], "loop": True} for b in p["behaviors"]], "idle": p["behaviors"][0]["name"]}
 	return out
+
+
+def set_label(catalog, name):
+	"""パーツセットの表示用の名前。付けていなければ、識別子（name）を使う。"""
+	found = catalog.get("name")
+	return found.strip() if isinstance(found, str) and found.strip() else name
 
 
 def read_catalog(folder):

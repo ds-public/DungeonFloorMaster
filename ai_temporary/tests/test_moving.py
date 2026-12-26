@@ -608,7 +608,7 @@ view._hit = hit
 session.undo(), session.undo()
 drags = []
 class Drag(QDrag):
-	def exec(self, action):
+	def exec(self, *actions):
 		drags.append(not self.dragCursor(C).isNull())
 real, panels.QDrag = panels.QDrag, Drag
 for kind in ("wall", "prop", "zone"):

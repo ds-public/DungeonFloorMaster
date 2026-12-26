@@ -242,6 +242,30 @@ def compact(values):
 	return out
 
 
+def exchange(values, a, b, presets):
+	"""a 番と b 番を入れ替えた一覧。0 番はほかの番号の元になるため、0 番が替わるときは、どの環境の見た目も変わらないように書き直す。presets は、時間帯ごとの決まった値。"""
+	if 0 not in (a, b):
+		values = list(values)
+		values[a], values[b] = values[b], values[a]
+		return values
+	full = [{**resolve(values, i), **{k: zone[k] for k in ("id", "name", "memo") if zone.get(k)}} for i, zone in enumerate(fill(values))]
+	full[a], full[b] = full[b], full[a]
+	for zone in full[1:]:
+		# 新しい 0 番が時間帯ごとに変えている項目は、書かなければ引き継いでしまう。変えていない環境には、今の値を書く
+		for time, groups in full[0]["times"].items():
+			for group, items in groups.items():
+				own = zone["times"].setdefault(time, {}).setdefault(group, {})
+				for k in items:
+					own.setdefault(k, _shown(zone, presets[time], group, k))
+	return compact(full)
+
+
+def _shown(zone, preset, group, key):
+	"""時間帯ごとの値を変えていない項目が、その時間帯に示す値。zone は resolve の値。"""
+	value = preset.get(group, {}).get(key, zone[group][key])
+	return "backdrop" if (group, key, value) == ("sky", "kind", "dark") else copy.deepcopy(value)
+
+
 def textures(zone):
 	"""背景に使う絵の名前。zone は resolve の値。"""
 	found = [v["texture"] for own in (zone, *zone["times"].values()) for v in own.get("sky", {}).get("layers", ())]

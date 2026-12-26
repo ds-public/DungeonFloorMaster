@@ -117,6 +117,16 @@ def filer():
 	return {"win32": "エクスプローラー", "darwin": "Finder"}.get(sys.platform, "ファイルマネージャー")
 
 
+def problem(name, memo):
+	"""名前と説明に使えない理由。なければ空。"""
+	if not name.strip():
+		return "プロジェクト名を入力してください"
+	issues = []
+	if not fields.name(name.strip(), "name", issues):
+		return issues[0]["message"]
+	return f"説明を {about.MEMO_LIMIT} 文字以内にしてください（現在 {len(memo)} 文字）" if len(memo) > about.MEMO_LIMIT else ""
+
+
 class Describe(QDialog):
 	"""プロジェクトの名前と説明。"""
 
@@ -151,13 +161,7 @@ class Describe(QDialog):
 		self.layout_.addRow("説明", self.memo)
 
 	def problem(self):
-		if not self.name.text().strip():
-			return "プロジェクト名を入力してください"
-		issues = []
-		if not fields.name(self.name.text().strip(), "name", issues):
-			return issues[0]["message"]
-		length = len(self.memo.toPlainText())
-		return f"説明を {about.MEMO_LIMIT} 文字以内にしてください（現在 {length} 文字）" if length > about.MEMO_LIMIT else ""
+		return problem(self.name.text(), self.memo.toPlainText())
 
 	def check(self):
 		text = self.problem()

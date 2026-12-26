@@ -12,7 +12,7 @@ from ..files import project as projects
 from ..floor import model, operations
 from ..layout.stage import FAR, NEAR
 from . import placement, start, theme, tips
-from .dialogs import FACES, ControlDialog, IssueDialog, OperationDialog, PreviewDialog, ProjectDialog, FloorDialog, SettingDialog, ask_folder
+from .dialogs import FACES, ControlDialog, IssueDialog, OperationDialog, PreviewDialog, FloorDialog, SettingDialog, ask_folder
 from .fields import Choice
 from .help import AboutDialog
 from .map import NORMAL, RULER, MapFrame, MapView
@@ -20,6 +20,7 @@ from .panels import TIMES, FloorList, FloorPanel, HistoryPanel, Icons, Selection
 from .preview import PreviewView
 from .placement import LEFT, MIDDLE, RIGHT
 from .session import BACKUPS, SPACES
+from .setting import AboutPanel, EffectPanel, SetPanel
 from .stage import Flow, Stage
 from .tips import Tips
 
@@ -62,10 +63,12 @@ class MainWindow(QMainWindow):
 		self.selection, self.zones, self.settings, self.history = SelectionPanel(session, self.board, self.icons), ZonePanel(session), FloorPanel(session), HistoryPanel(session)
 		self.left, self.right = self.slots, scroll(self.selection)
 		self.choosing = FloorDialog(self, self.floors)
-		self.tabs = QTabWidget()
-		for page, text in ((scroll(self.zones), "環境"), (self.history, "履歴")):
-			self.tabs.addTab(page, text)
-		self.setting, self.floor_setting = SettingDialog(self, "プロジェクト設定", self.tabs), SettingDialog(self, "フロア設定", scroll(self.settings))
+		# フロアが持つ情報は「フロア設定」に、全フロアに関わるものは「プロジェクト設定」に置く
+		self.about, self.sets, self.effects = AboutPanel(session), SetPanel(session), EffectPanel(session)
+		self.floor_tabs, self.tabs = QTabWidget(), QTabWidget()
+		for tabs, page, text in ((self.floor_tabs, scroll(self.settings), "フロア"), (self.floor_tabs, scroll(self.zones), "環境"), (self.tabs, self.about, "基本"), (self.tabs, self.sets, "パーツセット"), (self.tabs, self.effects, "エフェクト"), (self.tabs, self.history, "履歴")):
+			tabs.addTab(page, text)
+		self.setting, self.floor_setting = SettingDialog(self, "プロジェクト設定", self.tabs), SettingDialog(self, "フロア設定", self.floor_tabs)
 		self.split = QSplitter()
 		for w in (self.left, self._middle(), self.right):
 			self.split.addWidget(w)
@@ -96,6 +99,7 @@ class MainWindow(QMainWindow):
 		self.board.freed.connect(self._show_side)
 		session.projectChanged.connect(self._title)
 		session.projectChanged.connect(self._name_choice)
+		self.about.described.connect(self._title)
 		session.projectChanged.connect(lambda: self.show_display(self.display))
 		session.workChanged.connect(self._lock)
 		session.asked.connect(self._asked)
@@ -125,6 +129,7 @@ class MainWindow(QMainWindow):
 		for action in self.tools.values():
 			tips.watch(self.toolbar.widgetForAction(action))
 		tips.describe_tabs(self.layouts, [f"{tip}（Ctrl+{i + 1}）" for i, (_, _, tip) in enumerate(LAYOUTS)])
+		tips.describe_tabs(self.floor_tabs.tabBar(), tips.FLOOR_PAGES)
 		tips.describe_tabs(self.tabs.tabBar(), tips.PAGES)
 		for split, text in ((self.split, tips.BORDER), (self.pair, tips.BORDER)):
 			for i in range(1, split.count()):
@@ -451,7 +456,7 @@ class MainWindow(QMainWindow):
 		menu = self.menuBar().addMenu("ファイル")
 		add(menu, "プロジェクトを開く…", self.open_project, edits=False)
 		menu.addSeparator()
-		self.keep = add(menu, "保存", self.save, "Ctrl+S")
+		self.keep = add(menu, "プロジェクトを保存", self.save, "Ctrl+S")
 		shared = [self.keep]
 		menu.addSeparator()
 		sub, group = menu.addMenu("バックアップ間隔"), QActionGroup(self)
@@ -462,7 +467,6 @@ class MainWindow(QMainWindow):
 			action.setChecked(minutes == self.session.minutes)
 			group.addAction(action)
 		menu.addSeparator()
-		add(menu, "パーツセットとエフェクト…", lambda: ProjectDialog(self, self.session).exec())
 		add(menu, "ゲーム用に書き出す…", self.deploy, edits=False)
 		menu.addSeparator()
 		add(menu, "閉じる", self.close, edits=False)
@@ -541,6 +545,7 @@ class MainWindow(QMainWindow):
 			name = self.session.root.name		# 管理ファイルが壊れていても、編集は続けられる
 		self.setWindowTitle(" - ".join([*([floor.id] if floor else []), name + ("（未保存の変更あり）" if dirty else ""), "DungeonFloorMaster"]))
 		self.keep.setEnabled(dirty and not self.session.locked)
+		self.about.load()
 
 	def _describe(self):
 		session = self.session

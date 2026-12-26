@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSettings, Qt  # noqa: E402
-from PySide6.QtGui import QKeyEvent, QMouseEvent, QWheelEvent  # noqa: E402
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QKeyEvent, QMouseEvent, QWheelEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QInputDialog, QLabel, QMessageBox, QScrollBar  # noqa: E402
 
@@ -26,9 +26,9 @@ from dungeon_floor_master.floor import model, operations  # noqa: E402
 from dungeon_floor_master.errors import ToolError  # noqa: E402
 from dungeon_floor_master import __version__  # noqa: E402
 from dungeon_floor_master.gui import help as helps  # noqa: E402
-from dungeon_floor_master.gui import dialogs, panels, placement, theme, tips, window as windows  # noqa: E402
+from dungeon_floor_master.gui import dialogs, panels, placement, setting, theme, tips, window as windows  # noqa: E402
 from dungeon_floor_master.gui.__main__ import chosen  # noqa: E402
-from dungeon_floor_master.gui.session import Session  # noqa: E402
+from dungeon_floor_master.gui.session import CARRY, Session  # noqa: E402
 from dungeon_floor_master.layout import arrange  # noqa: E402
 
 LEFT, MIDDLE, RIGHT = Qt.MouseButton.LeftButton, Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton
@@ -349,7 +349,57 @@ def test_effect_names(gui):
 	assert item.text() == "5　漂う霧" and item.toolTip() == "ゲーム側で表示する"
 	box = dialogs.PartDialog(gui, s, "prop", 5, lambda *_: None)
 	assert box.list.currentItem().text() == "effect/mist\n漂う霧\nゲーム側で表示する"
-	assert dialogs.ProjectDialog(gui, s).effects.item(0).text() == "mist　漂う霧　1×1×1 m　ゲーム側で表示する"
+	gui.open_dialog(gui.setting)
+	gui.tabs.setCurrentWidget(gui.effects)
+	assert gui.effects.list.item(0).text() == "mist　漂う霧　1×1×1 m\nゲーム側で表示する"
+
+
+def test_project_settings(gui, ok, monkeypatch, tmp_path):
+	"""プロジェクト設定で、名前と説明、パーツセットの場所、エフェクトを変える。"""
+	s, about, sets, effects = gui.session, gui.about, gui.sets, gui.effects
+	assert not [a for a in gui.menuBar().actions()[0].menu().actions() if "エフェクト" in a.text()]
+	gui.open_dialog(gui.setting)
+	# 名前と説明は、直ちに保存し、未保存の変更にも履歴にも含めない
+	assert about.isVisible() and about.name.text() == s.project.name and not about.apply.isEnabled() and about.most.text().startswith(str(s.project.crowd))
+	about.name.setText(" ")
+	assert not about.apply.isEnabled() and about.notice.text()
+	about.name.setText("森の迷宮")
+	about.memo.setPlainText("体験版")
+	s.projectChanged.emit()
+	assert about.name.text() == "森の迷宮" and about.apply.isEnabled() and not about.notice.text()
+	steps = len(s.steps)
+	about.apply.click()
+	assert s.project.name == "森の迷宮" and "森の迷宮" in gui.windowTitle() and not about.apply.isEnabled() and not s.dirty and len(s.steps) == steps
+	# パーツセット。使っている間は解除できない
+	gui.tabs.setCurrentWidget(sets)
+	assert [sets.list.item(i).text().split("\n")[0] for i in range(sets.list.count())] == ["test_set"] and not any(b.isEnabled() for b in sets.buttons.values())
+	sets.list.setCurrentRow(0)
+	sets.buttons["登録の解除"].click()
+	assert sets.error.text() and sets.list.count() == 1 and sets.current()["name"] == "test_set"
+	moved = put_set(tmp_path / "moved")
+	monkeypatch.setattr(dialogs.FileDialog, "getOpenFileName", lambda *_: (str(set_file(moved)), ""))
+	sets.buttons["場所の変更…"].click()
+	assert not sets.error.text() and "moved" in sets.current()["path"] and s.dirty
+	s.undo()
+	assert "moved" not in sets.current()["path"]
+	# エフェクト
+	gui.tabs.setCurrentWidget(effects)
+	assert effects.buttons["登録…"].isEnabled() and not effects.buttons["変更…"].isEnabled()
+	answers = iter(("mist", "霧", "漂う", "1,2,1", "濃い霧", "", "2,2,2"))
+	monkeypatch.setattr(setting, "ask", lambda *_: next(answers))
+	effects.buttons["登録…"].click()
+	assert effects.list.item(0).text() == "mist　霧　1×2×1 m\n漂う"
+	effects.list.setCurrentRow(0)
+	effects.buttons["変更…"].click()
+	assert effects.list.item(0).text() == "mist　濃い霧　2×2×2 m" and effects.current()["id"] == "mist"
+	effects.buttons["登録の解除"].click()
+	assert effects.list.count() == 0 and not effects.buttons["変更…"].isEnabled()
+	# AI の作業中は、変えられない
+	s.save()
+	ok("work", "begin", "作業")
+	s.poll()
+	assert s.locked and not effects.buttons["登録…"].isEnabled() and not about.name.isEnabled()
+	assert tips.missing(gui.setting) == []
 
 
 def test_attach(family):
@@ -879,7 +929,7 @@ def test_everything_is_available(gui):
 	"""コマンドで変えられるものは、すべて画面からも変えられる（T01）。"""
 	menus = {a.data() for m in gui.menuBar().actions() for a in m.menu().actions()}
 	assert set(operations.OPERATIONS) <= menus
-	source = "".join((ROOT / "dungeon_floor_master/gui" / f"{n}.py").read_text(encoding="utf-8") for n in ("window", "panels", "dialogs", "map", "start"))
+	source = "".join((ROOT / "dungeon_floor_master/gui" / f"{n}.py").read_text(encoding="utf-8") for n in ("window", "panels", "dialogs", "setting", "map", "start"))
 	for name, command in build().commands.items():
 		if not command["writes"] or name in operations.OPERATIONS or name == "apply":
 			continue
@@ -1313,7 +1363,7 @@ def test_narrow_side(gui, made):
 	gui.session.choose("select")
 	gui.session.select([2, 2, 1, 1], "floor")
 	assert 0 < gui.split.sizes()[2] <= 290
-	for area in (gui.right, gui.tabs.widget(0), gui.floor_setting.layout().itemAt(0).widget()):
+	for area in (gui.right, gui.floor_tabs.widget(0), gui.floor_tabs.widget(1)):
 		assert area.widget().minimumSizeHint().width() <= area.minimumWidth() <= 285
 	old = {"type": "dungeonFloorWindow", "formatVersion": 1, "x": 0, "y": 0, "width": 1600, "height": 900, "maximized": False, "split": [230, 900, 462], "look": {"halves": [450, 450]}}
 	placement.path(made).write_text(json.dumps(old), encoding="utf-8")
@@ -1829,6 +1879,65 @@ def test_aim_from_map(gui):
 	drag(b, (5.7, 5.7), (5.4, 5.6))
 	assert s.floor.props[0]["offset"] != [1, 0, 1] and (s.pitch, p.look) == (0, 0)
 	p.scene = None
+
+
+def test_exchange(gui):
+	"""一覧の中でドラッグすると、同じ種類のパーツの番号を入れ替える。"""
+	s, box = gui.session, gui.slots.list
+	s.choose("wall", 1)
+
+	def row(number):
+		return next(box.item(i) for i in range(box.count()) if box.item(i).data(panels.ROLE) == number)
+
+	def carry(a, b, tool=None, drop=True):
+		"""a を b へドラッグする。落とせるかを返す。"""
+		data = box.mimeData([row(a)])
+		if tool:
+			data.setData(CARRY, f"{os.getpid()} {tool} {a}".encode())
+		box.scrollToItem(row(b))
+		at = QPointF(box.visualItemRect(row(b)).center())
+		both, keys = Qt.DropAction.CopyAction | Qt.DropAction.MoveAction, (Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+		QApplication.sendEvent(box.viewport(), QDragEnterEvent(at.toPoint(), both, data, *keys))
+		move = QDragMoveEvent(at.toPoint(), both, data, *keys)
+		QApplication.sendEvent(box.viewport(), move)
+		assert (box.over is row(b)) == move.isAccepted()
+		box.viewport().grab()
+		if not drop:
+			QApplication.sendEvent(box.viewport(), QDragLeaveEvent())
+		elif move.isAccepted():
+			assert move.dropAction() == Qt.DropAction.MoveAction
+			QApplication.sendEvent(box.viewport(), QDropEvent(at, both, data, *keys))
+		assert box.over is None or not move.isAccepted()
+		return move.isAccepted()
+
+	numbers = [box.item(i).data(panels.ROLE) for i in range(box.count())]
+	a, b = numbers[1], numbers[2]
+	before, faces, steps = [dict(e) if e else e for e in s.floor.slots["wall"]], [bytes(r) for r in s.floor.grid["north"]], len(s.steps)
+	assert carry(a, b)
+	s.flush()
+	assert s.floor.slot("wall", b) == before[a] and s.floor.slot("wall", a) == before[b] and len(s.steps) == steps + 1
+	# マップの番号も直り、選択は、ドラッグしたパーツに付いていく
+	assert [bytes(r) for r in s.floor.grid["north"]] == [r.translate(bytes({a: b, b: a}.get(i, i) for i in range(256))) for r in faces]
+	assert s.numbers["wall"] == b and box.currentItem().data(panels.ROLE) == b
+	s.undo()
+	assert s.floor.slot("wall", a) == before[a]
+	# 自分自身、0 番、途中で変わった道具では、入れ替えない。外へ出ると、印を消す
+	steps = s.at
+	assert not carry(a, a) and not carry(a, 0) and not carry(0, a) and not carry(a, b, "floor") and carry(a, b, drop=False)
+	assert s.at == steps and box.over is None
+	s.choose("zone", 0)
+	s.edit(("environment add", {"id": "other", "items": {"fog.end": 9}}))
+	# 環境は、基本の 0 番も入れ替えられる
+	ids, last = [z["id"] for z in s.floor.environments], len(s.floor.environments) - 1
+	cells = [(x, y) for y in range(s.floor.height) for x in range(s.floor.width) if s.floor.used(x, y) and s.floor.grid["zone"][y][x] == 0]
+	assert last and carry(0, last) and [z["id"] for z in s.floor.environments] == [ids[last], *ids[1:last], ids[0]]
+	assert s.floor.environments[0]["fog"]["end"] == 9 and cells and all(s.floor.grid["zone"][y][x] == last for x, y in cells) and s.numbers["zone"] == last
+	# 置物は 0 番も入れ替えられる
+	s.choose("prop")
+	numbers = [box.item(i).data(panels.ROLE) for i in range(box.count())]
+	a, b = numbers[:2]
+	entries = s.floor.slot("prop", a), s.floor.slot("prop", b)
+	assert carry(a, b) and (s.floor.slot("prop", b), s.floor.slot("prop", a)) == entries
 
 
 def test_swap(gui, twin):
@@ -2697,13 +2806,37 @@ def test_floor_part_set(gui, ok, monkeypatch, tmp_path):
 	assert s.floor.part_set == "test_set"
 
 
+def test_set_names(gui, monkeypatch, tmp_path):
+	"""パーツセットは、表示用の名前で示す。名前がないか空なら、識別子で示す。"""
+	s, label = gui.session, gui.settings.part_set
+	file = s.project.place("test_set") / "parts.json"
+	value = json.loads(file.read_text(encoding="utf-8"))
+	for name, text in (("石の遺跡", "石の遺跡"), ("", "test_set"), ("  ", "test_set"), (None, "test_set")):
+		file.write_text(json.dumps({**value, **({} if name is None else {"name": name})}), encoding="utf-8")
+		s.poll()
+		s.project._parts = None
+		s.projectChanged.emit()
+		gui.settings.load()
+		assert label.text() == text
+		box = dialogs.ChangeSet(gui, s).set
+		assert box.list.currentText() == text and box.value() == "test_set" and box.list.itemData(0, Qt.ItemDataRole.ToolTipRole).startswith("test_set\n")
+	# ファイルで選んだものも、名前で示す
+	more = put_set(tmp_path / "more", "more")
+	found = json.loads((more / "parts.json").read_text(encoding="utf-8"))
+	(more / "parts.json").write_text(json.dumps({**found, "name": "森"}), encoding="utf-8")
+	path = str(set_file(more))
+	monkeypatch.setattr(dialogs.FileDialog, "getOpenFileName", lambda *_: (path, ""))
+	box.browse()
+	assert box.list.currentText() == f"森　{path}" and box.value() == path and not box.error
+
+
 def test_floor_dialog(gui, ok, monkeypatch):
 	"""フロアは、出したまま選べる画面で切り替える。左の領域には、パーツの一覧だけを出す。"""
 	s, box, names = gui.session, gui.choosing, gui.floors.list
 	s.choose("wall")
 	assert gui.left is gui.slots and gui.floors.window() is box and not box.isVisible()
 	next(w for w in gui.findChildren(windows.QPushButton) if w.text() == "フロア選択").click()
-	assert box.isVisible() and not box.isModal() and {a.text() for a in box.actions()} == {"保存", "元に戻す", "やり直す"}
+	assert box.isVisible() and not box.isModal() and {a.text() for a in box.actions()} == {"プロジェクトを保存", "元に戻す", "やり直す"}
 	fill_floor(monkeypatch, "g", "test_set", (9, 7))
 	gui.floors.add.click()
 	assert s.floor.id == "g" and (s.floor.width, s.floor.height, s.floor.part_set) == (9, 7, "test_set") and names.count() == 2 and names.currentItem().text() == "g *" and box.isVisible()
@@ -2752,7 +2885,7 @@ def test_zone_names(gui, twin, monkeypatch):
 
 
 def test_settings_dialog(gui, monkeypatch):
-	"""フロア設定とプロジェクト設定（環境、履歴）は、出したまま編集できる画面に出す。入力欄の Enter でボタンは押されず、Ctrl+Z も効く。"""
+	"""フロア設定（フロア、環境）とプロジェクト設定（基本、パーツセット、エフェクト、履歴）は、出したまま編集できる画面に出す。入力欄の Enter でボタンは押されず、Ctrl+Z も効く。"""
 	s, box = gui.session, gui.floor_setting
 	buttons = [next(w for w in gui.findChildren(windows.QPushButton) if w.text() == text) for text in ("フロア選択", "フロア設定", "プロジェクト設定")]
 	assert all(a.geometry().right() < b.geometry().left() and a.y() == b.y() for a, b in zip(buttons, buttons[1:]))
@@ -2760,8 +2893,10 @@ def test_settings_dialog(gui, monkeypatch):
 		assert not dialog.isVisible()
 		button.click()
 		assert dialog.isVisible() and not dialog.isModal() and dialog.windowTitle() == button.text()
-		assert {a.text() for a in dialog.actions()} == {"保存", "元に戻す", "やり直す"}
-	assert [gui.tabs.tabText(i) for i in range(gui.tabs.count())] == ["環境", "履歴"] and gui.tabs.count() == len(tips.PAGES) and "変更の一覧" in gui.tabs.tabBar().tabToolTip(1) and not box.findChildren(windows.QTabWidget)
+		assert {a.text() for a in dialog.actions()} == {"プロジェクトを保存", "元に戻す", "やり直す"}
+	for tabs, dialog, names, texts in ((gui.floor_tabs, box, ["フロア", "環境"], tips.FLOOR_PAGES), (gui.tabs, gui.setting, ["基本", "パーツセット", "エフェクト", "履歴"], tips.PAGES)):
+		assert dialog.findChildren(windows.QTabWidget) == [tabs] and [tabs.tabText(i) for i in range(tabs.count())] == names and len(texts) == len(names)
+		assert all(text in tabs.tabBar().tabToolTip(i) for i, text in enumerate(texts))
 	# 上の段の壁は、左の一覧と同じ番号と名前で示す
 	upper = gui.settings.upper
 	assert upper.itemText(0) == "0　なし" and all(upper.itemText(i) == panels.part_text(s, "wall", upper.itemData(i)) for i in range(1, upper.count())) and upper.count() > 1
@@ -2781,11 +2916,12 @@ def test_settings_dialog(gui, monkeypatch):
 
 def test_wheel_needs_focus(gui):
 	"""入力欄は、フォーカスがある間だけホイールで変わる。なければ、外側の領域がスクロールする。"""
-	box = gui.setting
+	box = gui.floor_setting
 	gui.open_dialog(box)
+	gui.floor_tabs.setCurrentIndex(1)
 	box.resize(box.width(), 300)
 	QTest.qWait(20)
-	area = gui.tabs.widget(0)
+	area = gui.floor_tabs.widget(1)
 	bar = area.verticalScrollBar()
 	fields = [w for kind in (panels.Decimal, panels.Whole, panels.Choice) for w in gui.findChildren(kind)]
 	assert fields and all(w.focusPolicy() == Qt.FocusPolicy.StrongFocus for w in fields)

@@ -21,15 +21,20 @@ class Parts:
 
 	textures は、背景と画面の演出に使えるテクスチャの、名前（セット名/テクスチャ名）→ 情報。None なら調べない。
 	overlays は、そのうち、画面に降らせるために作られた絵の名前。crowd は、1 グリッドに置ける置物の最大数。
+	presets は、時間帯ごとの決まった環境の値（{時間帯: {組: {項目: 値}}}）。labels は、パーツセットの識別子 → 表示用の名前。
 	"""
 
-	def __init__(self, sets, effects, textures=None, overlays=(), crowd=model.CROWD_DEFAULT):
+	def __init__(self, sets, effects, textures=None, overlays=(), crowd=model.CROWD_DEFAULT, presets=None, labels=None):
 		self.sets, self.effects, self.textures, self.overlays = sets, effects, textures, list(overlays)
-		self.crowd = crowd
+		self.crowd, self.presets, self.labels = crowd, presets, labels or {}
 
 	def find(self, name):
 		head, _, tail = name.partition("/")
 		return (self.sets.get(head) or {}).get(tail)
+
+	def set_label(self, name):
+		"""パーツセットの表示用の名前。名前がないか、セットを読めないときは、識別子のまま返す。"""
+		return self.labels.get(name, name)
 
 	def about(self, name):
 		"""表示用の名前（name）と説明（memo）を持つ情報。エフェクトも含む。なければ空。"""

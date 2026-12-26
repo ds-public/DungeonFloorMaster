@@ -204,6 +204,21 @@ def add_environment(floor, id, items):
 	return len(floor.environments) - 1
 
 
+def swap_environment(floor, a, b, presets):
+	"""番号を入れ替える。グリッドの番号も直し、見た目を変えない。
+
+	0 番を入れ替えるとき、使わないグリッドの番号は変えない。これから作る空間は、新しい 0 番になる。
+	"""
+	_zone(floor, a)
+	_zone(floor, b)
+	if a == b:
+		return
+	floor.environments = environment.exchange(floor.environments, a, b, presets)
+	change, keep = {a: b, b: a}, 0 in (a, b)
+	for row, used in zip(floor.grid["zone"], floor.grid["cells"]):
+		row[:] = bytes(v if keep and not u else change.get(v, v) for v, u in zip(row, used))
+
+
 def remove_environment(floor, index):
 	"""後ろの番号を詰め、グリッドの番号も直す。"""
 	_zone(floor, index)

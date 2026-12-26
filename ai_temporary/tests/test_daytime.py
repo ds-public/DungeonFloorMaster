@@ -159,3 +159,36 @@ def test_view_remembers(root, made):
 def test_deployed_times(ok, made, tmp_path):
 	ok("deploy", "--to", tmp_path / "out")
 	assert json.loads((tmp_path / "out/DungeonFloorList.json").read_text(encoding="utf-8"))["times"] == daytime.PRESETS
+
+
+def test_swap_environment(ok, dfm, made):
+	"""環境の番号を入れ替えても、どのグリッドも、どの時間帯でも、見た目が変わらない。"""
+	from dungeon_floor_master.floor import edit, environment, model
+	f = model.Floor("a", 4, 2)
+	edit.set_environment(f, 0, {"time": "clock", "fog.end": 30, "times.night.fog.color": "#111111", "times.day.screen.on": False})
+	edit.add_environment(f, "one", {"name": "一", "memo": "説明", "time": "night", "sky.kind": "sky", "light.power": 3, "times.night.light.power": 2, "times.day.sky.kind": "dark", "times.evening.fog.end": 50})
+	edit.add_environment(f, "two", {"fog.end": 12, "tone.tint": "#ABCDEF", "times.night.fog.color": "#222222"})
+	f.grid["zone"][0][:], f.grid["cells"][0][:] = bytes([0, 1, 2, 1]), bytes([1, 1, 1, 0])
+
+	def seen():
+		out = []
+		for i, zone in enumerate(f.environments):
+			z = environment.resolve(f.environments, i)
+			times = {t: {g: v for g, v in own.items() if g != "screen"} for t, own in z["times"].items()}
+			out.append((zone["id"], zone["name"], zone.get("memo"), z["time"], daytime.settings(z), [(daytime.settings(z, t, times), z["times"].get(t, {}).get("screen", z["screen"])) for t in daytime.TIMES]))
+		return out
+	for a, b in ((0, 1), (1, 2), (2, 0), (0, 1)):
+		before, cells = seen(), list(f.grid["zone"][0])
+		edit.swap_environment(f, a, b, daytime.PRESETS)
+		order = {a: b, b: a}
+		assert seen() == [before[order.get(i, i)] for i in range(3)]
+		assert list(f.grid["zone"][0][:3]) == [order.get(v, v) for v in cells[:3]]
+		# 使わないグリッドは、0 番を入れ替えるときだけ、番号を保つ
+		assert f.grid["zone"][0][3] == (cells[3] if 0 in (a, b) else order.get(cells[3], cells[3])) and not any(f.grid["zone"][1])
+		issues = []
+		environment.check(f.environments, issues)
+		assert not issues and environment.compact(f.environments) == f.environments
+	ok("environment", "add", "f", "x", "fog.end=9")
+	ok("environment", "swap", "f", 0, 1)
+	assert ok("show", "f")["environments"][0]["id"] == "x"
+	assert dfm("environment", "swap", "f", 0, 5)[0] != 0

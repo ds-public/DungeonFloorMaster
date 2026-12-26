@@ -123,7 +123,7 @@ AI がマップを読み書きするための形式とする（Q25）。`dfm map
 | `project preview --size 1920x1080 --fov 60` | プレビューの解像度（縦横比）と、カメラの縦の画角。片方だけでもよい |
 | `project effect add`、`set`、`remove` | エフェクトの登録。`<識別名>` に続けて、`--name`（表示する名前）、`--memo`（説明）、`--size` を指定する |
 | `zone <フロア> --rect … --set N` | 環境ゾーンの番号の変更 |
-| `environment set <フロア> N fog.end=16 …` | 環境ゾーンの設定。`add <フロア> <識別子> name=祭壇の間 memo=…` で加え（`name` を省くと、識別子と同じになる）、`remove` で消す。`--unset` で、0 番と同じ値に戻す。時間帯は `time=clock`、時間帯ごとの値は `times.night.fog.color=#102040`、背景の絵は `sky.layers=[{"texture":"stone_ruins/forest_line","top":10}]` のように指定する |
+| `environment set <フロア> N fog.end=16 …` | 環境ゾーンの設定。`add <フロア> <識別子> name=祭壇の間 memo=…` で加え（`name` を省くと、識別子と同じになる）、`swap <フロア> 0 2` で番号を入れ替え（見た目は変わらない）、`remove` で消す。`--unset` で、0 番と同じ値に戻す。時間帯は `time=clock`、時間帯ごとの値は `times.night.fog.color=#102040`、背景の絵は `sky.layers=[{"texture":"stone_ruins/forest_line","top":10}]` のように指定する |
 | `slot set <フロア> wall 1 <パーツ>` | スロットへの登録、差し替え。扉は `--door <扉のパーツ>` を付ける。`--animation <名前>` で、その番号のアニメーションを決める。省略するとパーツの既定の動き、`--animation ""` なら再生しない。`slot clear` は、使っていない番号だけを空にする |
 | `slot swap <フロア> wall 1 4` | 番号の入れ替え。マップの番号も合わせて直し、見た目を変えない |
 | `draw <フロア> --file 地図.txt [--at X,Y]` | 文字の地図から、グリッドと壁をまとめて置く |

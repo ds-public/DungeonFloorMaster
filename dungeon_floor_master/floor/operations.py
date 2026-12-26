@@ -131,6 +131,11 @@ def _slot_set(floor, parts, kind, number, part, door=None, animation=None):
 	return edit.set_slot(floor, kind, number, {"part": part, **({"door": door} if door else {}), **({} if animation is None else {"animation": animation})})
 
 
+def _swap_environment(floor, parts, a, b):
+	edit.swap_environment(floor, a, b, parts.presets)
+	return {}
+
+
 def _plain(action):
 	"""edit の関数を、結果が辞書でない場合も同じ形で呼ぶ。"""
 	def run(floor, parts, **k):
@@ -180,6 +185,7 @@ OPERATIONS = {
 	"floor resize": Operation("東と北の端を広げる、縮める", lambda floor, parts, size, force=False: edit.resize(floor, *size, force), Param("size", CELL, required=True), Param("force", FLAG), command=False),
 	"environment set": Operation("環境ゾーンの項目の変更", _plain(edit.set_environment), Param("index", INTEGER, required=True), Param("items", OBJECT, "id、name、memo、fog.end のような項目名と値。null で 0 番と同じに戻す", required=True), command=False),
 	"environment add": Operation("環境ゾーンの追加", _plain(edit.add_environment), Param("id", TEXT, "識別子。ほかの環境と重ねられない", required=True), Param("items", OBJECT, "name（表示する名前）、memo（説明）、fog.end のような項目名と値", default={}), command=False),
+	"environment swap": Operation("環境ゾーンの番号の入れ替え。見た目は変わらない", _swap_environment, Param("a", INTEGER, required=True), Param("b", INTEGER, required=True), command=False),
 	"environment remove": Operation("環境ゾーンの削除", _plain(edit.remove_environment), Param("index", INTEGER, required=True), command=False),
 }
 

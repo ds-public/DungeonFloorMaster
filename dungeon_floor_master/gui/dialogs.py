@@ -35,6 +35,7 @@ CONTROLS = {
 	"選ぶ、変える": (
 		("クリック", "壁、床、天井、柱、置物を選ぶ。重なっているときは、もう一度クリックすると次のものを選ぶ"),
 		("一覧から左ドラッグ", "道具「壁」「床」「天井」「柱」「階段」のとき、落とした所にある、同じ種類のパーツと差し替える。向きは変えない。0 番や「なし」では消す"),
+		("パーツの一覧の中で左ドラッグ", "落とした所のパーツと、番号を入れ替える。環境も入れ替えられる。見た目は変わらない"),
 		("環境の一覧から左ドラッグ", "道具「環境」のとき、落とす位置によらず、プレイヤーのいるグリッドの環境を差し替える"),
 		("右クリック、Esc", "選択を解除する。ドラッグの途中の Esc は、その操作だけをやめる"),
 		("Delete", "選んだパーツを消す"),
@@ -86,7 +87,7 @@ class SetBox(QWidget):
 		self.session, self.error, self.note = session, "", ""
 		self.list = Choice(placeholderText="選んでください")
 		for item in session.project.settings["partSets"]:
-			self.list.addItem(item["name"], item["name"])
+			self._add(session.project.parts.set_label(item["name"]), item["name"], f"{item['name']}\n{item['path']}")
 		self.list.setCurrentIndex(self.list.findData(current))
 		self.pick = QPushButton("選ぶ…", clicked=self.browse, autoDefault=False)
 		box = QHBoxLayout(self)
@@ -95,6 +96,11 @@ class SetBox(QWidget):
 		box.addWidget(self.pick)
 		self.list.currentIndexChanged.connect(self._check)
 		self._check()
+
+	def _add(self, text, value, tip):
+		"""同じ名前のセットを見分けられるよう、マウスを重ねると、識別子と場所を示す。"""
+		self.list.addItem(text, value)
+		self.list.setItemData(self.list.count() - 1, tip, Qt.ItemDataRole.ToolTipRole)
 
 	def value(self):
 		"""登録済みの名前か、ファイルのパス。選んでいなければ None。"""
@@ -106,7 +112,12 @@ class SetBox(QWidget):
 			return
 		index = self.list.findData(path)
 		if index < 0:
-			self.list.addItem(f"{Path(path).name.removesuffix(projects.SET_FILE)}　{path}", path)
+			name = label = Path(path).name.removesuffix(projects.SET_FILE)
+			try:
+				label = projects.set_label(projects.find_set(path).catalog, name)
+			except ToolError:
+				pass		# 使えない理由は、選んだ後の _check で示す
+			self._add(f"{label}　{path}", path, f"{name}\n{path}")
 			index = self.list.count() - 1
 		self.list.setCurrentIndex(index)
 
@@ -381,83 +392,6 @@ class PartDialog(QDialog):
 def loops(part):
 	"""静的データで再生できる、ループするアニメーションの名前。"""
 	return [a["name"] for a in (part or {}).get("animations", ()) if a.get("loop")]
-
-
-class ProjectDialog(QDialog):
-	"""パーツセットの場所と、エフェクトの登録。パーツセットは、フロアを作るときに登録される。"""
-
-	def __init__(self, parent, session):
-		super().__init__(parent)
-		self.session = session
-		self.setWindowTitle("パーツセットとエフェクト")
-		self.resize(640, 460)
-		self.sets, self.effects = QListWidget(), QListWidget()
-		box = QVBoxLayout(self)
-		for title, widget, items in (("パーツセット", self.sets, (("場所の変更…", self._move_set), ("登録の解除", self._remove_set))), ("エフェクト", self.effects, (("登録…", self._add_effect), ("変更…", self._set_effect), ("登録の解除", self._remove_effect)))):
-			box.addWidget(QLabel(title))
-			box.addWidget(widget)
-			line = QHBoxLayout()
-			for text, run in items:
-				line.addWidget(QPushButton(text, clicked=lambda _=False, run=run: self._run(run)))
-				tips.put(line.itemAt(line.count() - 1).widget(), (tips.SETS if widget is self.sets else tips.EFFECTS)[text])
-			line.addStretch()
-			box.addLayout(line)
-		self.error = QLabel("", wordWrap=True)
-		theme.paint(self.error, "color: {bad};")
-		box.addWidget(self.error)
-		self.load()
-
-	def load(self):
-		settings = self.session.project.settings
-		for widget, items, text in ((self.sets, settings["partSets"], lambda s: f"{s['name']}　{s['path']}" + ("" if self.session.project.parts.sets[s["name"]] is not None else "　（読めません）")), (self.effects, settings["effects"], lambda e: "　".join(filter(None, (e["id"], e["name"], "×".join(map(str, e["size"])) + " m", e.get("memo")))))):
-			widget.clear()
-			for value in items:
-				item = QListWidgetItem(text(value))
-				item.setData(Qt.ItemDataRole.UserRole, value)
-				widget.addItem(item)
-
-	def _run(self, action):
-		self.error.clear()
-		self.session.error = None
-		action()
-		if self.session.error:
-			self.error.setText(self.session.error.message)
-		self.load()
-
-	@staticmethod
-	def _current(widget):
-		return widget.currentItem().data(Qt.ItemDataRole.UserRole) if widget.currentItem() else None
-
-	def _move_set(self):
-		item = self._current(self.sets)
-		path = item and ask_set(self, self.session.project)
-		if path:
-			self.session.command("project", "set-path", item["name"], path)
-
-	def _remove_set(self):
-		if self._current(self.sets):
-			self.session.command("project", "remove-set", self._current(self.sets)["name"])
-
-	def _effect(self, word, id, old):
-		name = ask(self, "エフェクト", "表示する名前", old["name"])
-		memo = None if name is None else ask(self, "エフェクト", "説明", old.get("memo", ""))
-		size = None if memo is None else ask(self, "エフェクト", "目印の大きさ（幅,高さ,奥行き。m）", ",".join(map(str, old["size"])))
-		if size is not None:
-			self.session.command("project", "effect", word, id, f"--name={name or id}", f"--memo={memo}", f"--size={size}")
-
-	def _add_effect(self):
-		id = ask(self, "エフェクト", "識別名")
-		if id:
-			self._effect("add", id, {"name": id, "size": [1, 1, 1]})
-
-	def _set_effect(self):
-		item = self._current(self.effects)
-		if item:
-			self._effect("set", item["id"], item)
-
-	def _remove_effect(self):
-		if self._current(self.effects):
-			self.session.command("project", "effect", "remove", self._current(self.effects)["id"])
 
 
 class PreviewDialog(QDialog):

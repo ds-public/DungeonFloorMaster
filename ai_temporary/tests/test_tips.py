@@ -44,10 +44,10 @@ def test_everything_is_described(gui):  # noqa: F811
 	s.edit(("prop add", {"at": [3, 3], "slot": 0, "anchor": "floor"}))
 	s.select([3, 3, 1, 1], None, 0)
 	assert tips.missing(gui) == []
-	assert all(b.tabToolTip(i) for b in (gui.layouts, gui.tabs.tabBar()) for i in range(b.count()))
+	assert all(b.tabToolTip(i) for b in (gui.layouts, gui.floor_tabs.tabBar(), gui.tabs.tabBar()) for i in range(b.count()))
 	for menu in (*(a.menu() for a in gui.menuBar().actions()), gui.floors._menu()):
 		assert [a.text() for a in menu.actions() if not a.isSeparator() and not a.text().startswith("DungeonFloorMaster") and not tips.action_message(a)] == []
-	boxes = [dialogs.PartDialog(gui, s, "wall", 2, lambda *_: None), dialogs.ProjectDialog(gui, s), dialogs.PreviewDialog(gui, s), dialogs.NewFloor(gui, s), dialogs.ChangeSet(gui, s), start.Start([str(s.root)], gui), start.NewProject(gui, s.root), panels.LayerDialog(gui, environment.full_layer({"texture": "test_set/wall"}), ["test_set/wall"]), *(dialogs.OperationDialog(gui, s, n) for n in operations.OPERATIONS)]
+	boxes = [dialogs.PartDialog(gui, s, "wall", 2, lambda *_: None), dialogs.PreviewDialog(gui, s), dialogs.NewFloor(gui, s), dialogs.ChangeSet(gui, s), start.Start([str(s.root)], gui), start.NewProject(gui, s.root), panels.LayerDialog(gui, environment.full_layer({"texture": "test_set/wall"}), ["test_set/wall"]), *(dialogs.OperationDialog(gui, s, n) for n in operations.OPERATIONS)]
 	for box in boxes:
 		assert tips.missing(box) == [], box.windowTitle()
 		box.deleteLater()

@@ -75,6 +75,10 @@ def register(b):
 	p.add_argument("floor")
 	p.add_argument("id", help="識別子。表示する名前と説明は、name=… と memo=… で付ける")
 	p.add_argument("items", nargs="*", metavar="項目=値")
+	p = b.add("environment swap", run_environment_swap, "環境ゾーンの番号の入れ替え。見た目は変わらない。0 番も入れ替えられる", True)
+	p.add_argument("floor")
+	p.add_argument("a", type=int)
+	p.add_argument("b", type=int)
 	p = b.add("environment remove", run_environment_remove, "使っていない環境ゾーンの削除", True)
 	p.add_argument("floor")
 	p.add_argument("index", type=int)
@@ -373,6 +377,11 @@ def run_environment_set(args, project):
 def run_environment_add(args, project):
 	floor, index = floor_change(args, project, lambda f: edit.add_environment(f, args.id, assignments(args.items)))
 	return done(f"{floor.id} に環境ゾーン {index}（{floor.environments[index]['name']}）を加えました", index=index)
+
+
+def run_environment_swap(args, project):
+	floor, _ = floor_change(args, project, lambda f: edit.swap_environment(f, args.a, args.b, project.parts.presets))
+	return done(f"{floor.id} の環境ゾーン {args.a} と {args.b} を入れ替えました")
 
 
 def run_environment_remove(args, project):

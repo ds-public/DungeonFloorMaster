@@ -813,11 +813,15 @@ class MapView(QWidget):
 	def mouseReleaseEvent(self, event):
 		if event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton):
 			if self.pressed is not None:
-				# 動かさなければ、右クリックとして、途中の操作をやめるか、選択を解除する
+				# 動かさなければ、右クリックとして、途中の操作をやめるか、マウスの位置のパーツを一覧で選び、選択を解除する
 				if self.paste:
 					self.uncopy()
 				else:
+					# 解除で右の領域が隠れると地図が動くため、先に調べる
+					number = self._sample()
 					self.session.deselect()
+					if number is not None:
+						self.session.choose(None, number)
 			self.grip = self.pressed = None
 			self._point()
 		elif event.button() == Qt.MouseButton.LeftButton and self.tug is not None:
@@ -876,6 +880,35 @@ class MapView(QWidget):
 		else:
 			self.session.select(rect)
 			self.aimed.emit()
+
+	def _sample(self):
+		"""マウスの位置にある、道具と同じ種類のパーツの番号。何もなければ「なし」の番号とし、対象がない所と、空間を扱う道具では None。
+
+		左クリックで変わる場所と同じ所を見る。
+		"""
+		session, tool, at = self.session, self.session.tool, self.cell(self.mouse)
+		floor = session.floor
+		if tool == "wall":
+			hit = self.edge(self.mouse)
+			return session.numbered(*hit[:3]) or 0 if hit else None
+		if tool == "pillar":
+			x, y, inner, _ = self.corner(self.mouse)
+			# マウスのあるグリッドの柱を優先し、なければ同じ角のほかの柱を見る
+			places = sorted(rules.around(floor, x, y), key=lambda p: p != inner)
+			if session.one_side:
+				places = [p for p in places if p == inner]
+			return next((n for n in (floor.grid[place][j][i] for i, j, place in places) if n), 0) if places else None
+		if at is None or not floor.used(*at):
+			return None
+		if tool == "prop":
+			hits = self.circles(self.mouse)
+			# 重なっているときは、左クリックと同じものにする
+			chosen = (*session.area()[:2], session.prop)
+			found = chosen if chosen in hits else hits[0] if hits else None
+			return found and session.spots_at(*found[:2])[found[2]]["slot"]
+		if tool == "stairs":
+			return next((p["slot"] for p in session.props_at(*at) if session.view.props[p["slot"]] in STAIRS), NONE)
+		return floor.grid[tool][at[1]][at[0]] if tool in ("floor", "ceiling", "zone") else None
 
 	def _drop(self, start, drag, twin):
 		session, (x, y) = self.session, self.session.rect[:2]

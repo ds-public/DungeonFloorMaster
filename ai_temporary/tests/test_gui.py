@@ -2830,6 +2830,55 @@ def test_floor_part_set(gui, ok, monkeypatch, tmp_path):
 	assert s.floor.part_set == "test_set"
 
 
+def test_sample_on_map(gui):
+	"""地図の右クリックで、道具と同じ種類のパーツを一覧で選ぶ。何もない所では「なし」を選び、続けて左クリックで消せる。"""
+	s, b, rows = gui.session, gui.board, gui.slots.list
+	stairs = next(i for i, k in enumerate(s.view.props) if k == "stairsUp")
+	s.edit(("wall", {"faces": [[3, 3, "north"]], "slot": 4}), ("wall", {"faces": [[4, 3, "north"]], "slot": 3, "oneSide": True}), ("ground", {"rect": [3, 3, 1, 1], "slot": 2}), ("ceiling", {"rect": [4, 3, 1, 1], "slot": 0}),
+		("pillar", {"oneSide": [3, 3, "pillarNE"], "slot": 1}), ("zone", {"rect": [3, 3, 1, 1], "set": 1}), ("prop add", {"at": [3, 3], "slot": 1, "anchor": "floor", "offset": [0, 0, 0]}), ("stairs add", {"at": [5, 5], "slot": stairs, "direction": "north", "noWalls": True}))
+	count = len(s.steps)
+	def pick(tool, u, v, start):
+		s.choose(tool, start)
+		QTest.mouseClick(b, RIGHT, pos=at(b, u, v))
+		assert rows.currentItem().data(panels.ROLE) == s.numbers[tool] and s.tool == tool
+		return s.numbers[tool]
+	none = panels.NONE
+	for tool, u, v, start, wanted in (
+		("wall", 3.5, 3.9, 1, 4), ("wall", 3.5, 4.1, 1, 4), ("wall", 3.1, 3.5, 1, 0), ("wall", 4.5, 4.1, 1, 3), ("wall", 10.5, 8.5, 2, 2),
+		("floor", 3.5, 3.5, 1, 2), ("floor", 4.5, 3.5, 2, 1), ("floor", 10.5, 8.5, 2, 2), ("ceiling", 4.5, 3.5, 1, 0), ("ceiling", 3.5, 3.5, 0, 1),
+		("pillar", 3.9, 3.9, 0, 1), ("pillar", 4.1, 4.1, 0, 1), ("pillar", 3.1, 3.1, 1, 0), ("zone", 3.5, 3.5, 0, 1), ("zone", 4.5, 3.5, 1, 0),
+		("prop", 3.5, 3.5, 0, 1), ("prop", 4.5, 3.5, 0, 0), ("stairs", 5.5, 5.5, none, stairs), ("stairs", 4.5, 3.5, stairs, none),
+	):
+		assert pick(tool, u, v, start) == wanted, (tool, u, v)
+	# 「片側だけ」では、マウスのある側だけを見る
+	s.one_side = True
+	assert pick("wall", 4.5, 4.1, 1) == 0 and pick("wall", 4.5, 3.9, 1) == 3 and pick("pillar", 4.1, 4.1, 1) == 0
+	s.one_side = False
+	assert len(s.steps) == count
+	# 何もない所の右クリックと、左クリックで消す
+	pick("wall", 3.1, 3.5, 1)
+	click(b, 3.5, 3.9)
+	assert s.floor.grid["north"][3][3] == s.floor.grid["south"][4][3] == 0
+	# 選択も解除する。空間を扱う道具では、一覧を変えない
+	s.select([3, 3, 1, 1], "floor", None, False)
+	pick("floor", 3.5, 3.5, 1)
+	assert s.rect is None
+	# 右ドラッグになったら、元の位置に戻して離しても、選択も一覧も変えない
+	s.choose("wall", 1)
+	s.edit(("wall", {"faces": [[3, 3, "north"]], "slot": 4}))
+	s.select([3, 3, 1, 1], "north", None, False)
+	start = at(b, 3.5, 3.9)
+	QTest.mousePress(b, RIGHT, pos=start)
+	for spot in (start + QPoint(40, 20), start):
+		QApplication.sendEvent(b, QMouseEvent(QMouseEvent.Type.MouseMove, QPointF(spot), b.mapToGlobal(QPointF(spot)), Qt.MouseButton.NoButton, RIGHT, Qt.KeyboardModifier.NoModifier))
+	QTest.mouseRelease(b, RIGHT, pos=start)
+	assert s.numbers["wall"] == 1 and s.rect == [3, 3, 1, 1] and s.place == "north"
+	s.choose("select")
+	before = dict(s.numbers)
+	QTest.mouseClick(b, RIGHT, pos=at(b, 3.5, 3.5))
+	assert s.numbers == before and s.tool == "select"
+
+
 def test_registered_parts(gui):
 	"""ほかの番号に登録済みのパーツは、番号を添えて灰色にし、選べない。扉の枠は、別の扉との組なら選べる。"""
 	s, file = gui.session, gui.session.project.place("test_set") / "parts.json"

@@ -427,7 +427,7 @@ class MainWindow(QMainWindow):
 		self.follow_box.toggled.connect(self.set_follow)
 		self.follow_action = self.toolbar.addWidget(self.follow_box)
 		self.anchor = Choice()
-		for text, value in (("床に置く", "floor"), ("天井から下げる", "ceiling"), ("近い壁に付ける", "wall")):
+		for text, value in (("パーツの置き方", "usual"), ("床に置く", "floor"), ("天井から下げる", "ceiling"), ("近い壁に付ける", "wall")):
 			self.anchor.addItem(text, value)
 		self.anchor.activated.connect(lambda _: setattr(self.session, "anchor", self.anchor.currentData()))
 		self.anchor_action = self.toolbar.addWidget(self.anchor)

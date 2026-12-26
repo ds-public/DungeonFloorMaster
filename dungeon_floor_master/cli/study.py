@@ -85,7 +85,7 @@ def run_parts(args, project):
 			slot = inspect.KINDS.get(p["kind"], "door" if p["kind"] == "door" else None)
 			if args.kind in (None, p["kind"], slot):
 				size = [round(b - a, 3) for a, b in zip(p["bounds"]["min"], p["bounds"]["max"])]
-				out.append({"part": f"{name}/{p['id']}", "kind": p["kind"], "slot": slot, "description": p.get("description", ""), **{k: p[k] for k in ("name", "memo") if p.get(k)}, "size": size, "bounds": p["bounds"], "animations": [a["name"] for a in p.get("animations", [])], "idle": p.get("idle"), "mounts": p.get("mounts", [])})
+				out.append({"part": f"{name}/{p['id']}", "kind": p["kind"], "slot": slot, "description": p.get("description", ""), **{k: p[k] for k in ("name", "memo") if p.get(k)}, "size": size, "bounds": p["bounds"], "animations": [a["name"] for a in p.get("animations", [])], "idle": p.get("idle"), "mounts": p.get("mounts", []), "placement": p.get("placement")})
 	lines = [f"{p['part']}\t{p['kind']}\t{'×'.join(map(str, p['size']))}\t{p['description']}" + (f"\t名前: {p['name']}" if "name" in p else "") + (f"\t{'、'.join(a + '（既定）' * (a == p['idle']) for a in p['animations'])}" if p["animations"] else "") for p in out]
 	return 0, {"parts": out}, lines, []
 

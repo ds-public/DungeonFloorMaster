@@ -616,6 +616,40 @@ def test_prop_spot(gui):
 	assert b._spot() is None
 
 
+def test_usual_on_map(gui, parts):
+	"""地図では、始めは置き方に従い、置かれる位置を円で示す。面を選べば、これまでどおりその面に置く。"""
+	s, b = gui.session, gui.board
+	path = parts / "parts.json"
+	value = json.loads(path.read_text(encoding="utf-8"))
+	by = {p["id"]: p for p in value["parts"]}
+	by["torch"].update(placement={"on": "wall", "height": 2.4, "gap": 0}, mounts=[{"id": "fire", "position": [0, 1, 0]}])
+	by["barrel"]["placement"] = {"on": "prop", "parent": {"part": "torch", "mount": "fire"}}
+	path.write_text(json.dumps(value), encoding="utf-8")
+	s.poll()
+	assert s.anchor == "usual" == gui.anchor.currentData()
+	names = {e["part"].partition("/")[2]: i for i, e in enumerate(s.floor.slots["prop"]) if e}
+	s.edit(("wall", {"faces": [[3, 3, "west"], [3, 3, "north"]], "slot": 1}))
+	for name, u, v in (("torch", 3.2, 3.55), ("barrel", 3.7, 3.7)):
+		s.choose("prop", names[name])
+		b.mouse = QPointF(at(b, u, v))
+		spot = b._spot()
+		click(b, u, v)
+		assert s.rect == [3, 3, 1, 1] and b.where(s.spots_at(3, 3)[s.prop]) == pytest.approx(spot)
+	up, child = s.floor.props[-2:]
+	assert (up["anchor"], up["offset"][1]) == ("west", -.1) and (child["parent"], child["mount"]) == (up["id"], "fire")
+	# 中央に置くものは、面だけを置き方に従い、マウスの位置に置く
+	by["torch"]["placement"] = {"on": "ceiling", "align": "center"}
+	s.flush()
+	path.write_text(json.dumps(value), encoding="utf-8")
+	s.poll()
+	s.choose("prop", names["torch"])
+	click(b, 5.7, 3.3)
+	assert s.floor.props[-1]["anchor"] == "ceiling" and s.floor.props[-1]["offset"] == pytest.approx([1, 0, -1], abs=.1)
+	s.anchor = "floor"
+	click(b, 3.7, 3.3)
+	assert s.floor.props[-1]["anchor"] == "floor" and abs(s.floor.props[-1]["offset"][0] - 1) < .1
+
+
 def test_delete(gui, twin):
 	"""プレビューの「削除」のボタンと、地図とプレビューの Delete は、どの道具でも、選んだパーツだけを消す。"""
 	s, b, p = gui.session, gui.board, gui.preview

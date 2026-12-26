@@ -1,5 +1,6 @@
 """地図の表示と、マウスでの編集。北が上。"""
 
+import copy
 import math
 import time
 
@@ -614,10 +615,13 @@ class MapView(QWidget):
 		if not values:
 			return None
 		if "offset" not in values:
+			# 試しに置いて、決まった位置を調べる。置物の並びのほかは、変わらない
+			floor = copy.copy(self.session.floor)
 			try:
-				values["offset"] = cells.placement(self.session.floor, self.session.project.parts, values["slot"], values["at"], values["anchor"], 1)[0]
+				cells.prop_add(floor, self.session.project.parts, **values)
 			except ToolError:
 				return None
+			return self.where(rules.View(floor, self.session.project.parts).flat[-1])
 		return self.where(values)
 
 	def _ghost(self):
@@ -986,6 +990,12 @@ class MapView(QWidget):
 		values = {"at": [x, y], "slot": session.numbers["prop"], "anchor": session.anchor}
 		if session.floor.slot("prop", values["slot"]) is None or session.view.props[values["slot"]] in STAIRS:
 			return None
+		if session.anchor == "usual":
+			usual = cells.standard(session.floor, session.project.parts, values["slot"], [x, y], point=((u - x - .5) * CELL, (v - y - .5) * CELL)) if session.floor.used(x, y) else None
+			# 中央に置くものは、続けて置いても重ならないよう、面だけを置き方に従い、マウスの位置に置く
+			if usual and usual.get("offset", [1])[::2] != [0, 0]:
+				return {"slot": values["slot"], **({} if "parent" in usual else {"at": [x, y]}), **usual}
+			values["anchor"] = (usual or {}).get("anchor", "floor")
 		if session.anchor == "wall":
 			hit = self.edge(self.mouse)
 			if not hit:
@@ -1008,7 +1018,8 @@ class MapView(QWidget):
 			return
 		values = self._new_prop()
 		if values and session.edit(("prop add", values)):
-			at = values["at"]
+			# 親に付けたものは、マウスのあるグリッドの置物になる
+			at = values.get("at", self.cell(self.mouse))
 			session.select([*at, 1, 1], None, len(session.props_at(*at)) - 1, session.follow)
 
 	def leaveEvent(self, event):

@@ -263,6 +263,85 @@ def placement(floor, parts, slot, at, anchor, scale):
 	return [-dx * depth, 0, -dy * depth], 0 if decal else (ANGLES[anchor] + 180) % 360
 
 
+def _reach(info, decal, on):
+	"""壁際に寄せるものの、原点から、壁の側の端と、右の壁の側の端までの距離（m）。壁を背にしたとき、モデルの +X が右の壁を向く。"""
+	low, high = info["bounds"]["min"], info["bounds"]["max"]
+	if decal:
+		# 面に沿わせるので、絵の上下が奥行きになる。上は、床では壁の側、天井では部屋の側を向く
+		return high[1] if on == "floor" else -low[1], high[0]
+	return -low[2], high[0]
+
+
+def _parent(view, name, at, own, point):
+	"""そのグリッドで、標準の親にする置物の id。own の取り付け位置が空いているものに限り、point に近いものを選ぶ。なければ None。"""
+	floor, found = view.floor, []
+	for i in at_cell(floor, at):
+		prop = floor.props[i]
+		if floor.slots["prop"][prop["slot"]]["part"] != name or view.props[prop["slot"]] in family.ALONE + family.LEAVES:
+			continue
+		if any(p.get("parent") == prop["id"] and p.get("mount") == own for p in floor.props):
+			continue
+		flat = view.flat[i]
+		dx, dy = model.step(flat["anchor"]) if flat["anchor"] in model.WALLS else (0, 0)
+		gap = math.dist(point, (flat["offset"][0] + dx * family.HALF, flat["offset"][2] + dy * family.HALF)) if point else 0
+		found.append((gap, i, prop["id"]))
+	return min(found)[2] if found else None
+
+
+def standard(floor, parts, slot, at, scale=1, anchor=None, point=None):
+	"""パーツの置き方（parts.json の placement）に従う、{anchor, offset, rotation} か {parent, mount}。
+
+	置き方がないか、そのグリッドに付ける相手がないか、指定した anchor に合わなければ None。
+	壁や角は、point（グリッドの中央から東と北へのずれ。m）に最も近いものを選び、省けば北から右回りに最初のものとする。扉とアーチには付けない。
+	"""
+	entry, view = floor.slot("prop", slot), rules.View(floor, parts)
+	info = parts.find(entry["part"]) or {}
+	rule = info.get("placement")
+	if not rule or anchor and rule["on"] != ("wall" if anchor in model.WALLS else anchor):
+		return None
+	(x, y), on, align, gap = at, rule["on"], rule.get("align"), rule.get("gap", 0)
+	if on == "prop":
+		if view.props[slot] in family.ALONE:
+			return None
+		up, name = rule["parent"], f"{entry['part'].partition('/')[0]}/{rule['parent']['part']}"
+		known = up["mount"] in [m["id"] for m in (parts.find(name) or {}).get("mounts", ())]
+		found = _parent(view, name, at, up["mount"] if known else None, point)
+		return None if found is None else {"parent": found, **({"mount": up["mount"]} if known else {})}
+
+	def near(*faces):
+		"""面か角の、マウスからの近さ。小さいほど近い。"""
+		steps = [model.step(f) for f in faces]
+		return -sum(a * b for step in steps for a, b in zip(step, point)) if point else 0
+	walls = [anchor] if anchor in model.WALLS else sorted((w for w in model.WALLS if view.solid[floor.grid[w][y][x]]), key=near)
+	if on == "wall":
+		if not walls:
+			return None
+		where, angle = placement(floor, parts, slot, at, walls[0], scale)
+		dx, dy = model.step(walls[0])
+		return {"anchor": walls[0], "offset": [round(where[0] - dx * gap, 2) + 0.0, round(rule["height"] - family.HALF, 2), round(where[2] - dy * gap, 2) + 0.0], "rotation": angle}
+	where, angle = placement(floor, parts, slot, at, on, scale)
+	if align == "pillar":
+		corners = {"pillarNE": ("north", "east"), "pillarSE": ("south", "east"), "pillarSW": ("south", "west"), "pillarNW": ("north", "west")}
+		found = sorted((p for p in corners if floor.grid[p][y][x]), key=lambda p: near(*corners[p]))
+		if not found:
+			return None
+		where = [where[0] + family.HALF * sum(model.step(f)[0] for f in corners[found[0]]), where[1], where[2] + family.HALF * sum(model.step(f)[1] for f in corners[found[0]])]
+	elif align in ("wall", "corner"):
+		right = {w: model.WALLS[(i + 1) % 4] for i, w in enumerate(model.WALLS)}
+		# 隅がなければ、壁際に置く
+		found = sorted((w for w in walls if right[w] in walls), key=lambda w: near(w, right[w])) if align == "corner" else []
+		back = next(iter(found or walls), None)
+		if back is None:
+			return None
+		decal = view.props[slot] == "decal"
+		for face, reach in zip((back, right[back]) if found else (back,), _reach(info, decal, on)):
+			dx, dy = model.step(face)
+			away = family.HALF - math.ceil(round((view.surface[floor.grid[face][y][x]] + gap + reach * scale) * 100, 6)) / 100
+			where = [where[0] + dx * away, where[1], where[2] + dy * away]
+		angle = (ANGLES[back] if on == "floor" else -ANGLES[model.OPPOSITE[back]]) % 360 if decal else family.INWARD[back]
+	return {"anchor": on, "offset": [round(v, 2) + 0.0 for v in where], "rotation": angle}
+
+
 def _upright(anchor):
 	"""Y 軸で回す置物の、始めの向き。"""
 	return family.INWARD.get(anchor, 0)
@@ -345,13 +424,19 @@ def prop_add(floor, parts, at=None, slot=0, anchor=None, parent=None, mount=None
 	prop = {"id": family.new_id(floor), "slot": slot}
 	if (at is None) == (parent is None):
 		fail("グリッドか parent の、どちらか 1 つを指定してください", code="arguments")
+	usual = None
 	if parent is None:
-		anchor = anchor or "floor"
 		if not floor.inside(*at):
 			used(floor, *at)
-		if anchor not in model.ANCHORS:
+		if anchor and anchor not in model.ANCHORS:
 			fail(f"anchor は {'、'.join(model.ANCHORS)} のどれかにしてください")
-		where, angle = placement(floor, parts, slot, at, anchor, scale)
+		if offset is None:
+			usual = standard(floor, parts, slot, at, scale, anchor)
+		if usual and "parent" in usual:
+			parent, mount = usual["parent"], mount or usual.get("mount")
+	if parent is None:
+		anchor = anchor or (usual or {}).get("anchor", "floor")
+		where, angle = (usual["offset"], usual["rotation"]) if usual else placement(floor, parts, slot, at, anchor, scale)
 		prop.update(at=list(at), anchor=anchor)
 		if axis:
 			angle = _axis(floor, parts, prop, axis, angle)

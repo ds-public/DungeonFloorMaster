@@ -65,7 +65,7 @@ class Session(QObject):
 	def __init__(self, root):
 		super().__init__()
 		self.tool, self.numbers, self.turn = "select", {"wall": 1, "floor": 1, "ceiling": 1, "pillar": 1, "prop": 0, "stairs": 0, "zone": 0}, 0		# stairs の NONE は「なし」
-		self.one_side, self.anchor = False, "floor"
+		self.one_side, self.anchor = False, "usual"
 		self.space = self.tool		# 「空間」の中で最後に選んだもの
 		self.follow = True		# 空間を作ったグリッドやパーツを置いたグリッドへ、プレイヤーを移すか
 		self.clip = None		# コピーした (フロアの識別名, 範囲, その時のフロア)

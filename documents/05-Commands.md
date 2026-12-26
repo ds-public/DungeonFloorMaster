@@ -136,7 +136,7 @@ AI がマップを読み書きするための形式とする（Q25）。`dfm map
 | `ground`、`ceiling <フロア> --rect … --slot N [--turn 0～3]` | 床、天井の変更。0 で穴、吹き抜けになる |
 | `pillar <フロア> <角 X,Y> --slot N` | 柱の変更。既定は角を囲むグリッドのすべてに入れ、`--one-side X,Y,NE` は 1 か所だけを変える |
 | `pillar auto <フロア> [--rect …] --slot N [--ratio 0.35]` | 壁の端、外向きの角、アーチの端に柱を置く。`--ratio` で、ほかの角にも混ぜる |
-| `prop add`、`set`、`remove`、`detach` | 置物。`--slot`、`--anchor`、`--offset`、`--axis`、`--rotation`、`--scale`、`--animation` で指定する。`--axis`（`x`、`y`、`z`）は、壁に付けた置物だけに使え、変えると始めの向きに戻る（[03](03-DataFormat.md) の 3.3 節）。壁のアンカーで省略すると、部屋の内側を向け、壁の表面に接する位置に置く。変えるものは `X,Y` と `--index`、または `--id` で指す |
+| `prop add`、`set`、`remove`、`detach` | 置物。`--slot`、`--anchor`、`--offset`、`--axis`、`--rotation`、`--scale`、`--animation` で指定する。`--axis`（`x`、`y`、`z`）は、壁に付けた置物だけに使え、変えると始めの向きに戻る（[03](03-DataFormat.md) の 3.3 節）。`prop add` で `--anchor` と `--offset` を省くと、パーツの置き方（`placement`。[04](04-Rules.md) の第 13 章）に従い、置き方がなければ床の中央に置く。置き方は、`dfm parts --json` の `placement` で分かる。壁のアンカーで位置を省略すると、部屋の内側を向け、壁の表面に接する位置に置く。変えるものは `X,Y` と `--index`、または `--id` で指す |
 | `prop add <フロア> --parent <id> [--mount 名前] --slot N` | ほかの置物を親にして置く。`--mount` を省くと親の原点に付ける。`prop set --parent` で後から親を変え、`--keep` を付けると今の位置を保つ |
 | `prop copy <フロア> --id <id> [--to X,Y] [--offset X,Y,Z] [--rotation 度]` | 置物を、付いている子も含めて複製し、新しい `id` と、複製した数 `copied` を返す。省いた項目は元と同じにする。親を持つ置物は、同じ親に付ける。階段には使えない。置く先のグリッドで最大数を超えるなら、複製しない |
 | `prop detach <フロア> --id <id>` | 今の位置のまま、親から切り離す。`prop remove` は付いている子も取り除いて数を返し、`--detach-children` で子を切り離して残す |

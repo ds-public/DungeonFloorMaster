@@ -1,11 +1,13 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "mountain",
+	"id": "mountain",
 	"description": "背景の山並み。奥から手前の順の色",
 	"palette": [
 		{ "color": "#8AA0B0" },
 		{ "color": "#6B8790" },
 		{ "color": "#4F6F5E" }
-	]
+	],
+	"name": "背景の山並み",
+	"memo": "背景の山並み。奥から手前の順の色を持つ。"
 }

@@ -1,7 +1,7 @@
 {
 	"type": "dungeonAnimation",
 	"formatVersion": 1,
-	"name": "door_open_back",
+	"id": "door_open_back",
 	"description": "両開きの扉を、裏側から見て奥へ開く",
 	"target": "door_double",
 	"duration": 1.2,
@@ -26,5 +26,7 @@
 	"events": [
 		{ "time": 0, "name": "DoorOpenStart" }
 	],
-	"action": "open_back"
+	"action": "open_back",
+	"name": "扉を開く（裏側）",
+	"memo": "両開きの木の扉を、裏側から見て奥へ開く。"
 }

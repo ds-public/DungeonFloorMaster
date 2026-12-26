@@ -1,11 +1,13 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "leaf_dark",
+	"id": "leaf_dark",
 	"description": "日陰の多い葉",
 	"palette": [
 		{ "color": "#5B7F3A", "weight": 3 },
 		{ "color": "#7C9A44", "weight": 2 },
 		{ "color": "#46683A", "weight": 3 }
-	]
+	],
+	"name": "日陰の葉",
+	"memo": "日陰の多い、暗い葉に使う色。"
 }

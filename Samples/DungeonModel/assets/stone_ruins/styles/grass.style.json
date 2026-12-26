@@ -1,7 +1,7 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "grass",
+	"id": "grass",
 	"description": "石の隙間に生える草。葉ごとに色を選ぶ",
 	"palette": [
 		{ "color": "#6F8A3A", "weight": 3 },
@@ -9,5 +9,7 @@
 		{ "color": "#4F6E34", "weight": 2 },
 		{ "color": "#A89A54", "weight": 1 }
 	],
-	"mortar": "#3A4520"
+	"mortar": "#3A4520",
+	"name": "石の隙間の草",
+	"memo": "石の隙間に生える草。葉ごとに色を選ぶ。"
 }

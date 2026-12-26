@@ -1,7 +1,7 @@
 {
 	"type": "dungeonAnimation",
 	"formatVersion": 1,
-	"name": "door_close_back",
+	"id": "door_close_back",
 	"description": "裏側から開いた扉を閉じる",
 	"target": "door_double",
 	"duration": 1.2,
@@ -26,5 +26,7 @@
 	"events": [
 		{ "time": 0, "name": "DoorCloseStart" }
 	],
-	"action": "close_back"
+	"action": "close_back",
+	"name": "扉を閉じる（裏側）",
+	"memo": "裏側から開いた扉を閉じる。"
 }

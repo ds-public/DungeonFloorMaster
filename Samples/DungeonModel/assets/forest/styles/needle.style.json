@@ -1,11 +1,13 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "needle",
+	"id": "needle",
 	"description": "針葉樹の葉",
 	"palette": [
 		{ "color": "#4C7448", "weight": 3 },
 		{ "color": "#648A50", "weight": 2 },
 		{ "color": "#3C6044", "weight": 2 }
-	]
+	],
+	"name": "針葉樹の葉",
+	"memo": "針葉樹の葉に使う色。"
 }

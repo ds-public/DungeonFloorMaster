@@ -1,7 +1,7 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "brick_moss",
+	"id": "brick_moss",
 	"description": "黄色みがかった茶色のレンガ。ところどころに苔",
 	"palette": [
 		{ "color": "#75542C", "weight": 2 },
@@ -11,5 +11,7 @@
 	],
 	"mortar": "#4A3B27",
 	"wear": { "grime": "#9A8A70" },
-	"moss": { "amount": 0.16 }
+	"moss": { "amount": 0.16 },
+	"name": "苔のあるレンガ",
+	"memo": "黄色みがかった茶色のレンガ。ところどころに苔がある。"
 }

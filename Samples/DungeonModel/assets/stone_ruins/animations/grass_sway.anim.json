@@ -1,7 +1,7 @@
 {
 	"type": "dungeonAnimation",
 	"formatVersion": 1,
-	"name": "grass_sway",
+	"id": "grass_sway",
 	"description": "草が風に揺れる",
 	"target": "grass",
 	"action": "sway",
@@ -54,5 +54,7 @@
 				{ "time": 4, "value": [ 0, 0, -1.7 ], "ease": "InOutQuad" }
 			]
 		}
-	]
+	],
+	"name": "草の揺れ",
+	"memo": "草が風に揺れる。繰り返す。"
 }

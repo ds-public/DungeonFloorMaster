@@ -1,7 +1,7 @@
 {
 	"type": "dungeonAnimation",
 	"formatVersion": 1,
-	"name": "floor_rune_cycle",
+	"id": "floor_rune_cycle",
 	"description": "紋様が 2 秒ごとに切り替わる",
 	"target": "floor_rune",
 	"action": "cycle",
@@ -18,5 +18,7 @@
 				{ "time": 4, "value": "rune_c" }
 			]
 		}
-	]
+	],
+	"name": "紋様の切り替わり",
+	"memo": "床の紋様が、2 秒ごとに切り替わる。繰り返す。"
 }

@@ -1,7 +1,7 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "stone_wall",
+	"id": "stone_wall",
 	"description": "緑、黄土色、茶色が混じる石",
 	"palette": [
 		{ "color": "#3C665C", "weight": 0.9 },
@@ -14,5 +14,7 @@
 	"mortar": "#3A3422",
 	"paint": { "stroke": 0.11, "bleed": 0.55, "smoothing": 0.8, "valueJitter": 0.1, "hueJitter": 0.015 },
 	"edge": { "outline": 0.017, "rim": 0.22, "roughness": 0.004 },
-	"wear": { "grime": "#8C9A80", "crackChance": 0.04 }
+	"wear": { "grime": "#8C9A80", "crackChance": 0.04 },
+	"name": "石の壁",
+	"memo": "緑、黄土色、茶色が混じる石。"
 }

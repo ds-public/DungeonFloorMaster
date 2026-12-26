@@ -1,7 +1,7 @@
 {
 	"type": "dungeonAnimation",
 	"formatVersion": 1,
-	"name": "gate_close",
+	"id": "gate_close",
 	"description": "格子戸を落とす。床で小さく弾む",
 	"target": "gate",
 	"duration": 0.9,
@@ -18,5 +18,7 @@
 	"events": [
 		{ "time": 0.33, "name": "GateHitFloor" }
 	],
-	"action": "close"
+	"action": "close",
+	"name": "格子戸を落とす",
+	"memo": "格子戸を落として閉じる。床で小さく弾む。"
 }

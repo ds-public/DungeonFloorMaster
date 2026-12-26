@@ -1,12 +1,14 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "leaf",
+	"id": "leaf",
 	"description": "広葉樹の葉",
 	"palette": [
 		{ "color": "#7FA03E", "weight": 3 },
 		{ "color": "#A2B44C", "weight": 2 },
 		{ "color": "#5C8238", "weight": 3 },
 		{ "color": "#C0BE5C", "weight": 1 }
-	]
+	],
+	"name": "広葉樹の葉",
+	"memo": "広葉樹の葉に使う色。"
 }

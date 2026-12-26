@@ -1,7 +1,7 @@
 {
 	"type": "dungeonAnimation",
 	"formatVersion": 1,
-	"name": "gate_open",
+	"id": "gate_open",
 	"description": "格子戸を引き上げる。少しずつ巻き上げる動き",
 	"target": "gate",
 	"duration": 2.0,
@@ -20,5 +20,7 @@
 	"events": [
 		{ "time": 0, "name": "GateOpenStart" }
 	],
-	"action": "open"
+	"action": "open",
+	"name": "格子戸を引き上げる",
+	"memo": "少しずつ巻き上げる動きで、格子戸を開く。"
 }

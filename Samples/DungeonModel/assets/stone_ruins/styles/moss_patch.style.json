@@ -1,7 +1,7 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "moss_patch",
+	"id": "moss_patch",
 	"description": "壁や床に貼る苔",
 	"palette": [
 		{ "color": "#4C5A28", "weight": 2 },
@@ -11,5 +11,7 @@
 	"paint": { "stroke": 0.1, "bleed": 0.4, "temperature": 0.01, "valueJitter": 0.05, "hueJitter": 0.01 },
 	"edge": { "outline": 0, "rim": 0 },
 	"wear": { "grime": "#7C8860", "crackChance": 0 },
-	"moss": { "amount": 1.0, "dark": "#2F3E1B", "light": "#83964A" }
+	"moss": { "amount": 1.0, "dark": "#2F3E1B", "light": "#83964A" },
+	"name": "苔",
+	"memo": "壁や床に貼る苔。"
 }

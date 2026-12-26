@@ -1,12 +1,14 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "forest",
+	"id": "forest",
 	"description": "背景の森。葉の色を木ごとに選ぶ",
 	"palette": [
 		{ "color": "#5E8A34", "weight": 3 },
 		{ "color": "#7FA83C", "weight": 2 },
 		{ "color": "#3F6E35", "weight": 2 },
 		{ "color": "#A3B64A", "weight": 1 }
-	]
+	],
+	"name": "背景の森",
+	"memo": "背景の森。葉の色を木ごとに選ぶ。"
 }

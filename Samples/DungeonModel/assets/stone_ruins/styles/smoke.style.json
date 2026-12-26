@@ -1,7 +1,7 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "smoke",
+	"id": "smoke",
 	"description": "煙と霧",
 	"palette": [
 		{ "color": "#F2F4F6", "weight": 2 },
@@ -10,5 +10,7 @@
 	"mortar": "#808080",
 	"paint": { "stroke": 0.06, "bleed": 0.4 },
 	"edge": { "outline": 0, "rim": 0 },
-	"wear": { "grime": "#E8E8E8", "crackChance": 0 }
+	"wear": { "grime": "#E8E8E8", "crackChance": 0 },
+	"name": "煙と霧",
+	"memo": "煙と霧に使う色。"
 }

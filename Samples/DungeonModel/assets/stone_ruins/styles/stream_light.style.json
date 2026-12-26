@@ -1,10 +1,12 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "stream_light",
+	"id": "stream_light",
 	"description": "流れる光",
 	"palette": [
 		{ "color": "#2FB4E8", "weight": 1 }
 	],
-	"mortar": "#0A2838"
+	"mortar": "#0A2838",
+	"name": "流れる光",
+	"memo": "流れる光に使う色。"
 }

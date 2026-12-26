@@ -1,9 +1,11 @@
 {
 	"type": "dungeonStyle",
 	"formatVersion": 1,
-	"name": "fallen",
+	"id": "fallen",
 	"description": "散る葉と花びら",
 	"palette": [
 		{ "color": "#FFFFFF", "weight": 1 }
-	]
+	],
+	"name": "散る葉と花びら",
+	"memo": "画面の手前に降る葉と花びらの色。"
 }

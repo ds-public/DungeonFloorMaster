@@ -10,5 +10,7 @@
 	"pattern": { "kind": "plain" },
 	"seed": 2,
 	"alpha": { "shape": "leaves", "clumps": 90, "drop": 0.95 },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "太い木の葉",
+	"memo": "太い木の、葉のかたまり"
 }

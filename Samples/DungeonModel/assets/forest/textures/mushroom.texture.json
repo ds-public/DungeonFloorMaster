@@ -9,5 +9,7 @@
 	"paintPixels": [ 512, 512 ],
 	"pattern": { "kind": "plain" },
 	"alpha": { "shape": "mushroom", "spots": "#F2E6CC" },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "赤いキノコ",
+	"memo": "傘の赤いキノコ"
 }

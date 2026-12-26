@@ -19,5 +19,7 @@
 		"gap": 0.018,
 		"corner": [ 0.25, 0.6 ]
 	},
-	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 }
+	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 },
+	"name": "石の天井",
+	"memo": "天井に使う石組み"
 }

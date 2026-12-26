@@ -16,5 +16,7 @@
 			{ "shape": "polygon", "center": [ 0, 0 ], "radius": 1.4, "sides": 4, "width": 0.05, "depth": -0.012 },
 			{ "shape": "circle", "center": [ 0, 0 ], "radius": 0.4, "fill": true, "depth": 0.015 }
 		]
-	}
+	},
+	"name": "溝が交わる床",
+	"memo": "光の通る溝が十字に交わる床"
 }

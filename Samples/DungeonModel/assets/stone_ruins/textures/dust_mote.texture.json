@@ -9,5 +9,7 @@
 	"paintPixels": [ 64, 64 ],
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0, "normalStrength": 0 },
-	"alpha": { "shape": "spark", "core": "#FFFFFF", "edge": "#D8D2C4" }
+	"alpha": { "shape": "spark", "core": "#FFFFFF", "edge": "#D8D2C4" },
+	"name": "ほこり",
+	"memo": "空中を漂うほこりの粒"
 }

@@ -8,6 +8,8 @@
 	"materials": [
 		{
 			"id": "bank_soil",
+			"name": "土手",
+			"memo": "上は草、下は土の見える土手",
 			"color": "Models/Wall/Textures/bank_soil_color.png",
 			"normal": "Models/Wall/Textures/bank_soil_normal.png",
 			"size": [ 5, 1.5625 ],
@@ -15,6 +17,8 @@
 		},
 		{
 			"id": "grass_ground",
+			"name": "草地",
+			"memo": "草の生えた、基本の地面",
 			"color": "Models/Floor/Textures/grass_ground_color.png",
 			"normal": "Models/Floor/Textures/grass_ground_normal.png",
 			"size": [ 5, 5 ],
@@ -22,6 +26,8 @@
 		},
 		{
 			"id": "path_ground",
+			"name": "小道",
+			"memo": "草の縁が残る、踏み固めた小道",
 			"color": "Models/Floor/Textures/path_ground_color.png",
 			"normal": "Models/Floor/Textures/path_ground_normal.png",
 			"size": [ 5, 5 ],
@@ -29,6 +35,8 @@
 		},
 		{
 			"id": "bough",
+			"name": "枝葉",
+			"memo": "頭上に張り出す枝葉",
 			"color": "Models/Object/Textures/bough_color.png",
 			"normal": "Models/Object/Textures/bough_normal.png",
 			"size": [ 5, 2.5 ],
@@ -37,6 +45,8 @@
 		},
 		{
 			"id": "mushroom_brown",
+			"name": "茶色のキノコ",
+			"memo": "傘の茶色いキノコ",
 			"color": "Models/Object/Textures/mushroom_brown_color.png",
 			"normal": "Models/Object/Textures/mushroom_brown_normal.png",
 			"size": [ 0.5, 0.5 ],
@@ -45,6 +55,8 @@
 		},
 		{
 			"id": "bush",
+			"name": "低木",
+			"memo": "葉の茂った低木",
 			"color": "Models/Object/Textures/bush_color.png",
 			"normal": "Models/Object/Textures/bush_normal.png",
 			"size": [ 2, 1.5 ],
@@ -53,6 +65,8 @@
 		},
 		{
 			"id": "crown",
+			"name": "太い木の葉",
+			"memo": "太い木の、葉のかたまり",
 			"color": "Models/Object/Textures/crown_color.png",
 			"normal": "Models/Object/Textures/crown_normal.png",
 			"size": [ 5, 3.75 ],
@@ -61,6 +75,8 @@
 		},
 		{
 			"id": "tree_fir",
+			"name": "針葉樹",
+			"memo": "とがった形の針葉樹",
 			"color": "Models/Object/Textures/tree_fir_color.png",
 			"normal": "Models/Object/Textures/tree_fir_normal.png",
 			"size": [ 4.5, 6 ],
@@ -69,6 +85,8 @@
 		},
 		{
 			"id": "bush_flower",
+			"name": "花の低木",
+			"memo": "花の咲く低木",
 			"color": "Models/Object/Textures/bush_flower_color.png",
 			"normal": "Models/Object/Textures/bush_flower_normal.png",
 			"size": [ 2, 1.5 ],
@@ -77,6 +95,8 @@
 		},
 		{
 			"id": "mushroom",
+			"name": "赤いキノコ",
+			"memo": "傘の赤いキノコ",
 			"color": "Models/Object/Textures/mushroom_color.png",
 			"normal": "Models/Object/Textures/mushroom_normal.png",
 			"size": [ 0.5, 0.5 ],
@@ -85,6 +105,8 @@
 		},
 		{
 			"id": "tree_round",
+			"name": "丸い木",
+			"memo": "丸く茂る中木",
 			"color": "Models/Object/Textures/tree_round_color.png",
 			"normal": "Models/Object/Textures/tree_round_normal.png",
 			"size": [ 4.5, 6 ],
@@ -93,6 +115,8 @@
 		},
 		{
 			"id": "tree_tall",
+			"name": "背の高い木",
+			"memo": "幹の長い中木",
 			"color": "Models/Object/Textures/tree_tall_color.png",
 			"normal": "Models/Object/Textures/tree_tall_normal.png",
 			"size": [ 4.5, 6 ],
@@ -101,6 +125,8 @@
 		},
 		{
 			"id": "crown_top",
+			"name": "太い木の上の葉",
+			"memo": "太い木の、上側の葉",
 			"color": "Models/Object/Textures/crown_top_color.png",
 			"normal": "Models/Object/Textures/crown_top_normal.png",
 			"size": [ 5, 3.75 ],
@@ -109,6 +135,8 @@
 		},
 		{
 			"id": "grass_tuft",
+			"name": "草の株",
+			"memo": "背の高い草の株",
 			"color": "Models/Object/Textures/grass_tuft_color.png",
 			"normal": "Models/Object/Textures/grass_tuft_normal.png",
 			"size": [ 1.2, 0.9 ],
@@ -117,6 +145,8 @@
 		},
 		{
 			"id": "bark",
+			"name": "樹皮",
+			"memo": "縦に裂けた樹皮",
 			"color": "Models/Object/Textures/bark_color.png",
 			"normal": "Models/Object/Textures/bark_normal.png",
 			"size": [ 2, 4 ],
@@ -124,6 +154,8 @@
 		},
 		{
 			"id": "forest_line",
+			"name": "遠くの森",
+			"memo": "背景に使う、木を横に並べた遠くの森",
 			"color": "Models/Backdrop/Textures/forest_line_color.png",
 			"normal": "Models/Backdrop/Textures/forest_line_normal.png",
 			"size": [ 20, 10 ],
@@ -132,6 +164,8 @@
 		},
 		{
 			"id": "mountains",
+			"name": "遠くの山並み",
+			"memo": "背景に使う、遠くの山並み",
 			"color": "Models/Backdrop/Textures/mountains_color.png",
 			"normal": "Models/Backdrop/Textures/mountains_normal.png",
 			"size": [ 20, 5 ],

@@ -10,5 +10,7 @@
 	"pattern": { "kind": "plain" },
 	"seed": 6,
 	"alpha": { "shape": "bush", "clumps": 60, "clump": 0.5, "leaf": 0.13 },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "太い木の上の葉",
+	"memo": "太い木の、上側の葉"
 }

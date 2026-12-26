@@ -23,5 +23,7 @@
 	"variants": [
 		{ "name": "b", "colorSeed": 101 },
 		{ "name": "c", "layoutSeed": 7 }
-	]
+	],
+	"name": "石積みの壁",
+	"memo": "石を積んだ、基本の壁"
 }

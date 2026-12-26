@@ -9,5 +9,7 @@
 	"paintPixels": [ 512, 384 ],
 	"pattern": { "kind": "plain" },
 	"alpha": { "shape": "bush" },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "低木",
+	"memo": "葉の茂った低木"
 }

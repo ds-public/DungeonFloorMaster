@@ -7,5 +7,7 @@
 	"size": [ 5, 5 ],
 	"pixels": [ 1024, 1024 ],
 	"paintPixels": [ 1024, 1024 ],
-	"pattern": { "kind": "turf", "count": 8500, "bare": 0.62, "blade": 0.2, "stones": 70, "clump": 1.6 }
+	"pattern": { "kind": "turf", "count": 8500, "bare": 0.62, "blade": 0.2, "stones": 70, "clump": 1.6 },
+	"name": "小道",
+	"memo": "草の縁が残る、踏み固めた小道"
 }

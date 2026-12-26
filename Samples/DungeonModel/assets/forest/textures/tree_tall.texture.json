@@ -10,5 +10,7 @@
 	"pattern": { "kind": "plain" },
 	"seed": 7,
 	"alpha": { "shape": "tree", "bare": 0.48, "crown": 1.7, "clumps": 30, "trunkWidth": 0.26 },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "背の高い木",
+	"memo": "幹の長い中木"
 }

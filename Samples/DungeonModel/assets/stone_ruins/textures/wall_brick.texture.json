@@ -19,5 +19,7 @@
 	},
 	"variants": [
 		{ "name": "b", "layoutSeed": 12 }
-	]
+	],
+	"name": "レンガの壁",
+	"memo": "苔の生えたレンガの壁"
 }

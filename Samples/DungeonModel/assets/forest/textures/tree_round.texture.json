@@ -9,5 +9,7 @@
 	"paintPixels": [ 768, 1024 ],
 	"pattern": { "kind": "plain" },
 	"alpha": { "shape": "tree" },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "丸い木",
+	"memo": "丸く茂る中木"
 }

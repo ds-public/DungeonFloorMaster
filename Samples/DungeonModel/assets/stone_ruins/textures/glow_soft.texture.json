@@ -10,5 +10,7 @@
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0, "normalStrength": 0 },
 	"alpha": { "shape": "spark", "core": "#FFFFFF", "edge": "#FFFFFF", "size": 0.02 },
-	"glow": 1
+	"glow": 1,
+	"name": "にじむ光",
+	"memo": "火の周りににじむ光"
 }

@@ -9,5 +9,7 @@
 	"seed": 6,
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0.012, "bevel": 0.01, "normalStrength": 1.0 },
-	"paintPixels": [ 256, 256 ]
+	"paintPixels": [ 256, 256 ],
+	"name": "鉄",
+	"memo": "金具や格子に使う鉄"
 }

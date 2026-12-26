@@ -10,5 +10,7 @@
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0, "normalStrength": 0 },
 	"alpha": { "shape": "spark" },
-	"glow": 1
+	"glow": 1,
+	"name": "火の粉",
+	"memo": "火から舞い上がる火の粉"
 }

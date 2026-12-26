@@ -8,6 +8,8 @@
 	"materials": [
 		{
 			"id": "wall_stone",
+			"name": "石積みの壁",
+			"memo": "石を積んだ、基本の壁",
 			"color": "Models/Wall/Textures/wall_stone_color.png",
 			"normal": "Models/Wall/Textures/wall_stone_normal.png",
 			"size": [ 5.0, 5.0 ],
@@ -26,6 +28,8 @@
 		},
 		{
 			"id": "trim_stone",
+			"name": "縁の石",
+			"memo": "腰石、縁石、柱に使う石",
 			"color": "Models/Wall/Textures/trim_stone_color.png",
 			"normal": "Models/Wall/Textures/trim_stone_normal.png",
 			"size": [ 2.4, 2.4 ],
@@ -33,6 +37,8 @@
 		},
 		{
 			"id": "wall_brick",
+			"name": "レンガの壁",
+			"memo": "苔の生えたレンガの壁",
 			"color": "Models/Wall/Textures/wall_brick_color.png",
 			"normal": "Models/Wall/Textures/wall_brick_normal.png",
 			"size": [ 5.0, 5.0 ],
@@ -46,6 +52,8 @@
 		},
 		{
 			"id": "wood_plank",
+			"name": "木の板",
+			"memo": "縦に並べた木の板",
 			"color": "Models/Door/Textures/wood_plank_color.png",
 			"normal": "Models/Door/Textures/wood_plank_normal.png",
 			"size": [ 2.0, 2.0 ],
@@ -53,6 +61,8 @@
 		},
 		{
 			"id": "iron_plain",
+			"name": "鉄",
+			"memo": "金具や格子に使う鉄",
 			"color": "Models/Door/Textures/iron_plain_color.png",
 			"normal": "Models/Door/Textures/iron_plain_normal.png",
 			"size": [ 1.0, 1.0 ],
@@ -60,6 +70,8 @@
 		},
 		{
 			"id": "floor_stone",
+			"name": "石の床",
+			"memo": "石を敷いた、基本の床",
 			"color": "Models/Floor/Textures/floor_stone_color.png",
 			"normal": "Models/Floor/Textures/floor_stone_normal.png",
 			"size": [ 5.0, 5.0 ],
@@ -67,6 +79,8 @@
 		},
 		{
 			"id": "floor_channel",
+			"name": "溝のある床",
+			"memo": "光の通る溝を 1 本彫った床",
 			"color": "Models/Floor/Textures/floor_channel_color.png",
 			"normal": "Models/Floor/Textures/floor_channel_normal.png",
 			"size": [ 5.0, 5.0 ],
@@ -74,6 +88,8 @@
 		},
 		{
 			"id": "floor_channel_cross",
+			"name": "溝が交わる床",
+			"memo": "光の通る溝が十字に交わる床",
 			"color": "Models/Floor/Textures/floor_channel_cross_color.png",
 			"normal": "Models/Floor/Textures/floor_channel_cross_normal.png",
 			"size": [ 5.0, 5.0 ],
@@ -81,6 +97,8 @@
 		},
 		{
 			"id": "floor_seal",
+			"name": "紋様の床",
+			"memo": "星と円の紋様を彫った床",
 			"color": "Models/Floor/Textures/floor_seal_color.png",
 			"normal": "Models/Floor/Textures/floor_seal_normal.png",
 			"size": [ 5.0, 5.0 ],
@@ -88,6 +106,8 @@
 		},
 		{
 			"id": "ceiling_stone",
+			"name": "石の天井",
+			"memo": "天井に使う石組み",
 			"color": "Models/Ceiling/Textures/ceiling_stone_color.png",
 			"normal": "Models/Ceiling/Textures/ceiling_stone_normal.png",
 			"size": [ 5.0, 5.0 ],
@@ -95,6 +115,8 @@
 		},
 		{
 			"id": "grass_blades",
+			"name": "草",
+			"memo": "草のひと株",
 			"color": "Models/Object/Textures/grass_blades_color.png",
 			"normal": "Models/Object/Textures/grass_blades_normal.png",
 			"size": [ 0.9, 0.7 ],
@@ -103,6 +125,8 @@
 		},
 		{
 			"id": "stream_rise",
+			"name": "昇る光",
+			"memo": "柱を昇る光の筋",
 			"color": "Models/Object/Textures/stream_rise_color.png",
 			"normal": "Models/Object/Textures/stream_rise_normal.png",
 			"size": [ 1.4, 2.8 ],
@@ -112,6 +136,8 @@
 		},
 		{
 			"id": "step_stone",
+			"name": "階段の段",
+			"memo": "階段の段に使う長い石",
 			"color": "Models/Object/Textures/step_stone_color.png",
 			"normal": "Models/Object/Textures/step_stone_normal.png",
 			"size": [ 2.4, 2.4 ],
@@ -119,6 +145,8 @@
 		},
 		{
 			"id": "void",
+			"name": "闇",
+			"memo": "階段の奥の闇",
 			"color": "Models/Object/Textures/void_color.png",
 			"normal": "Models/Object/Textures/void_normal.png",
 			"size": [ 1.0, 1.0 ],
@@ -126,6 +154,8 @@
 		},
 		{
 			"id": "moss_patch",
+			"name": "苔",
+			"memo": "苔のかたまり。縁へ行くほど途切れる",
 			"color": "Models/Object/Textures/moss_patch_color.png",
 			"normal": "Models/Object/Textures/moss_patch_normal.png",
 			"size": [ 2.2, 2.2 ],
@@ -134,6 +164,8 @@
 		},
 		{
 			"id": "rune_a",
+			"name": "光の紋様 a",
+			"memo": "床に浮かぶ光の紋様",
 			"color": "Models/Floor/Textures/rune_a_color.png",
 			"normal": "Models/Floor/Textures/rune_a_normal.png",
 			"size": [ 4.4, 4.4 ],
@@ -143,6 +175,8 @@
 		},
 		{
 			"id": "stream_line",
+			"name": "流れる光",
+			"memo": "床の溝を流れる光の筋",
 			"color": "Models/Object/Textures/stream_line_color.png",
 			"normal": "Models/Object/Textures/stream_line_normal.png",
 			"size": [ 1.25, 2.5 ],
@@ -152,6 +186,8 @@
 		},
 		{
 			"id": "rune_b",
+			"name": "光の紋様 b",
+			"memo": "床に浮かぶ光の紋様",
 			"color": "Models/Floor/Textures/rune_b_color.png",
 			"normal": "Models/Floor/Textures/rune_b_normal.png",
 			"size": [ 4.4, 4.4 ],
@@ -161,6 +197,8 @@
 		},
 		{
 			"id": "rune_c",
+			"name": "光の紋様 c",
+			"memo": "床に浮かぶ光の紋様",
 			"color": "Models/Floor/Textures/rune_c_color.png",
 			"normal": "Models/Floor/Textures/rune_c_normal.png",
 			"size": [ 4.4, 4.4 ],
@@ -170,6 +208,8 @@
 		},
 		{
 			"id": "dust_mote",
+			"name": "ほこり",
+			"memo": "空中を漂うほこりの粒",
 			"color": "Models/Particle/Textures/dust_mote_color.png",
 			"normal": "Models/Particle/Textures/dust_mote_normal.png",
 			"size": [ 0.1, 0.1 ],
@@ -178,6 +218,8 @@
 		},
 		{
 			"id": "smoke_a",
+			"name": "煙 1",
+			"memo": "煙と霧の塊 1/2",
 			"color": "Models/Particle/Textures/smoke_a_color.png",
 			"normal": "Models/Particle/Textures/smoke_a_normal.png",
 			"size": [ 1, 1 ],
@@ -186,6 +228,8 @@
 		},
 		{
 			"id": "smoke_b",
+			"name": "煙 2",
+			"memo": "煙と霧の塊 2/2",
 			"color": "Models/Particle/Textures/smoke_b_color.png",
 			"normal": "Models/Particle/Textures/smoke_b_normal.png",
 			"size": [ 1, 1 ],
@@ -194,6 +238,8 @@
 		},
 		{
 			"id": "glow_soft",
+			"name": "にじむ光",
+			"memo": "火の周りににじむ光",
 			"color": "Models/Particle/Textures/glow_soft_color.png",
 			"normal": "Models/Particle/Textures/glow_soft_normal.png",
 			"size": [ 1, 1 ],
@@ -203,6 +249,8 @@
 		},
 		{
 			"id": "flame_a",
+			"name": "松明の炎 1",
+			"memo": "炎のコマ 1/3",
 			"color": "Models/Object/Textures/flame_a_color.png",
 			"normal": "Models/Object/Textures/flame_a_normal.png",
 			"size": [ 0.4, 0.6 ],
@@ -212,6 +260,8 @@
 		},
 		{
 			"id": "flame_b",
+			"name": "松明の炎 2",
+			"memo": "炎のコマ 2/3",
 			"color": "Models/Object/Textures/flame_b_color.png",
 			"normal": "Models/Object/Textures/flame_b_normal.png",
 			"size": [ 0.4, 0.6 ],
@@ -221,6 +271,8 @@
 		},
 		{
 			"id": "flame_c",
+			"name": "松明の炎 3",
+			"memo": "炎のコマ 3/3",
 			"color": "Models/Object/Textures/flame_c_color.png",
 			"normal": "Models/Object/Textures/flame_c_normal.png",
 			"size": [ 0.4, 0.6 ],
@@ -230,6 +282,8 @@
 		},
 		{
 			"id": "spark_ember",
+			"name": "火の粉",
+			"memo": "火から舞い上がる火の粉",
 			"color": "Models/Particle/Textures/spark_ember_color.png",
 			"normal": "Models/Particle/Textures/spark_ember_normal.png",
 			"size": [ 0.1, 0.1 ],
@@ -239,6 +293,8 @@
 		},
 		{
 			"id": "forest_line",
+			"name": "遠くの森",
+			"memo": "背景に使う、木を横に並べた遠くの森",
 			"color": "Models/Backdrop/Textures/forest_line_color.png",
 			"normal": "Models/Backdrop/Textures/forest_line_normal.png",
 			"size": [ 20, 10 ],
@@ -247,6 +303,8 @@
 		},
 		{
 			"id": "mountains",
+			"name": "遠くの山並み",
+			"memo": "背景に使う、遠くの山並み",
 			"color": "Models/Backdrop/Textures/mountains_color.png",
 			"normal": "Models/Backdrop/Textures/mountains_normal.png",
 			"size": [ 20, 5 ],

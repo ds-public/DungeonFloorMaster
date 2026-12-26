@@ -9,5 +9,7 @@
 	"paintPixels": [ 512, 384 ],
 	"pattern": { "kind": "plain" },
 	"alpha": { "shape": "blades", "count": 40, "width": 0.05 },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "草の株",
+	"memo": "背の高い草の株"
 }

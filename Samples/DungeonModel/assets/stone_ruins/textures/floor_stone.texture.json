@@ -19,5 +19,7 @@
 		"gap": 0.016,
 		"corner": [ 0.25, 0.6 ]
 	},
-	"relief": { "height": 0.022, "bevel": 0.05, "normalStrength": 1.0 }
+	"relief": { "height": 0.022, "bevel": 0.05, "normalStrength": 1.0 },
+	"name": "石の床",
+	"memo": "石を敷いた、基本の床"
 }

@@ -20,5 +20,7 @@
 		"corner": [ 0.15, 0.35 ]
 	},
 	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 },
-	"paintPixels": [ 512, 512 ]
+	"paintPixels": [ 512, 512 ],
+	"name": "縁の石",
+	"memo": "腰石、縁石、柱に使う石"
 }

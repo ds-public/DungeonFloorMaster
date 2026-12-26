@@ -8,5 +8,7 @@
 	"pixels": [ 16, 16 ],
 	"paintPixels": [ 32, 32 ],
 	"pattern": { "kind": "plain" },
-	"relief": { "height": 0, "normalStrength": 0 }
+	"relief": { "height": 0, "normalStrength": 0 },
+	"name": "闇",
+	"memo": "階段の奥の闇"
 }

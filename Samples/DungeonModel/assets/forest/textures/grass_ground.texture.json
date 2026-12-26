@@ -7,5 +7,7 @@
 	"size": [ 5, 5 ],
 	"pixels": [ 1024, 1024 ],
 	"paintPixels": [ 1024, 1024 ],
-	"pattern": { "kind": "turf", "count": 9000, "bare": 0.1 }
+	"pattern": { "kind": "turf", "count": 9000, "bare": 0.1 },
+	"name": "草地",
+	"memo": "草の生えた、基本の地面"
 }

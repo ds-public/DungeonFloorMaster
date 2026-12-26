@@ -20,5 +20,7 @@
 		"corner": [ 0.08, 0.2 ]
 	},
 	"relief": { "height": 0.035, "bevel": 0.05, "normalStrength": 1.0 },
-	"paintPixels": [ 512, 512 ]
+	"paintPixels": [ 512, 512 ],
+	"name": "階段の段",
+	"memo": "階段の段に使う長い石"
 }

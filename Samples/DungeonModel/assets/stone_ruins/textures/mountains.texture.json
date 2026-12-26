@@ -9,5 +9,7 @@
 	"paintPixels": [ 2048, 512 ],
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0 },
-	"alpha": { "shape": "ridge" }
+	"alpha": { "shape": "ridge" },
+	"name": "遠くの山並み",
+	"memo": "背景に使う、遠くの山並み"
 }

@@ -10,5 +10,7 @@
 	"seed": 5,
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0.01, "normalStrength": 1.2 },
-	"alpha": { "shape": "patch", "amount": 0.6, "clump": 0.45, "softness": 0.07 }
+	"alpha": { "shape": "patch", "amount": 0.6, "clump": 0.45, "softness": 0.07 },
+	"name": "苔",
+	"memo": "苔のかたまり。縁へ行くほど途切れる"
 }

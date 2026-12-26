@@ -11,5 +11,7 @@
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0, "normalStrength": 0 },
 	"alpha": { "shape": "stream", "lines": 4, "width": 0.32, "pulses": 2, "length": 0.5, "base": 0.22 },
-	"glow": 1.4
+	"glow": 1.4,
+	"name": "昇る光",
+	"memo": "柱を昇る光の筋"
 }

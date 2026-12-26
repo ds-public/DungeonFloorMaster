@@ -9,5 +9,7 @@
 	"paintPixels": [ 2048, 1024 ],
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0 },
-	"alpha": { "shape": "treeline" }
+	"alpha": { "shape": "treeline" },
+	"name": "遠くの森",
+	"memo": "背景に使う、木を横に並べた遠くの森"
 }

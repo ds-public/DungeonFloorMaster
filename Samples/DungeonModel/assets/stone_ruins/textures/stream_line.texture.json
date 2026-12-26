@@ -11,5 +11,7 @@
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0, "normalStrength": 0 },
 	"alpha": { "shape": "stream", "lines": 1, "width": 0.15, "pulses": 2, "length": 0.4, "base": 0.3 },
-	"glow": 1.2
+	"glow": 1.2,
+	"name": "流れる光",
+	"memo": "床の溝を流れる光の筋"
 }

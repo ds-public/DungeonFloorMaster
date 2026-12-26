@@ -10,5 +10,7 @@
 	"seed": 4,
 	"pattern": { "kind": "plain" },
 	"relief": { "height": 0, "normalStrength": 0 },
-	"alpha": { "shape": "puff" }
+	"alpha": { "shape": "puff" },
+	"name": "煙 1",
+	"memo": "煙と霧の塊 1/2"
 }

@@ -10,5 +10,7 @@
 	"pattern": { "kind": "plain" },
 	"seed": 5,
 	"alpha": { "shape": "bush", "berry": "#F0D8E8", "berries": 16 },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "花の低木",
+	"memo": "花の咲く低木"
 }

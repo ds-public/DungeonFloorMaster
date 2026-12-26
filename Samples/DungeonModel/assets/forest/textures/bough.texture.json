@@ -9,5 +9,7 @@
 	"paintPixels": [ 1024, 512 ],
 	"pattern": { "kind": "plain" },
 	"alpha": { "shape": "leaves" },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "枝葉",
+	"memo": "頭上に張り出す枝葉"
 }

@@ -10,5 +10,7 @@
 	"pattern": { "kind": "plain" },
 	"seed": 4,
 	"alpha": { "shape": "mushroom", "cap": "#9A7246", "count": 4, "size": 0.42 },
-	"relief": { "height": 0 }
+	"relief": { "height": 0 },
+	"name": "茶色のキノコ",
+	"memo": "傘の茶色いキノコ"
 }

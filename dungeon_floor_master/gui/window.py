@@ -15,7 +15,7 @@ from . import placement, start, theme, tips
 from .dialogs import FACES, ControlDialog, IssueDialog, OperationDialog, PreviewDialog, FloorDialog, SettingDialog, ask_folder
 from .fields import Choice
 from .help import AboutDialog
-from .map import NORMAL, RULER, MapFrame, MapView
+from .map import MODES, NORMAL, RULER, MapFrame, MapView
 from .panels import TIMES, FloorList, FloorPanel, HistoryPanel, Icons, SelectionPanel, SlotList, ZonePanel, quiet, scroll
 from .preview import PreviewView
 from .placement import LEFT, MIDDLE, RIGHT
@@ -34,9 +34,7 @@ LAYOUTS = (
 MAP_LEAST, PREVIEW_LEAST = 360, 320
 DISPLAYS = "whole", "aspect"		# プレビューの全体表示と、アスペクト比維持
 TOOLS = (
-	("cell", "空間作成", "クリックかドラッグで、部屋や通路になる空間を作る。周りの壁は自動で置く"),
-	("unused", "空間削除", "クリックかドラッグで、空間を消して使わないグリッドに戻す。中の床、壁、置物なども消える"),
-	("select", "空間選択", "クリックかドラッグで空間を選び、「コピー」を押す。黄色い枠をドラッグして、「貼り付け」を押す。右クリックか Esc で、1 つ前に戻る"),
+	("space", "空間", "部屋や通路になる空間を作る、消す、選ぶ。地図の左下のボタンで切り替える"),
 	("wall", "壁", "最も近い境界に、壁、扉、アーチを置く。すでにあれば置き換え、0 番で消す。一覧からプレビューの壁へドラッグすると差し替える"),
 	("floor", "床", "床を置く。すでにあれば置き換え、0 番で穴にする。T で向きを変える。一覧からプレビューの床へドラッグすると差し替える"),
 	("ceiling", "天井", "天井を置く。すでにあれば置き換え、0 番で吹き抜けにする。T で向きを変える。一覧からプレビューの天井へドラッグすると差し替える"),
@@ -418,7 +416,7 @@ class MainWindow(QMainWindow):
 		self.tools, group = {}, QActionGroup(self)
 		for name, text, tip in TOOLS:
 			action = QAction(text, self, checkable=True, toolTip=tip)
-			action.triggered.connect(lambda _=False, name=name: self.session.choose(name))
+			action.triggered.connect(lambda _=False, name=name: self._pick_tool(name))
 			group.addAction(action)
 			self.toolbar.addAction(action)
 			self.tools[name] = action
@@ -437,6 +435,13 @@ class MainWindow(QMainWindow):
 		self.tip = QLabel("")
 		theme.paint(self.tip, "color: {weak}; padding-left: 12px;")
 		self.toolbar.addWidget(self.tip)
+
+	def _pick_tool(self, name):
+		"""道具を選ぶ。「空間」では、「作成」「削除」「選択」のうち、最後に選んだものにする。"""
+		if name != "space":
+			self.session.choose(name)
+		elif self.session.tool not in SPACES:
+			self.session.choose(self.session.space)
 
 	def _one(self, on):
 		self.session.one_side = on
@@ -544,6 +549,7 @@ class MainWindow(QMainWindow):
 		except ToolError:
 			name = self.session.root.name		# 管理ファイルが壊れていても、編集は続けられる
 		self.setWindowTitle(" - ".join([*([floor.id] if floor else []), name + ("（未保存の変更あり）" if dirty else ""), "DungeonFloorMaster"]))
+		self.floor_setting.setWindowTitle(" - ".join([*([floor.id] if floor else []), "フロア設定"]))
 		self.keep.setEnabled(dirty and not self.session.locked)
 		self.about.load()
 
@@ -573,10 +579,10 @@ class MainWindow(QMainWindow):
 
 	def _tool(self):
 		tool = self.session.tool
-		self.tools[tool].setChecked(True)
+		self.tools["space" if tool in SPACES else tool].setChecked(True)
 		self.anchor_action.setVisible(tool == "prop")
 		self.follow_action.setVisible(tool not in ("unused", "select"))
-		self.tip.setText(self.tools[tool].toolTip())
+		self.tip.setText(MODES[tool][1] if tool in MODES else self.tools[tool].toolTip())
 		self._show_side()
 
 	def _show_side(self):
@@ -702,10 +708,11 @@ class MainWindow(QMainWindow):
 			self._elapsed()
 		else:
 			self.second.stop()
-		for action in (*(a for n, a in self.tools.items() if n != "select"), *self.edits):
+		for action in (*(a for n, a in self.tools.items() if n != "space"), *self.edits):
 			action.setEnabled(not locked)
 		self._title()
 		self.floors.add.setEnabled(not locked)
+		self.floors.list.fixed = locked
 		self.floors.gone.setEnabled(not locked and self.session.floor is not None)
 		self._name_choice()
 		self.adjust.setEnabled(not locked)

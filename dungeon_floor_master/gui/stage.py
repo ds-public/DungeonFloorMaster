@@ -65,6 +65,7 @@ class Stage(QWidget):
 		self.show()
 		self.raise_()
 		# 小窓が右下へよけても、ボタンを隠さない
+		self.board.modes.raise_()
 		self.board.clips.raise_()
 
 	def _move(self, floating):

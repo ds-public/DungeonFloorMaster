@@ -5,11 +5,12 @@ import os
 from dungeon_kit import daytime
 from dungeon_kit.render import Renderer
 from PySide6.QtCore import QMimeData, QPoint, QPointF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QDrag, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import QColor, QCursor, QDrag, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 from ..errors import ToolError
 from ..files import history
+from ..floor.fields import NAME_LIMIT
 from ..floor import cells, environment, family, inspect, model, operations, screen
 from ..preview import plan, thumbs
 from ..preview.library import Library
@@ -164,16 +165,72 @@ class Icons:
 			self.renderer, self.usable = None, False
 
 
+class FloorItems(QListWidget):
+	"""フロアの名前の一覧。クリックで選び、ドラッグで並べ替える。押しただけでは選ばない。"""
+
+	freed = Signal()				# マウスのボタンを離したか、ドラッグが終わった
+	shifted = Signal(str, int)		# 動かすフロアのファイル名と、移した後の位置
+
+	def __init__(self):
+		super().__init__()
+		self.held = False		# マウスのボタンを押しているか
+		self.fixed = False		# 並べ替えを止めるか
+		self.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+
+	def mousePressEvent(self, event):
+		self.held = True
+		super().mousePressEvent(event)
+
+	def mouseReleaseEvent(self, event):
+		super().mouseReleaseEvent(event)
+		self._free()
+
+	def _free(self):
+		self.held = False
+		self.freed.emit()
+
+	def startDrag(self, actions):
+		"""項目の移動は、並び順を変えた後の読み直しに任せる。標準の処理では、落とした後に項目が消される。"""
+		item = self.currentItem()
+		if item and not self.fixed:
+			area = self.visualItemRect(item)
+			drag = QDrag(self)
+			drag.setMimeData(self.mimeData([item]))
+			drag.setPixmap(self.viewport().grab(area))
+			drag.setHotSpot(self.viewport().mapFromGlobal(QCursor.pos()) - area.topLeft())
+			drag.exec(Qt.DropAction.MoveAction)
+		self._free()
+
+	def dropEvent(self, event):
+		self.stopAutoScroll()
+		self.setState(QListWidget.State.NoState)
+		self.viewport().update()
+		item, source = self.itemAt(event.position().toPoint()), self.currentRow()
+		if not self.held or source < 0 or self.fixed:
+			event.ignore()
+			return
+		# 項目の上半分なら前、下半分なら後ろ。項目のない所では、最後に移す
+		to = self.count() if item is None else self.row(item) + (event.position().y() > self.visualItemRect(item).center().y())
+		to -= to > source
+		event.acceptProposedAction()
+		if to != source:
+			self.shifted.emit(self.item(source).data(ROLE), to)
+
+
 class FloorList(QWidget):
 	"""フロアの一覧、追加、名前の変更など。「フロア選択」の中身。"""
 
 	def __init__(self, session):
 		super().__init__()
 		self.session = session
-		self.list = QListWidget()
-		self.list.currentItemChanged.connect(lambda item: item and item.data(ROLE) != session.name and session.open_floor(item.data(ROLE)))
+		self.list = FloorItems()
+		# 上下のキーでは、動かすたびに切り替える。マウスでは、離したときに切り替える
+		self.list.currentItemChanged.connect(lambda item: None if self.list.held else self._pick(item))
+		self.list.itemClicked.connect(self._pick)
+		self.list.freed.connect(self._mark)
+		self.list.shifted.connect(lambda name, to: session.command("floor", "move", name, to))
 		self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-		self.list.customContextMenuRequested.connect(lambda p: self._menu().exec(self.list.mapToGlobal(p)))
+		self.list.customContextMenuRequested.connect(self._context)
 		self.add = QPushButton("作成…", clicked=self.create)
 		self.more = QPushButton("操作", clicked=lambda: self._menu().exec(self.more.mapToGlobal(self.more.rect().bottomLeft())))
 		self.gone = QPushButton("削除…", clicked=self.delete)
@@ -191,19 +248,43 @@ class FloorList(QWidget):
 	def load(self, *_):
 		session = self.session
 		self.gone.setEnabled(session.floor is not None and not session.locked)
+		names = session.project.settings["floors"]
 		with quiet(self.list):
-			self.list.clear()
-			for name in session.project.settings["floors"]:
+			# 並びが同じなら項目を作り直さない。作り直すと、ダブルクリックの 2 回目が別の項目とみなされる
+			if [self.list.item(i).data(ROLE) for i in range(self.list.count())] != names:
+				self.list.clear()
+				for name in names:
+					item = QListWidgetItem()
+					item.setData(ROLE, name)
+					# 項目の上には落とせないようにし、差し込む位置だけを線で示す
+					item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsDropEnabled)
+					self.list.addItem(item)
+			for i, name in enumerate(names):
 				try:
 					text = session.floor.id if name == session.name else session.project.identifier(name) or name
 				except ToolError:
 					text = f"{name}（読めません）"
 				# 保存していない変更があるフロアには、印を付ける
-				item = QListWidgetItem(text + (" *" if session.project.path(name) in session.project.pending else ""))
-				item.setData(ROLE, name)
-				self.list.addItem(item)
-				if name == session.name:
-					self.list.setCurrentItem(item)
+				self.list.item(i).setText(text + (" *" if session.project.path(name) in session.project.pending else ""))
+		self._mark()
+
+	def _mark(self):
+		"""今のフロアを示す。押したまま外で離したときや、並べ替えた後に、元へ戻す。"""
+		if self.list.held:
+			return
+		with quiet(self.list):
+			for i in range(self.list.count()):
+				if self.list.item(i).data(ROLE) == self.session.name:
+					self.list.setCurrentRow(i)
+
+	def _pick(self, item):
+		if item and item.data(ROLE) != self.session.name:
+			self.session.open_floor(item.data(ROLE))
+
+	def _context(self, pos):
+		"""右クリックしたフロアを開いてから、そのフロアに対するメニューを出す。"""
+		self._pick(self.list.itemAt(pos))
+		self._menu().exec(self.list.mapToGlobal(pos))
 
 	def describe(self):
 		tips.describe(self, tips.FLOORS)
@@ -211,13 +292,13 @@ class FloorList(QWidget):
 
 	def _menu(self):
 		menu, there = QMenu(self), self.session.floor is not None and not self.session.locked
-		for text, run in (("名前の変更…", self.rename), ("中身も含めて複製…", lambda: self._from("--from")), ("スロットだけを写して作成…", lambda: self._from("--slots-from")), ("上へ", lambda: self.shift(-1)), ("下へ", lambda: self.shift(1)), ("削除", self.delete)):
+		for text, run in (("名前の変更…", self.rename), ("中身も含めて複製…", lambda: self._from("--from")), ("スロットだけを写して作成…", lambda: self._from("--slots-from")), ("上へ", lambda: self.shift(-1)), ("下へ", lambda: self.shift(1))):
 			menu.addAction(text, run).setEnabled(there)
 		tips.describe_menu(menu, tips.FLOOR_MENU)
 		return menu
 
 	def _size(self):
-		text = ask(self, "フロアの追加", f"大きさ（X,Y。{model.LOW}～{model.HIGH}）", "20,20")
+		text = ask(self, "フロアの追加", f"フロアサイズ（X,Y。{model.LOW}～{model.HIGH}）", "20,20")
 		return text and text.replace("×", ",").replace("x", ",").replace(" ", "")
 
 	def _open(self, data):
@@ -237,9 +318,9 @@ class FloorList(QWidget):
 			self._open(self.session.command("floor", "new", name, option, self.session.name, *size))
 
 	def rename(self):
-		name = ask(self, "名前の変更", "新しい名前", self.session.floor.id)
+		name = ask(self, "名前の変更", "新しい名前", self.session.floor.id, ("変更する", "キャンセル"))
 		if name and name != self.session.floor.id:
-			self.session.command("floor", "rename", self.session.name, name)
+			self.session.command("floor", "rename", "--", self.session.name, name)
 
 	def shift(self, step):
 		names = self.session.project.settings["floors"]
@@ -1314,12 +1395,27 @@ class ScreenBox(QGroupBox):
 
 
 class FloorPanel(QWidget):
-	"""フロアのパーツセット、大きさ、つながり、上の段の壁、説明。"""
+	"""フロアの名前、パーツセット、大きさ、つながり、上の段の壁、説明。"""
 
 	def __init__(self, session):
 		super().__init__()
 		self.session = session
+		self.known = None		# 入力欄に写した、フロアのファイル名、名前、大きさ
+		self.name = QLineEdit(maxLength=NAME_LIMIT)
+		self.name_button = QPushButton("変更", clicked=self.rename)
+		self.name.textChanged.connect(self._check)
+		self.name.returnPressed.connect(self.rename)
+		self.notice = QLabel("", wordWrap=True, textFormat=Qt.TextFormat.PlainText)
+		theme.paint(self.notice, "color: {bad};")
+		named = QHBoxLayout()
+		named.addWidget(self.name, 1)
+		named.addWidget(self.name_button)
 		self.width_, self.height_ = (number(model.LOW, model.HIGH, 1, 0) for _ in range(2))
+		self.size_button = QPushButton("変更", clicked=self.resize_floor)
+		for box in (self.width_, self.height_):
+			# 入力の途中でも、ボタンを使えるようにする
+			box.setKeyboardTracking(True)
+			box.valueChanged.connect(self._check)
 		self.loops = {k: QCheckBox(text) for k, text in (("x", "東と西の端をつなぐ"), ("y", "北と南の端をつなぐ"))}
 		for k, box in self.loops.items():
 			box.toggled.connect(lambda v, k=k: self._set({f"loop.{k}": v}))
@@ -1333,15 +1429,17 @@ class FloorPanel(QWidget):
 		self.description = QLineEdit(maxLength=model.TEXT_LIMIT)
 		self.description.editingFinished.connect(lambda: self._set({"description": self.description.text()}))
 		size = QHBoxLayout()
-		for w, stretch in ((self.width_, 1), (QLabel("×"), 0), (self.height_, 1), (QPushButton("変える", clicked=self.resize_floor), 0)):
+		for w, stretch in ((self.width_, 1), (QLabel("×"), 0), (self.height_, 1), (self.size_button, 0)):
 			size.addWidget(w, stretch)
-		self.part_set, self.change = QLabel(""), QPushButton("変更…", clicked=lambda: ChangeSet(self, self.session).exec())
+		self.part_set, self.change = QLabel(""), QPushButton("変更", clicked=lambda: ChangeSet(self, self.session).exec())
 		used = QHBoxLayout()
 		used.addWidget(self.part_set, 1)
 		used.addWidget(self.change)
-		form = QFormLayout(self)
+		form = self.form = QFormLayout(self)
+		form.addRow("フロア名", named)
+		form.addRow(self.notice)
 		form.addRow("パーツセット", used)
-		form.addRow("大きさ", size)
+		form.addRow("フロアサイズ", size)
 		for box in self.loops.values():
 			form.addRow(box)
 		form.addRow("天井のない所の上の壁", self.upper)
@@ -1381,10 +1479,29 @@ class FloorPanel(QWidget):
 		if self.session.edit(("outside", {"weights": weights, "seed": int(self.seed.value())})) is None:
 			self.load()
 
+	def _check(self, *_):
+		"""今のフロアと違う値を入力したときだけ、ボタンを使えるようにする。使えない名前なら、理由を示す。"""
+		floor, name, text = self.session.floor, self.name.text().strip(), ""
+		if floor is None:
+			return
+		if name and name != floor.id:
+			try:
+				self.session.project.free_identifier(name, self.session.name)
+			except ToolError as e:
+				text = e.message
+		self.notice.setText(text)
+		self.form.setRowVisible(self.notice, bool(text))
+		self.name_button.setEnabled(bool(name) and name != floor.id and not text)
+		self.size_button.setEnabled((self.width_.value(), self.height_.value()) != (floor.width, floor.height))
+
+	def rename(self):
+		if self.name_button.isEnabled():
+			self.session.command("floor", "rename", "--", self.session.name, self.name.text().strip())
+
 	def resize_floor(self):
 		size = [self.width_.value(), self.height_.value()]
 		if self.session.edit(("floor resize", {"size": size})) is None and self.session.error and self.session.error.code == "content_lost":
-			if QMessageBox.question(self, "大きさの変更", self.session.error.message.partition("よければ")[0] + "\n続けますか？") == QMessageBox.StandardButton.Yes:
+			if QMessageBox.question(self, "フロアサイズの変更", self.session.error.message.partition("よければ")[0] + "\n続けますか？") == QMessageBox.StandardButton.Yes:
 				self.session.edit(("floor resize", {"size": size, "force": True}))
 
 	def load(self, *_):
@@ -1392,10 +1509,16 @@ class FloorPanel(QWidget):
 		self.setEnabled(floor is not None and not self.session.locked)
 		if floor is None:
 			return
-		with quiet(self.width_, self.height_, *self.loops.values(), self.upper, self.outside, self.seed, self.description):
+		with quiet(self.name, self.width_, self.height_, *self.loops.values(), self.upper, self.outside, self.seed, self.description):
 			self.part_set.setText(self.session.project.parts.set_label(floor.part_set) if floor.part_set else "（なし）")
-			self.width_.setValue(floor.width)
-			self.height_.setValue(floor.height)
+			# ほかの項目を変えたときに、入力の途中の名前と大きさを消さない
+			known = (self.session.name, floor.id), (self.session.name, floor.width, floor.height)
+			if self.known is None or self.known[0] != known[0]:
+				self.name.setText(floor.id)
+			if self.known is None or self.known[1] != known[1]:
+				self.width_.setValue(floor.width)
+				self.height_.setValue(floor.height)
+			self.known = known
 			for k, box in self.loops.items():
 				box.setChecked(floor.loop[k])
 			self.upper.clear()
@@ -1407,6 +1530,7 @@ class FloorPanel(QWidget):
 			self.outside.setText(",".join(f"{k}:{v}" for k, v in floor.outside["weights"].items()) if floor.outside else "")
 			self.seed.setValue(floor.outside["seed"] if floor.outside else 1)
 			self.description.setText(floor.description)
+		self._check()
 		self.screen.load()
 
 

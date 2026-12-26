@@ -3,9 +3,9 @@
 import math
 import time
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
-from PySide6.QtWidgets import QGridLayout, QLabel, QPushButton, QScrollBar, QWidget
+from PySide6.QtWidgets import QButtonGroup, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollBar, QWidget
 
 from ..errors import ToolError
 from ..floor import cells, family, model, operations, rules
@@ -39,8 +39,47 @@ def tidy(value, step):
 	return round(round(value / step) * step, 2)
 
 
+# 「空間」の中の道具 → (呼び名, 使い方)
+MODES = {
+	"cell": ("作成", "クリックかドラッグで、部屋や通路になる空間を作る。周りの壁は自動で置く"),
+	"unused": ("削除", "クリックかドラッグで、空間を消して使わないグリッドに戻す。中の床、壁、置物なども消える"),
+	"select": ("選択", "クリックかドラッグで空間を選び、「コピー」を押す。黄色い枠をドラッグして、「貼り付け」を押す。右クリックか Esc で、1 つ前に戻る"),
+}
+
+
+class Modes(QWidget):
+	"""「空間」の「作成」「削除」「選択」の切り替え。「空間」を選んでいる間だけ、地図の左下に重ねる。"""
+
+	def __init__(self, board):
+		super().__init__(board)
+		self.board, self.session, self.buttons = board, board.session, {}
+		self.setCursor(Qt.CursorShape.ArrowCursor)
+		line, group = QHBoxLayout(self), QButtonGroup(self)
+		line.setContentsMargins(0, 0, 0, 0)
+		line.setSpacing(0)
+		for name, (text, tip) in MODES.items():
+			button = self.buttons[name] = QPushButton(text, checkable=True, focusPolicy=Qt.FocusPolicy.NoFocus, clicked=lambda _=False, name=name: self.session.choose(name))
+			button.setStyleSheet(theme.OVERLAY.format("#3C6EA5", "white"))
+			group.addButton(button)
+			line.addWidget(button)
+			tips.put(button, (tip, tips.BUSY))
+		for signal in (self.session.toolChanged, self.session.workChanged, self.session.floorOpened):
+			signal.connect(self.load)
+
+	def load(self, *_):
+		session = self.session
+		was, on = self.isHidden(), session.tool in MODES and session.floor is not None
+		self.setVisible(on)
+		if session.tool in MODES:
+			self.buttons[session.tool].setChecked(True)
+		for name, button in self.buttons.items():
+			button.setEnabled(name == "select" or not session.locked)
+		if was == on:
+			self.board.resettle()
+
+
 class Clips(QWidget):
-	"""選んだ範囲のコピーと貼り付け、まとめて変える操作のボタン。「空間選択」の間だけ、地図の下に重ねる。コピーと貼り付けは、常にどちらか一方だけを使える。"""
+	"""選んだ範囲のコピーと貼り付け、まとめて変える操作のボタン。「空間」の「選択」の間だけ、地図の下に重ねる。コピーと貼り付けは、常にどちらか一方だけを使える。"""
 
 	def __init__(self, board):
 		super().__init__(board)
@@ -100,6 +139,9 @@ class Clips(QWidget):
 		self.line.setGeometry(self.rect())
 		# ボタンのない所は、地図として操作できるようにする
 		self.setMask(self.childrenRegion())
+		# 切り替えのボタンは、押した瞬間に動かないよう、このボタン群を隠している間も、その上に置く
+		modes = self.board.modes
+		modes.setGeometry(QRect(QPoint(RULER + PAD, self.y() - PAD - modes.sizeHint().height()), modes.sizeHint()))
 
 
 class MapView(QWidget):
@@ -150,7 +192,8 @@ class MapView(QWidget):
 		self.hint = QLabel("", self, visible=False)		# 複製の案内
 		self.hint.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
 		self.hint.setStyleSheet("background: rgba(20, 21, 24, 215); color: white; padding: 3px 8px; font-weight: bold;")
-		self.clips = Clips(self)
+		self.modes, self.clips = Modes(self), Clips(self)		# 地図の左下に重ねるボタン
+		self.modes.load()
 		self.clips.load()
 
 	#-----------------------------------------------------------
@@ -237,8 +280,8 @@ class MapView(QWidget):
 			self.scale = min(64.0, max(LOW, min(w / floor.width, h / floor.height)))
 
 	def foot(self):
-		"""地図の下の余白。ボタンが折り返して増えた分だけ広げる。"""
-		return FOOT if self.clips.isHidden() else max(FOOT, self.clips.height() + 2 * PAD)
+		"""地図の下の余白。重ねたボタンの分だけ広げる。「作成」「削除」「選択」を切り替えても変えず、地図を動かさない。"""
+		return FOOT if self.modes.isHidden() else max(FOOT, self.modes.height() + self.clips.height() + 3 * PAD)
 
 	def resettle(self):
 		"""下のボタンを出すか、隠したときに、地図の位置を合わせる。"""
@@ -1017,7 +1060,7 @@ class MapView(QWidget):
 			self.pasting.emit(False)
 
 	def _tooled(self):
-		"""道具を変えたら、貼り付けをやめる。別のフロアでコピーしていれば、「空間選択」に戻ったときに続ける。"""
+		"""道具を変えたら、貼り付けをやめる。別のフロアでコピーしていれば、「空間」の「選択」に戻ったときに続ける。"""
 		if self.session.tool != "select":
 			self._close()
 		elif not self.paste:

@@ -20,7 +20,7 @@ from ..layout.walk import Walker, places
 POLL, CHECK, REMEMBER = 500, 300, 400
 STAIRS, NONE = ("stairsUp", "stairsDown"), -1
 CARRY = "application/x-dungeon-floor-master-prop"		# 一覧からドラッグしているパーツの、データの種類
-SPACES = ("select", "cell", "unused")		# 空間を扱い、パーツを置かない道具
+SPACES = ("cell", "unused", "select")		# 「空間」の中の「作成」「削除」「選択」。パーツを置かない道具
 SWAPS = ("wall", "floor", "ceiling", "pillar", "stairs", "zone")		# 一覧からプレビューへドラッグして、同じ種類のパーツを交換する道具
 STEPS = 200			# 元に戻せる操作の数
 BACKUPS, BACKUP = (0, 5, 10, 30, 60), 10		# 未保存の変更のバックアップを残す間隔（分）の選択肢と、既定。0 は残さない
@@ -66,6 +66,7 @@ class Session(QObject):
 		super().__init__()
 		self.tool, self.numbers, self.turn = "select", {"wall": 1, "floor": 1, "ceiling": 1, "pillar": 1, "prop": 0, "stairs": 0, "zone": 0}, 0		# stairs の NONE は「なし」
 		self.one_side, self.anchor = False, "floor"
+		self.space = self.tool		# 「空間」の中で最後に選んだもの
 		self.follow = True		# 空間を作ったグリッドやパーツを置いたグリッドへ、プレイヤーを移すか
 		self.clip = None		# コピーした (フロアの識別名, 範囲, その時のフロア)
 		self.queue, self.error, self.issues, self.moves = [], None, [], None
@@ -636,7 +637,7 @@ class Session(QObject):
 		self.keeper.start()
 
 	def _only_parts(self):
-		"""空間だけの選択は、「空間選択」の道具でだけ残す。"""
+		"""空間だけの選択は、「空間」の「選択」でだけ残す。"""
 		if self.tool != "select" and self.place is None and self.prop is None:
 			self.rect, self.marked = None, False
 
@@ -745,9 +746,11 @@ class Session(QObject):
 		self.keeper.start()
 
 	def choose(self, tool=None, number=None, keep=False):
-		"""道具と番号を選ぶ。パーツを置く道具に変えたときは、選んだパーツを保つ。空間を扱う道具に変えると、keep でなければ、選択を解除する。"""
+		"""道具と番号を選ぶ。パーツを置く道具に変えたときは、選んだパーツを保つ。空間を扱う道具に変えると、選択を解除する。keep は、AI の作業のために変えるときに使い、選択と、「空間」の中で最後に選んだものを変えない。"""
 		changed = tool is not None and tool != self.tool
 		self.tool = tool or self.tool
+		if self.tool in SPACES and not keep:
+			self.space = self.tool
 		if number is not None and self.tool in self.numbers:
 			self.numbers[self.tool] = number
 		if changed and not keep and (self.tool in SPACES or not self.detailed()):

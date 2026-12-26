@@ -127,6 +127,18 @@ def at(board, u, v):
 	return board.screen(u, v).toPoint()
 
 
+NAMES = (*windows.MODES, *(n for n, *_ in windows.TOOLS if n != "space"))		# 道具の名前。「空間」は、中の 3 つに分ける
+
+
+def push_tool(gui, name):
+	"""道具のボタンを押す。"""
+	if name in windows.MODES:
+		gui.tools["space"].trigger()
+		gui.board.modes.buttons[name].click()
+	else:
+		gui.tools[name].trigger()
+
+
 def click(board, u, v):
 	QTest.mouseClick(board, LEFT, pos=at(board, u, v))
 
@@ -645,7 +657,7 @@ def test_delete(gui, twin):
 	s.followed(True)
 	press(p)()
 	assert s.place == "west" and len(s.steps) == count
-	# 空間は「空間削除」で消す
+	# 空間は「空間」の「削除」で消す
 	s.choose("unused")
 	drag(b, (1.5, 1.5), (2.5, 1.5))
 	twin("cell", "f", "--rect", "1,1,2,1", "--use", "off")
@@ -683,7 +695,7 @@ def test_delete_with_props(gui, twin):
 
 
 def test_unused_tool(gui, twin):
-	"""「空間削除」は、パーツの有無によらず、囲んだグリッドを使わないグリッドに戻す。"""
+	"""「空間」の「削除」は、パーツの有無によらず、囲んだグリッドを使わないグリッドに戻す。"""
 	s, b = gui.session, gui.board
 	s.choose("unused")
 	assert not gui.left.isVisible()
@@ -747,7 +759,7 @@ def test_other_floor_copy(gui, twin):
 	gui.board.copy()
 	s.command("floor", "new", "g", "--set", "test_set", "--size", "8,8")
 	assert s.open_floor("floor_002")
-	# 「空間選択」のまま別のフロアを開くと、枠が出ていて、すぐに貼り付けられる
+	# 「空間」の「選択」のまま別のフロアを開くと、枠が出ていて、すぐに貼り付けられる
 	b = gui.board
 	assert b._target() == [1, 1, 2, 2] and b.paste["source"] is None
 	drag(b, (1.5, 1.5), (3.5, 3.5))
@@ -780,7 +792,7 @@ def test_selection_panel(gui, twin, monkeypatch):
 	twin("wall", "f", "3,3,north", "--slot", 3)
 	pick(p.passable, False)
 	twin("face", "set", "f", "3,3,north", "--passable", "off")
-	monkeypatch.setattr(QInputDialog, "getText", lambda *a, **k: ("damage=5", True))
+	monkeypatch.setattr(panels, "ask", lambda *_: "damage=5")
 	p._add_attribute()
 	twin("face", "set", "f", "3,3,north", "damage=5")
 	same(gui, twin)
@@ -877,7 +889,7 @@ def test_panels(gui, twin, monkeypatch):
 	twin("floor", "resize", "f", "--size", "5,10", "--force")
 	same(gui, twin)
 	answers = iter(["g", "h", "8,8", "k"])
-	monkeypatch.setattr(QInputDialog, "getText", lambda *a, **k: (next(answers), True))
+	monkeypatch.setattr(panels, "ask", lambda *_: next(answers))
 	gui.floors._from("--from")
 	twin("floor", "new", "g", "--from", "f")
 	assert s.floor.id == "g"
@@ -1971,7 +1983,7 @@ def test_swap(gui, twin):
 		("stairs add", {"at": [5, 5], "slot": 2, "direction": "west", "noWalls": True}), ("prop add", {"at": [2, 2], "slot": 0}))
 	stairs = next(i for i, p in enumerate(s.floor.props) if p["at"] == [5, 5])
 	spots = {"wall": (3, 3, "north"), "floor": (3, 3, "floor"), "ceiling": (3, 3, "ceiling"), "pillar": (3, 3, "pillarNE"), "stairs": (5, 5, None, stairs), "prop": (2, 2, None, 1 - stairs)}
-	for tool in gui.tools:
+	for tool in NAMES:
 		s.choose(tool)
 		assert [k for k, v in spots.items() if s.swappable(*v)] == ([tool] if tool in ("wall", "floor", "ceiling", "pillar", "stairs") else []), tool
 	s.choose("wall")
@@ -2018,7 +2030,7 @@ def test_work_keeps_choice(gui, ok):
 
 
 def test_area_buttons(gui, twin):
-	"""範囲をまとめて変えるボタンは、「空間選択」の間、地図の下に出す。範囲を選んでいるときだけ使える。"""
+	"""範囲をまとめて変えるボタンは、「空間」の「選択」の間、地図の下に出す。範囲を選んでいるときだけ使える。"""
 	s, b = gui.session, gui.board
 	bar = b.clips
 	buttons = {w.text(): w for w in bar.area}
@@ -2380,7 +2392,7 @@ def test_clips(gui, twin):
 	count = len(s.steps)
 	QTest.keyClick(gui, Qt.Key.Key_X, Qt.KeyboardModifier.ControlModifier)
 	assert len(s.steps) == count and "切り取り" not in [a.text() for a in gui.edits]
-	for name in gui.tools:
+	for name in NAMES:
 		s.choose(name)
 		assert bar.isVisible() == (name == "select")
 
@@ -2388,26 +2400,26 @@ def test_clips(gui, twin):
 def test_range_only_in_select(gui):
 	"""空間だけの選択は、ほかの道具を選ぶと、すぐに消える。選んだパーツは、空間を扱う道具に変えたときだけ解除し、パーツを置く道具では残す。"""
 	s, b = gui.session, gui.board
-	for name in gui.tools:
+	for name in NAMES:
 		for copied in (False, True):
 			s.choose("select")
 			s.select([1, 1, 3, 2])
 			if copied:
 				b.copy()
-			gui.tools[name].trigger()
+			push_tool(gui, name)
 			assert (s.rect is None and b.paste is None) == (name != "select"), (name, copied)
 			if b.paste:
 				b.uncopy()
 	stairs = next(i for i, k in enumerate(s.view.props) if k in ("stairsUp", "stairsDown"))
 	s.edit(("wall", {"faces": [[2, 2, "north"]], "slot": 1}), ("prop add", {"at": [3, 3], "slot": 0}), ("stairs add", {"at": [5, 5], "slot": stairs, "direction": "north", "noWalls": True}))
 	parts = [(([2, 2, 1, 1], "north", None), "fixed"), (([2, 2, 1, 1], "floor", None), "fixed"), (([3, 3, 1, 1], None, 0), "prop"), (([5, 5, 1, 1], None, 0), "stairs")]
-	for before in gui.tools:
-		for name in gui.tools:
+	for before in NAMES:
+		for name in NAMES:
 			for chosen, kind in parts:
 				s.choose(before)
 				s.select(*chosen, False)
 				place = gui.selection.place.currentData()
-				gui.tools[name].trigger()
+				push_tool(gui, name)
 				if name == before or name not in ("cell", "unused", "select"):
 					assert (s.rect, s.place, s.prop, s.part()) == (*chosen, kind) and gui.right.isVisible() and gui.selection.place.currentData() == place, (before, name)
 				else:
@@ -2515,7 +2527,7 @@ def test_properties(gui):
 	"""選んだパーツの設定は、道具によらず右に出し、そこで変えられる。選んでいなければ隠す。"""
 	s, p = gui.session, gui.selection
 	s.edit(("wall", {"faces": [[3, 3, "north"]], "slot": 1}))
-	for tool in gui.tools:
+	for tool in NAMES:
 		s.choose(tool)
 		assert not gui.right.isVisible()
 		s.select([3, 3, 1, 1], "north", None, False)
@@ -3000,6 +3012,104 @@ def test_floor_dialog(gui, ok, monkeypatch):
 	assert box.isVisible()
 
 
+def test_floor_list_mouse(gui, ok, monkeypatch):
+	"""フロアは、押したときでなく、クリックで切り替える。ドラッグすると、開いているフロアを変えずに並べ替える。"""
+	s, box, names = gui.session, gui.choosing, gui.floors.list
+	for name in "gh":
+		ok("floor", "new", name, "--set", "test_set", "--size", "5,5")
+	ok("work", "end")
+	s.poll()
+	gui.open_dialog(box)
+	view, files_ = names.viewport(), list(s.project.settings["floors"])
+	def spot(row, low=False):
+		area = names.visualItemRect(names.item(row))
+		return QPoint(area.center().x(), area.bottom() - 1 if low else area.top() + 1)
+	assert names.count() == 3 and s.floor.id == "f"
+	QTest.mousePress(view, LEFT, pos=spot(1))
+	assert s.floor.id == "f"
+	QTest.mouseRelease(view, LEFT, pos=spot(1))
+	assert s.floor.id == "g" and names.currentRow() == 1
+	# 押したまま別の項目の上で離すと、切り替えず、表示も戻す
+	QTest.mousePress(view, LEFT, pos=spot(0))
+	QTest.mouseRelease(view, LEFT, pos=spot(2))
+	assert s.floor.id == "g" and names.currentRow() == 1
+	# 右クリックでは、そのフロアを開いて、メニューを出す
+	shown = []
+	monkeypatch.setattr(gui.floors, "_menu", lambda: type("Menu", (), {"exec": lambda self, _: shown.append(s.floor.id)})())
+	names.customContextMenuRequested.emit(spot(2))
+	assert shown == ["h"]
+	def carry(source, to, low=False):
+		def drop(drag, *_):
+			names.dropEvent(QDropEvent(QPointF(to if isinstance(to, QPoint) else spot(to, low)), Qt.DropAction.MoveAction, drag.mimeData(), LEFT, Qt.KeyboardModifier.NoModifier))
+			return Qt.DropAction.MoveAction
+		monkeypatch.setattr(panels.QDrag, "exec", drop)
+		QTest.mousePress(view, LEFT, pos=spot(source))
+		names.startDrag(Qt.DropAction.MoveAction)
+		assert not names.held and s.name == files_[2] and names.currentItem().data(panels.ROLE) == s.name
+		return [files_.index(n) for n in s.project.settings["floors"]]
+	steps = s.at
+	assert carry(0, 0, True) == carry(0, 1) == carry(2, 1, True) == [0, 1, 2] and s.at == steps
+	assert carry(0, 1, True) == [1, 0, 2] and s.at == steps + 1
+	assert carry(2, 0) == [2, 1, 0]
+	assert carry(0, QPoint(20, view.height() - 3)) == [1, 0, 2]
+	s.undo()
+	assert [names.item(i).data(panels.ROLE) for i in range(3)] == [files_[i] for i in (2, 1, 0)]
+	ok("work", "begin", "直す")
+	s.poll()
+	assert carry(0, 2, True) == [2, 1, 0]
+	ok("work", "end")
+	s.poll()
+	# ダブルクリックでは、開いてから閉じる
+	QTest.mouseClick(view, LEFT, pos=spot(1))
+	QTest.mouseDClick(view, LEFT, pos=spot(1))
+	assert s.name == files_[1] and not box.isVisible()
+
+
+def test_floor_name_and_size(gui, ok, monkeypatch):
+	"""フロア設定の先頭で名前を変える。ボタンは、今と違う、使える値を入れたときだけ使える。題名には、今のフロアの名前を出す。"""
+	s, p, box = gui.session, gui.settings, gui.floor_setting
+	ok("floor", "new", "g", "--set", "test_set", "--size", "5,5")
+	ok("work", "end")
+	s.poll()
+	gui.open_dialog(box)
+	labels = [p.form.itemAt(i, p.form.ItemRole.LabelRole).widget().text() for i in range(p.form.rowCount()) if p.form.itemAt(i, p.form.ItemRole.LabelRole)]
+	assert labels[:3] == ["フロア名", "パーツセット", "フロアサイズ"] and {w.text() for w in (p.name_button, p.change, p.size_button)} == {"変更"}
+	assert box.windowTitle() == "f - フロア設定" and p.name.text() == "f" and not p.name_button.isEnabled() and not p.size_button.isEnabled() and p.change.isEnabled()
+	for text, able, bad in (("", False, False), (" f ", False, False), ("G", False, True), ("a/b", False, True), ("-地下1階", True, False)):
+		p.name.setText(text)
+		assert (p.name_button.isEnabled(), p.notice.isVisible()) == (able, bad), text
+	# ほかの項目を変えても、入力の途中の名前と大きさは残る
+	width = s.floor.width
+	p.width_.setValue(width + 1)
+	p.loops["x"].click()
+	assert p.name.text() == "-地下1階" and p.width_.value() == width + 1 and p.size_button.isEnabled()
+	p.name_button.click()
+	assert s.floor.id == "-地下1階" and box.windowTitle() == "-地下1階 - フロア設定" and not p.name_button.isEnabled() and gui.floors.list.item(0).text() == "-地下1階 *"
+	p.size_button.click()
+	assert s.floor.width == width + 1 and not p.size_button.isEnabled()
+	s.undo()
+	assert p.width_.value() == width and not p.size_button.isEnabled()
+	s.undo()
+	assert p.name.text() == "f" and box.windowTitle() == "f - フロア設定"
+	# 入力の途中で別のフロアに切り替えると、そのフロアの値にする
+	p.name.setText("x")
+	gui.floors.list.setCurrentRow(1)
+	assert p.name.text() == "g" and box.windowTitle() == "g - フロア設定" and p.width_.value() == 5 and not p.name_button.isEnabled()
+	p.name.setText("h")
+	QTest.keyClick(p.name, Qt.Key.Key_Return)
+	assert s.floor.id == "h"
+	# 一覧のメニューからの変更
+	assert "削除" not in [a.text() for a in gui.floors._menu().actions()]
+	seen = []
+	def answer(dialog):
+		seen.append((dialog.windowTitle(), dialog.textValue(), dialog.okButtonText(), dialog.cancelButtonText()))
+		dialog.setTextValue("k")
+		return True
+	monkeypatch.setattr(QInputDialog, "exec", answer)
+	gui.floors.rename()
+	assert seen == [("名前の変更", "h", "変更する", "キャンセル")] and s.floor.id == p.name.text() == "k"
+
+
 def test_zone_names(gui, twin, monkeypatch):
 	"""環境は、識別子と名前と説明を分けて持ち、一覧と設定では名前を示す。加えると、識別子を仮に付ける。"""
 	s, z, items = gui.session, gui.zones, gui.slots.list
@@ -3032,7 +3142,7 @@ def test_settings_dialog(gui, monkeypatch):
 	for button, dialog in zip(buttons, (gui.choosing, box, gui.setting)):
 		assert not dialog.isVisible()
 		button.click()
-		assert dialog.isVisible() and not dialog.isModal() and dialog.windowTitle() == button.text()
+		assert dialog.isVisible() and not dialog.isModal() and dialog.windowTitle() == ("f - " if dialog is box else "") + button.text()
 		assert {a.text() for a in dialog.actions()} == {"プロジェクトを保存", "元に戻す", "やり直す"}
 	for tabs, dialog, names, texts in ((gui.floor_tabs, box, ["フロア", "環境"], tips.FLOOR_PAGES), (gui.tabs, gui.setting, ["基本", "パーツセット", "エフェクト", "履歴"], tips.PAGES)):
 		assert dialog.findChildren(windows.QTabWidget) == [tabs] and [tabs.tabText(i) for i in range(tabs.count())] == names and len(texts) == len(names)
@@ -3090,8 +3200,45 @@ def test_wheel_needs_focus(gui):
 		assert value() == before and bar.value() > top and not field.hasFocus()
 
 
+def test_space_modes(gui, ok):
+	"""「空間」の間だけ、地図の左下に「作成」「削除」「選択」を出し、選び直すと、最後に選んだものに戻す。切り替えても、ボタンと地図を動かさない。"""
+	s, b = gui.session, gui.board
+	modes, clips = b.modes, b.clips
+	assert "space" in gui.tools and not {"cell", "unused", "select"} & {*gui.tools}
+	assert [w.text() for w in modes.buttons.values()] == ["作成", "削除", "選択"]
+	def state():
+		found = [n for n, w in modes.buttons.items() if w.isChecked()]
+		return found, modes.isVisible(), clips.isVisible(), gui.tools["space"].isChecked()
+	push_tool(gui, "select")
+	assert state() == (["select"], True, True, True)
+	place = modes.geometry(), b.scale, b.origin
+	assert modes.geometry().bottom() < clips.y() and b.screen(0, 0).y() <= modes.y()
+	for name in ("cell", "unused", "select", "cell"):
+		QTest.mouseClick(modes.buttons[name], LEFT)
+		assert s.tool == name and state() == ([name], True, name == "select", True) and (modes.geometry(), b.scale, b.origin) == place
+		assert gui.tip.text() == windows.MODES[name][1]
+	for name in ("wall", "prop"):
+		gui.tools[name].trigger()
+		assert not modes.isVisible() and not clips.isVisible() and not gui.tools["space"].isChecked()
+		gui.tools["space"].trigger()
+		assert s.tool == "cell" and state() == (["cell"], True, False, True)
+	# 「空間」をもう一度押しても変わらない
+	gui.tools["space"].trigger()
+	assert s.tool == "cell"
+	# AI の作業中は「選択」だけにし、最後に選んだものは変えない
+	ok("work", "begin", "直す")
+	s.poll()
+	assert s.tool == "select" and [w.isEnabled() for w in modes.buttons.values()] == [False, False, True] and gui.tools["space"].isEnabled()
+	ok("work", "end")
+	s.poll()
+	assert all(w.isEnabled() for w in modes.buttons.values())
+	push_tool(gui, "wall")
+	gui.tools["space"].trigger()
+	assert s.tool == "cell"
+
+
 def test_space_tools_only_spaces(gui, twin):
-	"""「空間作成」は空間を作ってプレイヤーを移すだけ、「空間選択」は空間を選ぶだけで、どこを何度押しても、パーツは選ばない。"""
+	"""「空間」の「作成」は空間を作ってプレイヤーを移すだけ、「空間」の「選択」は空間を選ぶだけで、どこを何度押しても、パーツは選ばない。"""
 	s, b = gui.session, gui.board
 	s.edit(("prop add", {"at": [3, 3], "slot": 0}))
 	twin("prop", "add", "f", "3,3", "--slot", 0)
@@ -3119,4 +3266,4 @@ def test_last_row_is_reachable(gui):
 	for steps in (0, 8):
 		wheel(b, steps)
 		b.scroll_to(0, 1e6)
-		assert b.screen(0, 0).y() <= b.clips.y()
+		assert b.screen(0, 0).y() <= b.modes.y()

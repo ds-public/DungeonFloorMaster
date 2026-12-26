@@ -61,10 +61,18 @@ def buttons(dialog):
 	return box
 
 
-def ask(parent, title, text, value=""):
-	"""1 行の文字。やめたら None。"""
-	found, done = QInputDialog.getText(parent, title, text, text=value)
-	return found if done else None
+def ask(parent, title, text, value="", labels=None):
+	"""1 行の文字。やめたら None。labels は、決めるボタンとやめるボタンの文字。"""
+	box = QInputDialog(parent)
+	box.setWindowTitle(title)
+	box.setLabelText(text)
+	box.setTextValue(value)
+	if labels:
+		box.setOkButtonText(labels[0])
+		box.setCancelButtonText(labels[1])
+	found = box.textValue() if box.exec() else None
+	box.deleteLater()
+	return found
 
 
 def ask_folder(parent, title, start=""):
@@ -494,7 +502,7 @@ class SettingDialog(QDialog):
 
 
 class FloorDialog(QDialog):
-	"""フロア選択。選ぶとすぐに切り替わる。続けて切り替えられるよう、出したままにし、ダブルクリックか Enter で閉じる。"""
+	"""フロア選択。クリックするとすぐに切り替わる。続けて切り替えられるよう、出したままにし、ダブルクリックか Enter で閉じる。"""
 
 	def __init__(self, parent, panel):
 		super().__init__(parent)

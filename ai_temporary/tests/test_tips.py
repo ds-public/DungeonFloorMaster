@@ -162,10 +162,9 @@ def test_slot_names_and_memos(gui, parts):  # noqa: F811
 		p.update({"wall": {"name": "レンガの壁", "memo": "通路に使う\n基本の壁"}, "frame": {"name": "入口"}, "door": {"memo": "木の扉"}}.get(p["id"], {}))
 	path.write_text(json.dumps(value), encoding="utf-8")
 	s.poll()
-	s.edit(("slot set", {"kind": "wall", "number": 7, "part": "test_set/frame", "door": "test_set/door"}), ("slot set", {"kind": "wall", "number": 8, "part": "test_set/wall"}), ("slot set", {"kind": "wall", "number": 9, "part": "test_set/wall_b"}))
-	s.choose("wall", 8)
+	s.choose("wall", 1)
 	rows = {i.data(panels.ROLE): i for i in map(slots.list.item, range(slots.list.count()))}
-	assert [rows[n].text() for n in (7, 8, 9)] == ["7　入口 + door", "8　レンガの壁", "9　wall_b"]
+	assert [rows[n].text() for n in (2, 1, 4)] == ["2　入口 + door", "1　レンガの壁", "4　wall_b"]
 	inner = slots.list.viewport()
 	def rest(number, x):
 		slots.list.scrollToItem(rows[number])
@@ -173,5 +172,5 @@ def test_slot_names_and_memos(gui, parts):  # noqa: F811
 		QApplication.sendEvent(inner, QHelpEvent(QEvent.Type.ToolTip, at, inner.mapToGlobal(at)))
 		return shown(gui)
 	name, icon = panels.ICON + 12, panels.ICON // 2
-	assert [rest(8, name), rest(7, name)] == ["通路に使う\n基本の壁", "木の扉"]
-	assert [rest(8, icon), rest(7, icon), rest(9, name), rest(0, name)] == [tips.SLOT_LIST] * 4
+	assert [rest(1, name), rest(2, name)] == ["通路に使う\n基本の壁", "木の扉"]
+	assert [rest(1, icon), rest(2, icon), rest(4, name), rest(0, name)] == [tips.SLOT_LIST] * 4

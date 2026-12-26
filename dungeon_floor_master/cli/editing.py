@@ -61,7 +61,7 @@ def register(b):
 	p.add_argument("--facing", choices=model.WALLS, help="向き。省略時は north")
 	p.add_argument("--pitch", type=float, help="視線の上下。上向きが正（度）。-89～89")
 	p.add_argument("--distance", type=float, help=f"表示距離（m）。{NEAR:.0f}～{FAR:.0f}。省略時はフォグの終わり")
-	p.add_argument("--open", dest="opened", nargs="+", default=[], type=reader(operations.PLACE), metavar=operations.PLACE.label, help="開いておく扉")
+	p.add_argument("--open", dest="opened", nargs="+", default=[], type=reader(operations.PLACE), metavar=operations.PLACE.label, help="開いておく扉。カメラから見て奥へ開く")
 	p.add_argument("--time", type=float, default=0.0, metavar="秒", help="灯りや草など、続けて再生するアニメーションの時刻")
 	p.add_argument("--clock", choices=environment.TIMES, help="time が clock の環境ゾーンの時間帯。省略時は day")
 	p.add_argument("--no-effects", action="store_true", help="エフェクトの枠と名前を描かない")
@@ -200,6 +200,7 @@ def _eye(args, project):
 def run_view(args, project):
 	from dungeon_kit.render import Renderer
 
+	from ..layout import walk
 	from ..layout.arrange import HEADING
 	from ..preview import plan
 	from ..preview.scene import Scene
@@ -212,11 +213,13 @@ def run_view(args, project):
 	floor = project.load(name)
 	if not floor.inside(*cell):
 		raise ToolError("value_invalid", f"{cell[0]},{cell[1]} はフロアの外です。大きさは {floor.width},{floor.height} です", floor.id)
-	view, doors = rules.View(floor, project.parts), {tuple(d): 1.0 for d in opened}
+	view = rules.View(floor, project.parts)
+	doors = walk.doors(view, opened)
 	for x, y, face in args.opened:
 		if not floor.inside(x, y) or face not in model.WALLS or not view.door(x, y, face):
 			raise ToolError("value_invalid", f"{x},{y},{face} に扉はありません", floor.id)
-		doors[view.edge(x, y, face)] = 1.0
+		edge = view.edge(x, y, face)
+		doors.setdefault(edge, walk.facing(view, cell, edge))
 	try:
 		renderer = Renderer(args.size or _fitted(project.preview["size"]))
 	except Exception as e:

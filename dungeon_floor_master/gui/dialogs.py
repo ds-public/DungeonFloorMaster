@@ -317,7 +317,7 @@ class PartDialog(QDialog):
 		self.resize(460, 560)
 		self.list = QListWidget(iconSize=QSize(56, 56), spacing=3, wordWrap=True, horizontalScrollBarPolicy=Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 		self.list.setItemDelegate(theme.Dimmer(self.list))
-		self.parts = {}
+		self.parts, self.taken = {}, model.taken(session.floor, kind, number)
 		sets = {k: v for k, v in session.project.parts.sets.items() if session.usable(k + "/")}
 		for head, items in sets.items():
 			for p in (items or {}).values():
@@ -346,13 +346,21 @@ class PartDialog(QDialog):
 			box.addWidget(item, 1)
 		box.addLayout(form)
 		box.addWidget(self.error)
-		box.addWidget(buttons(self))
+		self.buttons = buttons(self)
+		box.addWidget(self.buttons)
 		tips.describe(self, fields=tips.PART)
 		if entry.get("door"):
 			self.door.setCurrentIndex(self.door.findData(entry["door"]))
-		names = [self.list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.list.count())]
-		if names:
-			self.list.setCurrentRow(names.index(entry["part"]) if entry.get("part") in names else 0)
+		free = {}
+		for i in range(self.list.count()):
+			item = self.list.item(i)
+			if self._close(item):
+				free[item.data(Qt.ItemDataRole.UserRole)] = i
+		if free:
+			self.list.setCurrentRow(free.get(entry.get("part"), min(free.values())))
+		else:
+			self.error.setText("使えるパーツは、すべて登録済みです" if self.parts else "使えるパーツがありません")
+		self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(bool(free))
 		if "animation" in entry and self.animation.findData(entry["animation"]) >= 0:
 			self.animation.setCurrentIndex(self.animation.findData(entry["animation"]))
 
@@ -367,9 +375,35 @@ class PartDialog(QDialog):
 			item.setIcon(icon)
 		self.list.addItem(item)
 
+	def _doors(self, name):
+		"""枠と組にできる扉ごとの、その組を登録してある番号。未登録なら None。"""
+		return [self.taken.get((name, self.door.itemData(i))) for i in range(self.door.count())]
+
+	def _close(self, item):
+		"""ほかの番号に登録済みのものを、選べなくする。選べるなら True。扉の枠は、未登録の組が残っていれば選べる。"""
+		name = item.data(Qt.ItemDataRole.UserRole)
+		found = self._doors(name) if self.parts[name]["kind"] == "doorWall" else []
+		numbers = found or [self.taken.get((name, None))]
+		if None in numbers:
+			return True
+		head = item.data(theme.PLAIN)
+		note = f"（{'、'.join(map(str, sorted(set(numbers))))} 番に登録済み）"
+		item.setText(item.text()[:head] + note + item.text()[head:])
+		# 全体を灰色にする
+		item.setData(theme.PLAIN, 0)
+		item.setFlags(item.flags() & ~(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable))
+		return False
+
 	def _chosen(self):
-		part = self.parts[self.list.currentItem().data(Qt.ItemDataRole.UserRole)]
+		name = self.list.currentItem().data(Qt.ItemDataRole.UserRole)
+		part = self.parts[name]
 		self.door.setEnabled(part["kind"] == "doorWall")
+		if part["kind"] == "doorWall":
+			numbers = self._doors(name)
+			for i, number in enumerate(numbers):
+				self.door.model().item(i).setEnabled(number is None)
+			if numbers and numbers[self.door.currentIndex()] is not None:
+				self.door.setCurrentIndex(numbers.index(None))
 		self.animation.clear()
 		self.animation.addItem(f"パーツのデフォルト(選択:{part.get('idle') or 'なし'})", None)
 		if loops(part):

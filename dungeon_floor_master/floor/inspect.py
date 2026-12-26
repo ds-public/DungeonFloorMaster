@@ -51,9 +51,13 @@ def slots(floor, parts):
 	"""スロットの登録を調べる。"""
 	out = []
 	for kind, items in floor.slots.items():
+		seen = {}
 		for number, entry in enumerate(items):
 			if entry is not None:
 				out += slot(floor, parts, kind, number, entry)
+				first = seen.setdefault(model.same_part(entry), number)
+				if first != number:
+					out.append(_issue("info", "slot_duplicate", f"{first} 番と同じパーツが登録されています", floor, slot=f"{kind} {number}"))
 	for index in range(len(floor.environments)):
 		sky = environment.resolve(floor.environments, index)["sky"]
 		# 遠景は角度で決めるため、地面に届くかは近くの絵だけで調べる

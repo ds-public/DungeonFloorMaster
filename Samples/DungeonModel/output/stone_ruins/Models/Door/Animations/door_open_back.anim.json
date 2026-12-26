@@ -1,0 +1,32 @@
+{
+	"type": "dungeonAnimation",
+	"formatVersion": 1,
+	"name": "door_open_back",
+	"description": "両開きの扉を、裏側から見て奥へ開く",
+	"target": "door_double",
+	"action": "open_back",
+	"duration": 1.2,
+	"loop": false,
+	"stagger": false,
+	"tracks": [
+		{
+			"property": "rotation",
+			"node": "LeafL",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, 0 ], "ease": "Linear" },
+				{ "time": 1.2, "value": [ 0, -80, 0 ], "ease": "InOutCubic" }
+			]
+		},
+		{
+			"property": "rotation",
+			"node": "LeafR",
+			"keys": [
+				{ "time": 0, "value": [ 0, 0, 0 ], "ease": "Linear" },
+				{ "time": 1.2, "value": [ 0, 80, 0 ], "ease": "InOutCubic" }
+			]
+		}
+	],
+	"events": [
+		{ "time": 0, "name": "DoorOpenStart" }
+	]
+}

@@ -86,7 +86,9 @@ def fill(floor, parts, preview):
 		if found:
 			items = floor.slots[kind]
 			items += [None] * (2 - len(items))
-			items[1] = {"part": f"{floor.part_set}/{found[0]}"}
+			# ほかの番号に登録していないものを優先する。すべて登録済みでも、1 番は空間作成に使うため、空けておかない
+			used = {e["part"] for e in items if e}
+			items[1] = {"part": next((n for n in (f"{floor.part_set}/{f}" for f in found) if n not in used), f"{floor.part_set}/{found[0]}")}
 		else:
 			missing.append(kind)
 	return missing

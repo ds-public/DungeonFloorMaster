@@ -210,8 +210,8 @@ def test_slots(root, dfm, ok, floor):
 	ok("slot", "set", floor, "wall", "F", "test_set/frame", "--door", "test_set/door")
 	assert ok("show", floor)["slots"]["wall"][15] == {"part": "test_set/frame", "door": "test_set/door"}
 	ok("slot", "set", floor, "prop", 254, "test_set/torch", "--animation", "burn")
-	assert codes(dfm("slot", "set", floor, "prop", 0, "test_set/torch", "--animation", "fall")[1]) == ["animation_not_loop"]
-	assert codes(dfm("slot", "set", floor, "prop", 0, "test_set/torch", "--animation", "none")[1]) == ["animation_missing"]
+	assert codes(dfm("slot", "set", floor, "prop", 254, "test_set/torch", "--animation", "fall")[1]) == ["animation_not_loop"]
+	assert codes(dfm("slot", "set", floor, "prop", 254, "test_set/torch", "--animation", "none")[1]) == ["animation_missing"]
 	assert codes(dfm("slot", "set", floor, "floor", 1, "test_set/none")[1]) == ["part_missing"]
 	assert error(dfm("slot", "set", floor, "floor", 1, "none/floor")) == "set_mixed"
 
@@ -275,6 +275,31 @@ def test_check(root, dfm, ok, floor, parts):
 	(parts / "parts.json").write_text(json.dumps(value), encoding="utf-8")
 	code, out = dfm("check", floor)
 	assert code == 3 and out["data"]["issues"][0]["code"] == "slot_kind"
+
+
+def test_slot_duplicate(root, dfm, ok, floor):
+	"""同じパーツは、1 つの番号にだけ登録できる。アニメーションが違っても同じとし、同じ番号の変更はできる。"""
+	ok("slot", "set", floor, "prop", 3, "test_set/torch", "--animation", "burn")
+	for extra in ((), ("--animation", "burn"), ("--animation", "")):
+		assert error(dfm("slot", "set", floor, "prop", 4, "test_set/torch", *extra)) == "slot_duplicate"
+	ok("slot", "set", floor, "prop", 3, "test_set/torch")
+	ok("slot", "swap", floor, "prop", 3, 6)
+	# 以前から重なっているものは開け、検査で知らせる。その番号のままなら変えられる
+	edit(root, lambda f: f.slots["prop"].append({"part": "test_set/torch", "animation": ""}))
+	assert [i["code"] for i in dfm("check")[1]["data"]["issues"]].count("slot_duplicate") == 1
+	ok("slot", "set", floor, "prop", 7, "test_set/torch", "--animation", "burn")
+
+
+def test_copy_keeps_playing(ok, floor):
+	"""別のフロアへの複製で、同じパーツの番号があれば使い、既定の動きが違えば、場所ごとの指定で保つ。"""
+	ok("floor", "new", "b", "--set", "test_set", "--size", "4,4")
+	ok("slot", "set", floor, "prop", 3, "test_set/torch", "--animation", "")
+	ok("slot", "set", "b", "prop", 1, "test_set/torch", "--animation", "burn")
+	ok("cell", floor, "--rect", "0,0,2,2", "--use", "on")
+	ok("prop", "add", floor, "0,0", "--slot", 3)
+	ok("copy", floor, "--rect", "0,0,2,2", "--to", "0,0", "--to-floor", "b")
+	prop, = ok("show", "b", "0,0")["props"]
+	assert (prop["slot"], prop["animation"]) == (1, "") and len(ok("show", "b")["slots"]["prop"]) == 2
 
 
 def test_broken_file(root, dfm, ok, floor):

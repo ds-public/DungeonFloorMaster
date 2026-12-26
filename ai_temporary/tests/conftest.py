@@ -26,7 +26,7 @@ def catalog(name="test_set", size=5.0):
 		return {"id": name, "kind": kind, "description": "", "mesh": f"Models/{name}.fbx", "bounds": BOXES.get(kind, BOX), "triangles": 2, "materials": [], "slots": {}, "animations": [{"name": a, "file": f"Models/{a}.anim.json", "loop": loop} for a, loop in animations]}
 	parts = [
 		part("wall", "wall"), part("wall_b", "wall"), part("frame", "doorWall"), part("door", "door", ("open", False)), part("arch", "openingArch"),
-		part("floor", "floor", ("glow", True)), part("ceiling", "ceiling"), part("pillar", "pillar"), part("barrel", "object"), part("torch", "object", ("burn", True), ("fall", False)),
+		part("floor", "floor", ("glow", True)), part("floor_b", "floor"), part("floor_c", "floor"), part("ceiling", "ceiling"), part("pillar", "pillar"), part("barrel", "object"), part("torch", "object", ("burn", True), ("fall", False)),
 	]
 	return {"type": "dungeonPartList", "formatVersion": 1, "set": name, "description": "", "cell": {"size": size, "height": 5.0}, "materials": [], "parts": parts, "files": {}}
 

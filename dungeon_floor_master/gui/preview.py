@@ -394,10 +394,10 @@ class PreviewView(QOpenGLWidget):
 		return tuple(a + (b - a) * t for a, b in zip(p0, p1)), h0 + (h1 - h0) * t, v0 + (v1 - v0) * t
 
 	def _openness(self):
-		out = dict.fromkeys(self.session.walker.opened, 1.0)
-		for door, (opening, began) in self.swing.items():
+		out = {k: float(v) for k, v in self.session.walker.opened.items()}
+		for door, (opening, began, side) in self.swing.items():
 			t = min(1.0, (time.monotonic() - began) / DOOR_TIME)
-			out[door] = t if opening else 1 - t
+			out[door] = side * (t if opening else 1 - t)
 		return out
 
 	def _tick(self):
@@ -436,7 +436,7 @@ class PreviewView(QOpenGLWidget):
 		self.look = self.session.pitch = 0.0
 		if edge and edge not in walker.opened:
 			walker.toggle()
-			self._swing([edge], True)
+			self._swing({edge: walker.opened[edge]}, True)
 			result = "opened"
 		else:
 			result = walker.go(way)
@@ -479,12 +479,12 @@ class PreviewView(QOpenGLWidget):
 		self.look = (heading - HEADING[facing] + 180) % 360 - 180
 		return changed
 
-	def _swing(self, edges, opening):
-		"""扉が開くか閉じる動きを始める。"""
-		if not edges:
+	def _swing(self, doors, opening):
+		"""扉が開くか閉じる動きを始める。doors は、境界 → 開けた側。"""
+		if not doors:
 			return
 		if not self.instant:
-			self.swing.update((edge, (opening, time.monotonic())) for edge in edges)
+			self.swing.update((edge, (opening, time.monotonic(), side)) for edge, side in doors.items())
 			self.clock.start()
 		self.session.doorsChanged.emit()
 		self.session.keeper.start()

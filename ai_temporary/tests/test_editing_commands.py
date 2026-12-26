@@ -14,7 +14,7 @@ NAME = "地下1階"
 @pytest.fixture
 def floor(ok):
 	ok("floor", "new", NAME, "--set", "test_set", "--size", "20,20")
-	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("wall", 3, "test_set/arch"), ("wall", 4, "test_set/wall_b"), ("floor", 1, "test_set/floor"), ("floor", 3, "test_set/floor"), ("ceiling", 1, "test_set/ceiling"), ("pillar", 1, "test_set/pillar"), ("prop", 0, "test_set/barrel"), ("prop", 1, "test_set/torch")):
+	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("wall", 3, "test_set/arch"), ("wall", 4, "test_set/wall_b"), ("floor", 1, "test_set/floor"), ("floor", 3, "test_set/floor_b"), ("ceiling", 1, "test_set/ceiling"), ("pillar", 1, "test_set/pillar"), ("prop", 0, "test_set/barrel"), ("prop", 1, "test_set/torch")):
 		ok("slot", "set", NAME, *args)
 	return NAME
 
@@ -56,7 +56,7 @@ def test_specification_example(ok, dfm, floor, tmp_path):
 	"""仕様書の apply の例と、文字の地図を、そのまま使える。"""
 	text = (ROOT / "documents/05-Commands.md").read_text(encoding="utf-8")
 	value = next(v for v in map(json.loads, re.findall(r"```json\n(.*?)```", text, re.S)) if v.get("type") == "dungeonFloorOperations")
-	ok("slot", "set", floor, "prop", 2, "test_set/torch")
+	ok("slot", "swap", floor, "prop", 1, 2)
 	(tmp_path / "o.json").write_text(json.dumps(value), encoding="utf-8")
 	assert len(ok("apply", floor, "--file", tmp_path / "o.json")["results"]) == 3
 	picture = re.search(r"```text\n(     \+.*?)```", text, re.S)[1].replace("N", ".").replace("=1#", ".1#")

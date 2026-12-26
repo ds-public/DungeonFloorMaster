@@ -267,6 +267,21 @@ def _read_slots(floor, kind, items, issues):
 	return None
 
 
+def same_part(entry):
+	"""同じパーツの登録かを比べる値。同じ枠でも、扉が違えば別のものとする。アニメーションは、配置した場所ごとに変えられるため、比べない。"""
+	return entry and (entry["part"], entry.get("door"))
+
+
+def taken(floor, kind, number):
+	"""number 番に登録できないもの。ほかの番号に登録済みの same_part → 番号。今の登録と同じものは、以前から重なっていても選べる。"""
+	out = {}
+	for i, entry in enumerate(floor.slots[kind]):
+		if entry and i != number:
+			out.setdefault(same_part(entry), i)
+	out.pop(same_part(floor.slot(kind, number)), None)
+	return out
+
+
 def check_slot(kind, entry, path, issues):
 	"""1 件の登録の形を調べる。パーツの有無や種類は調べない。"""
 	if not fields.keys(entry, path, ("part",), ("door", "animation"), issues):

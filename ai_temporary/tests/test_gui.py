@@ -50,7 +50,7 @@ def template(tmp_path_factory):
 	ok("project", "new", folder, at=None)
 	enter_set(folder, put_set(base / "sets"))
 	ok("floor", "new", "f", "--set", "test_set", "--size", "12,10")
-	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("wall", 3, "test_set/arch"), ("wall", 4, "test_set/wall_b"), ("floor", 1, "test_set/floor"), ("floor", 2, "test_set/floor"), ("ceiling", 1, "test_set/ceiling"), ("pillar", 1, "test_set/pillar"), ("prop", 0, "test_set/barrel"), ("prop", 1, "test_set/torch"), ("prop", 2, "test_set/stairs_up")):
+	for args in (("wall", 1, "test_set/wall"), ("wall", 2, "test_set/frame", "--door", "test_set/door"), ("wall", 3, "test_set/arch"), ("wall", 4, "test_set/wall_b"), ("floor", 1, "test_set/floor"), ("floor", 2, "test_set/floor_b"), ("ceiling", 1, "test_set/ceiling"), ("pillar", 1, "test_set/pillar"), ("prop", 0, "test_set/barrel"), ("prop", 1, "test_set/torch"), ("prop", 2, "test_set/stairs_up")):
 		ok("slot", "set", "f", *args)
 	ok("cell", "f", "--rect", "1,1,6,6", "--use", "on")
 	ok("environment", "add", "f", "altar")
@@ -405,7 +405,7 @@ def test_project_settings(gui, ok, monkeypatch, tmp_path):
 def test_attach(family):
 	"""「子を付ける」は、左に置物の一覧があれば選んでいるものを付け、なければ、付けられるものの一覧を出す。"""
 	s, p = family.session, family.selection
-	s.edit(*(("slot set", {"kind": "prop", "number": n, "part": f"test_set/{part}"}) for n, part in ((0, "stairs_up"), (3, "fire"), (4, "moss"))), ("prop add", {"at": [2, 2], "slot": 1}))
+	s.edit(*(("slot set", {"kind": "prop", "number": n, "part": f"test_set/{part}"}) for n, part in ((3, "fire"), (4, "moss"))), ("slot swap", {"kind": "prop", "a": 0, "b": 2}), ("prop add", {"at": [2, 2], "slot": 1}))
 	parents = lambda: [(q["slot"], q.get("parent"), q.get("mount")) for q in s.floor.props]
 	s.choose("wall")
 	s.pick(1)
@@ -896,6 +896,9 @@ def test_panels(gui, twin, monkeypatch):
 
 def test_slot_and_operation_dialogs(gui, twin):
 	s = gui.session
+	for kind, number in (("wall", 2), ("prop", 1)):
+		s.edit(("slot clear", {"kind": kind, "number": number}))
+		twin("slot", "clear", "f", kind, number)
 	d = dialogs.PartDialog(gui, s, "wall", 5, panels.Icons(s))
 	d.list.setCurrentRow([d.list.item(i).data(panels.ROLE) for i in range(d.list.count())].index("test_set/frame"))
 	d.accept()
@@ -1295,7 +1298,7 @@ def test_walk(gui):
 	assert s.walker.at == (3, 3) and s.place is None
 	QTest.keyClick(p, Qt.Key.Key_W)
 	# 1 度目の前進で扉が開き、2 度目で通る
-	assert s.walker.at == (3, 3) and s.walker.opened == {(3, 3, "north")}
+	assert s.walker.at == (3, 3) and s.walker.opened == {(3, 3, "north"): 1}
 	QTest.keyClick(p, Qt.Key.Key_W)
 	assert s.walker.at == (3, 4) and s.rect == [3, 4, 1, 1] and s.place == "north"
 	QTest.keyClick(p, Qt.Key.Key_Right)
@@ -1335,7 +1338,7 @@ def test_view_is_kept(gui, ok, app):
 	data = ok("view")
 	assert (data["cell"], data["facing"], data["pitch"], data["distance"], data["openDoors"], data["selected"]) == ([3, 3], "east", -10, 33, [[3, 3, "north"]], [3, 3, 1, 1])
 	again = Session(s.root)
-	assert (again.walker.at, again.walker.facing, again.distance, again.pitch, again.walker.opened) == ((3, 3), "east", 33, -10, {(3, 3, "north")})
+	assert (again.walker.at, again.walker.facing, again.distance, again.pitch, again.walker.opened) == ((3, 3), "east", 33, -10, {(3, 3, "north"): 1})
 	views.path(s.root).write_text("{", encoding="utf-8")
 	assert Session(s.root).walker.at == (1, 1)
 
@@ -1525,25 +1528,46 @@ def test_door_swing(gui):
 	p.walk("back")
 	s.walker.facing = "east"
 	p.walk("left")
-	assert s.walker.at == (3, 3) and s.walker.opened == set()
+	assert s.walker.at == (3, 3) and s.walker.opened == {}
 	s.walker.facing, p.instant = "north", False
 	p.walk("forward")
 	QTest.qWait(50)
 	assert p.swing and 0 < p._openness()[(3, 3, "north")] < 1
 	p.walk("forward")
-	assert s.walker.at == (3, 3) and s.walker.opened == {(3, 3, "north")}
+	assert s.walker.at == (3, 3) and s.walker.opened == {(3, 3, "north"): 1}
 	QTest.qWait(1000)
 	p.walk("forward")
-	assert s.walker.at == (3, 4) and s.walker.opened == {(3, 3, "north")}
+	assert s.walker.at == (3, 4) and s.walker.opened == {(3, 3, "north"): 1}
 	QTest.qWait(400)
 	p.walk("forward")
-	assert s.walker.at == (3, 5) and s.walker.opened == set() and p.swing[(3, 3, "north")][0] is False
+	assert s.walker.at == (3, 5) and s.walker.opened == {} and p.swing[(3, 3, "north")][0] is False
 	p.instant = True
 	p.stop()
 	s.select([3, 3, 1, 1])
 	gui.through.setChecked(True)
 	p.walk("forward")
-	assert s.walker.at == (3, 4) and s.walker.opened == set()
+	assert s.walker.at == (3, 4) and s.walker.opened == {}
+
+
+def test_door_swings_away(gui):
+	"""裏の側から開けた扉は、逆向きに開き、通り抜けて閉じるまで、その向きを保つ。次に開いたときにも残る。"""
+	s, p, edge = gui.session, gui.preview, (3, 3, "north")
+	s.edit(("wall", {"faces": [[3, 3, "north"]], "slot": 2}))
+	s.save()
+	s.select([3, 4, 1, 1])
+	s.walker.facing, p.instant = "south", False
+	p.walk("forward")
+	QTest.qWait(50)
+	assert s.walker.opened == {edge: -1} and -1 < p._openness()[edge] < 0
+	QTest.qWait(1000)
+	p.walk("forward")
+	assert s.walker.at == (3, 3) and p._openness() == {edge: -1}
+	s.remember()
+	assert views.read(s.project)["openDoors"] == [(3, 4, "south")]
+	assert Session(s.root).walker.opened == {edge: -1}
+	QTest.qWait(400)
+	p.walk("forward")
+	assert s.walker.opened == {} and -1 < p._openness()[edge] < 0
 
 
 def test_controls(gui):
@@ -1581,14 +1605,14 @@ def test_walking_keys_on_map(gui):
 			QTest.keyClick(b, getattr(Qt.Key, "Key_" + key))
 			assert (s.walker.at, s.walker.facing) == (at, facing), (name, key)
 		QTest.keyClick(b, Qt.Key.Key_W)
-		assert s.walker.opened == {(3, 3, "north")} and s.walker.at == (3, 3)
+		assert s.walker.opened == {(3, 3, "north"): 1} and s.walker.at == (3, 3)
 		# 離れると閉じる。地図のクリックで移ったときも同じ
 		(QTest.keyClick(b, Qt.Key.Key_S) if name != "map" else click(b, 1.5, 1.5))
-		assert s.walker.opened == set()
+		assert s.walker.opened == {}
 		# やめたキーは、何もしない
 		for key in (Qt.Key.Key_Space, Qt.Key.Key_N, Qt.Key.Key_P):
 			QTest.keyClick(b, key)
-		assert not s.walker.ghost and not p.paused and s.walker.opened == set()
+		assert not s.walker.ghost and not p.paused and s.walker.opened == {}
 		p.look, s.pitch = 30.0, 20.0
 		QTest.keyClick(b, Qt.Key.Key_R)
 		assert (p.look, s.pitch) == (0, 0)
@@ -1971,7 +1995,7 @@ def test_swap(gui, twin):
 	swap("ceiling", 0)
 	swap("pillar", 0)
 	assert s.floor.grid["ceiling"][3][3] == 0 and all(s.floor.grid[p][y][x] == 0 for p, x, y in (("pillarNE", 3, 3), ("pillarSW", 4, 4)))
-	assert s.command("slot", "set", "f", "prop", 3, "test_set/stairs_up") is not None
+	assert s.command("slot", "set", "f", "prop", 3, "test_set/stairs_up_b") is not None
 	turned = s.floor.props[stairs]["rotation"]
 	swap("stairs", 3)
 	found = next((i, p) for i, p in enumerate(s.floor.props) if p["at"] == [5, 5])
@@ -2586,8 +2610,8 @@ def test_base_parts(gui, twin, parts):
 	twin("pillar", "f", "3,3", "--slot", 1)
 	twin("prop", "add", "f", "3,3", "--slot", 0)
 	first = next(i for i, k in enumerate(s.view.props) if k in ("stairsUp", "stairsDown"))
-	s.edit(("slot set", {"kind": "prop", "number": 9, "part": s.floor.slot("prop", first)["part"]}))
-	twin("slot", "set", "f", "prop", 9, s.floor.slot("prop", first)["part"])
+	s.edit(("slot set", {"kind": "prop", "number": 9, "part": "test_set/stairs_up_b"}))
+	twin("slot", "set", "f", "prop", 9, "test_set/stairs_up_b")
 	stairs = [first, 9]
 	s.edit(("stairs add", {"at": [5, 5], "slot": stairs[0], "direction": "north", "noWalls": True}))
 	twin("stairs", "add", "f", "5,5", "--slot", stairs[0], "--direction", "north", "--no-walls")
@@ -2691,7 +2715,7 @@ def test_part_names(gui, parts):
 	assert abs(min(usual) - min(mixed)) <= 1 and abs(max(usual) - max(mixed)) <= 1
 	middle = (min(mixed) + max(mixed)) / 2
 	assert max(v for y, v in mixed.items() if y < middle - 2) > max(v for y, v in mixed.items() if y > middle + 2) + 40
-	texts = {d.list.item(i).data(panels.ROLE): d.list.item(i).text() for i in range(d.list.count())}
+	texts = {d.list.item(i).data(panels.ROLE): d.list.item(i).text().replace("（2 番に登録済み）", "") for i in range(d.list.count())}
 	assert texts["test_set/wall"] == "test_set/wall\nレンガの壁\n基本の壁。\n通路に使う。"
 	plain = found["frame"]
 	assert texts["test_set/frame"] == "\n".join(filter(None, ("test_set/frame", plain.get("name"), plain.get("memo") or plain.get("description"))))
@@ -2804,6 +2828,43 @@ def test_floor_part_set(gui, ok, monkeypatch, tmp_path):
 	assert not texts[1] and s.floor.part_set == gui.settings.part_set.text() == "more" and s.floor.slot("wall", 1) == {"part": "more/wall"}
 	s.undo()
 	assert s.floor.part_set == "test_set"
+
+
+def test_registered_parts(gui):
+	"""ほかの番号に登録済みのパーツは、番号を添えて灰色にし、選べない。扉の枠は、別の扉との組なら選べる。"""
+	s, file = gui.session, gui.session.project.place("test_set") / "parts.json"
+	def opened(number, kind="wall"):
+		box = dialogs.PartDialog(gui, s, kind, number, lambda *_: None)
+		return box, {box.list.item(i).data(panels.ROLE): box.list.item(i) for i in range(box.list.count())}
+	def usable(item):
+		return bool(item.flags() & Qt.ItemFlag.ItemIsEnabled)
+	number = next(i for i, e in enumerate(s.floor.slots["wall"]) if e and "door" in e)
+	box, items = opened(9)
+	for name in ("wall", "frame"):
+		item = items[f"test_set/{name}"]
+		assert not usable(item) and "番に登録済み）" in item.text().split("\n")[0] and item.data(theme.PLAIN) == 0
+	assert f"（{number} 番に登録済み）" in items["test_set/frame"].text()
+	# 今の番号のものは選べ、アニメーションなどを変えられる
+	box, items = opened(1)
+	assert box.list.currentItem() is items["test_set/wall"] and usable(items["test_set/wall"])
+	# 別の扉があれば、残りの組だけを選べる
+	value = json.loads(file.read_text(encoding="utf-8"))
+	file.write_text(json.dumps({**value, "parts": [*value["parts"], {**next(p for p in value["parts"] if p["id"] == "door"), "id": "other"}]}), encoding="utf-8")
+	s.project._parts = None
+	s.projectChanged.emit()
+	box, items = opened(9)
+	box.list.setCurrentItem(items["test_set/frame"])
+	assert usable(items["test_set/frame"]) and box.door.currentData() == "test_set/other"
+	assert [box.door.model().item(i).isEnabled() for i in range(box.door.count())] == [box.door.itemData(i) != "test_set/door" for i in range(box.door.count())]
+	box.accept()
+	assert s.floor.slot("wall", 9) == {"part": "test_set/frame", "door": "test_set/other"}
+	# 残りがなければ、決められない
+	for i in range(1, 16):
+		box, items = opened(i, "pillar")
+		if not any(map(usable, items.values())):
+			break
+		box.accept()
+	assert box.error.text() and not box.buttons.button(dialogs.QDialogButtonBox.StandardButton.Ok).isEnabled()
 
 
 def test_door_pieces(gui):

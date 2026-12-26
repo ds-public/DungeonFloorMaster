@@ -670,7 +670,9 @@
 			],
 			"animations": [
 				{ "name": "open", "file": "Models/Door/Animations/door_open.anim.json", "loop": false },
-				{ "name": "close", "file": "Models/Door/Animations/door_close.anim.json", "loop": false }
+				{ "name": "close", "file": "Models/Door/Animations/door_close.anim.json", "loop": false },
+				{ "name": "open_back", "file": "Models/Door/Animations/door_open_back.anim.json", "loop": false },
+				{ "name": "close_back", "file": "Models/Door/Animations/door_close_back.anim.json", "loop": false }
 			]
 		},
 		{
@@ -841,7 +843,9 @@
 		"Models/Ceiling/Textures/ceiling_stone_color.png": "a59bff202e80e0f4437653bbaf0fb5896255cf36fcf53b0938da34726ba2a9fe",
 		"Models/Ceiling/Textures/ceiling_stone_normal.png": "a464d4d9889bcc774e1c5edd5e7f60f87c533fda94ce8e616b7a729423126785",
 		"Models/Door/Animations/door_close.anim.json": "b63b2366975d5f4e7c9b80c09bba18083fdcfafe93422244dbc5a863b3845b98",
+		"Models/Door/Animations/door_close_back.anim.json": "dac4593ab14a62138046e4871f78b1b0f37d1592949d441d0f35fac9f8a480ad",
 		"Models/Door/Animations/door_open.anim.json": "da3947b5308ea92d46c34e0b50ca5ff0f6f8996af0ed0ce0f33da8633dc66114",
+		"Models/Door/Animations/door_open_back.anim.json": "8c704a8b5aee72349403560693044334452c721bf2f99df83dd1176be5938903",
 		"Models/Door/Animations/gate_close.anim.json": "0a0945866b6e5834dedc28c31c89f6db2f675df4e7dd868a7c86261eab036bbc",
 		"Models/Door/Animations/gate_open.anim.json": "aa074fc2ea63b88a69d1297b61bbdc8448b5580c75d9830d81ef8f01c831036d",
 		"Models/Door/Meshs/door_leaf.mesh.json": "ee665da70fae54d2c7440fc803dc1098569f7c21c29d520b40ec2979af2ef526",

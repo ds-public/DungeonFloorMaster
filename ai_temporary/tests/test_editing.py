@@ -322,6 +322,7 @@ def test_surface_change(floor):
 	a, b = floor.copy(), floor.copy()
 	assert do(a, "wall", faces=[[0, 0, "west"]], slot=4, fitProps=True)["fitted"] == 1
 	assert a.props[0]["offset"] == [0.65, 0, 0.1] and a.props[1] == floor.props[1]
+	do(b, "slot clear", kind="wall", number=4)
 	assert do(b, "slot set", kind="wall", number=1, part="t/deep", fitProps=True)["fitted"] == 1
 	assert b.props[0]["offset"] == [0.65, 0, 0.1]
 	assert "fitted" not in do(floor, "wall", faces=[[0, 0, "west"]], slot=0, fitProps=True)

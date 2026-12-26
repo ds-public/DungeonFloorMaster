@@ -21,8 +21,8 @@ F = "森"
 def wood(ok, root):
 	"""4×4 のうち 2 グリッドだけを使い、床を 3 つ登録したフロア。"""
 	ok("floor", "new", F, "--set", "test_set", "--size", "4,4")
-	for i, part in enumerate(("floor", "ceiling", "floor")):
-		ok("slot", "set", F, "floor", i + 1, "test_set/floor")
+	for i, part in enumerate(("floor", "floor_b", "floor_c")):
+		ok("slot", "set", F, "floor", i + 1, f"test_set/{part}")
 	ok("slot", "set", F, "ceiling", 1, "test_set/ceiling")
 	ok("cell", F, "--rect", "1,1,2,1", "--use", "on", "--wall", 0)
 	ok("ground", F, "--rect", "1,1,2,1", "--slot", 1)

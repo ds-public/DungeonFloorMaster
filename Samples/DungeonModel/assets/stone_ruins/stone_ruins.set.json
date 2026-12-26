@@ -103,7 +103,7 @@
 			"wall_plain",
 			"wall_upper"
 		],
-		"animations": [ "door_close", "door_open", "floor_rune_cycle", "gate_close", "gate_open", "grass_sway" ],
+		"animations": [ "door_close", "door_close_back", "door_open", "door_open_back", "floor_rune_cycle", "gate_close", "gate_open", "grass_sway" ],
 		"particles": [ "dust", "mist", "torch_fire" ]
 	},
 	"overlays": [ "spore", "snow" ]

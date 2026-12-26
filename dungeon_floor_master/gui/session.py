@@ -15,7 +15,7 @@ from ..errors import ToolError
 from ..files import backup, changes, jsonio, lock, project as projects, view as views, work
 from ..files.project import FLOORS, INDEX, SUFFIX
 from ..floor import cells, compare, family, inspect, model, operations, partset, region, rules
-from ..layout.walk import Walker
+from ..layout.walk import Walker, places
 
 POLL, CHECK, REMEMBER = 500, 300, 400
 STAIRS, NONE = ("stairsUp", "stairsDown"), -1
@@ -765,7 +765,7 @@ class Session(QObject):
 		# 保存していないフロアは、次に開いたときにないため残さない
 		if self.floor is None or self.project.path(self.name) not in self.disk:
 			return
-		opened = [d for d in self.walker.opened if self.floor.inside(*d[:2])]
+		opened = places(self.view, {k: v for k, v in self.walker.opened.items() if self.floor.inside(*k[:2])})
 		try:
 			views.write(self.root, self.name, self.walker.at, self.walker.facing, round(self.pitch, 1), self.distance, opened, self.rect, self.clock)
 		except ToolError as e:

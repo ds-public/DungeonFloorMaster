@@ -565,7 +565,7 @@ def prop():
 	return session.floor.props[-1] if session.floor.props else None
 session.choose("wall", 1)
 out = {"drag": [slots.dragEnabled()]}
-session.command("slot", "set", "f", "floor", 2, "test_set/floor")
+session.command("slot", "set", "f", "floor", 2, "test_set/floor_b")
 session.walker.cell = [2, 2]
 session.moved.emit()
 view.stop()

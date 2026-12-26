@@ -99,6 +99,9 @@ def set_slot(floor, kind, number, entry):
 	issues = []
 	model.check_slot(kind, entry, f"slots.{kind}[{number}]", issues)
 	_checked(issues, "登録できません")
+	other = model.taken(floor, kind, number).get(model.same_part(entry))
+	if other is not None:
+		raise ToolError("slot_duplicate", f"{' と '.join(filter(None, model.same_part(entry)))} は、{kind} の {other} 番に登録済みです", floor.id)
 	items = floor.slots[kind]
 	items += [None] * (number + 1 - len(items))
 	items[number] = dict(entry)

@@ -621,7 +621,7 @@ class Scene:
 			self._collect()
 
 	def draw(self, heading, pitch=0.0, position=None, opened=None, output=None, time=0.0, now=None, part=None, ratio=1.0):
-		"""heading は 0 が北で右回り（度）。position は移動の途中の座標、opened は 境界の名前 → 扉の開き具合（0～1）。
+		"""heading は 0 が北で右回り（度）。position は移動の途中の座標、opened は 境界の名前 → 扉の開き具合（0～1。裏から開けた扉は負）。
 
 		time はアニメーションの時刻（秒）。now は光源やフォグの切り替えに使う時刻（秒）で、省くと切り替えを終えた状態で描く。
 		part は、画像の一部を拡大して描くときの (左, 上, 幅, 高さ)。画像の全体を 1 とする。
@@ -634,7 +634,7 @@ class Scene:
 		step = None if now is None or self.last is None else now - self.last
 		light, sky = lighting(self.air, home, look, ahead, right)
 		# 少しでも開いた扉は、光を通す
-		ajar = frozenset(k for k, v in opened.items() if v > 0)
+		ajar = frozenset(k for k, v in opened.items() if v)
 		for source, level in self._lamps(home, ajar, now):
 			color, distance = particle.lamp(source.light, time, animation.place(*source.item.where), self.library.pose(source.item, time).get(source.light["name"]))
 			# 複製するときの光は、置いてから足す

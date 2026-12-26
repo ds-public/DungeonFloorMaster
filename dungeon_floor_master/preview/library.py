@@ -285,7 +285,7 @@ class Library:
 		return out
 
 	def pieces(self, item, amount=0.0, time=0.0):
-		"""1 つずつ描く (データ, 行列, テクスチャ) の一覧。まとめて描く部品は含めない。amount は扉の開き具合（0～1）、time は再生の時刻（秒）。"""
+		"""1 つずつ描く (データ, 行列, テクスチャ) の一覧。まとめて描く部品は含めない。amount は扉の開き具合（0～1。裏から開けた扉は負）、time は再生の時刻（秒）。"""
 		return [p[:3] for p in self._posed(item, amount, time) if not boards.special(p[3])]
 
 	def alpha(self, texture):
@@ -316,8 +316,9 @@ class Library:
 			data, textures = self.box(item.kind)
 			return [(data, item.matrix, textures, None)]
 		if amount:
-			clip = self.clip(item.part, "open")
-			pose = animation.pose({**clip, "loop": False}, clip["duration"] * amount) if clip else {}
+			# 逆向きの動きを持たない扉（格子戸など）は、どちらからも同じ動きで開く
+			clip = amount < 0 and self.clip(item.part, "open_back") or self.clip(item.part, "open")
+			pose = animation.pose({**clip, "loop": False}, clip["duration"] * abs(amount)) if clip else {}
 		else:
 			pose = self.pose(item, time) if item.action else {}
 		out = []

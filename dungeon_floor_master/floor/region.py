@@ -68,14 +68,19 @@ class Block:
 		else:
 			self._apply((w, h), lambda x, y: (x, h - 1 - y), _FLIP["y"], lambda t: 6 - t, lambda x, z: (x, -z), lambda r, decal: 360 - r if decal in model.WALLS else 180 - r, True)
 
-	def translate(self, source, target):
-		"""番号を、置く側のフロアの同じ登録の番号に直す。なければ空いた番号に登録する。"""
+	def translate(self, source, target, parts):
+		"""番号を、置く側のフロアの同じパーツの番号に直す。なければ空いた番号に登録する。
+
+		同じパーツで既定のアニメーションが違うときは、場所ごとの指定を加え、動きを変えない。
+		"""
+		def playing(entry):
+			return entry.get("animation", (parts.find(entry["part"]) or {}).get("idle") or "")
 		used = {k: set() for k in model.SLOTS}
 		for g in model.GRIDS:
 			if model.slot_of(g):
 				used[model.slot_of(g)] |= {v for row in self.grid[g] for v in row if v}
 		used["prop"] = {p["slot"] for p in self.props}
-		tables = {}
+		tables, moves = {}, {}
 		for kind, numbers in used.items():
 			table = tables[kind] = {0: 0} if kind != "prop" else {}
 			items = target.slots[kind]
@@ -84,18 +89,28 @@ class Block:
 				if target.slot(kind, n) == entry:
 					table[n] = n
 					continue
-				if entry not in items:
+				keys = [model.same_part(e) for e in items]
+				if entry not in items and model.same_part(entry) not in keys:
 					first = 0 if kind == "prop" else 1
 					free = next((i for i in range(first, model.SLOTS[kind] + 1) if target.slot(kind, i) is None), None)
 					if free is None:
 						raise ToolError("limit", f"コピー先の {kind} に空いた番号がありません", target.id)
 					items += [None] * (free + 1 - len(items))
 					items[free] = dict(entry)
-				table[n] = items.index(entry)
+				table[n] = items.index(entry) if entry in items else keys.index(model.same_part(entry))
+				if playing(items[table[n]]) != playing(entry):
+					moves[kind, n] = playing(entry)
+		for g in model.GRIDS if moves else ():
+			for y, row in enumerate(self.grid[g] if model.slot_of(g) else ()):
+				for x, v in enumerate(row):
+					if (model.slot_of(g), v) in moves:
+						self.faces[x, y, g] = {"animation": moves[model.slot_of(g), v], **self.faces.get((x, y, g), {})}
 		for g in model.GRIDS:
 			if model.slot_of(g):
 				self.grid[g] = [bytearray(tables[model.slot_of(g)][v] for v in row) for row in self.grid[g]]
 		for p in self.props:
+			if ("prop", p["slot"]) in moves:
+				p.setdefault("animation", moves["prop", p["slot"]])
 			p["slot"] = tables["prop"][p["slot"]]
 
 
@@ -114,7 +129,7 @@ def copy_region(source, target, parts, rect, to, rotate=0, flip=None, home=False
 	x, y = to
 	places = cells.inside(target, [x, y, block.width, block.height])
 	if source is not target:
-		block.translate(source, target)
+		block.translate(source, target, parts)
 	lost = [0, 0]
 	for i, j in places:
 		a, b = cells.clear(target, i, j)

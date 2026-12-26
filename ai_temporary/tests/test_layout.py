@@ -6,7 +6,7 @@ from conftest import catalog
 from dungeon_kit.render import Camera
 
 from dungeon_floor_master.floor import inspect, model, operations, rules
-from dungeon_floor_master.layout import arrange
+from dungeon_floor_master.layout import arrange, walk
 from dungeon_floor_master.layout.arrange import CELL, Layout, viewpoint
 from dungeon_floor_master.layout.stage import Stage, reach
 from dungeon_floor_master.layout.walk import Walker
@@ -347,6 +347,17 @@ def test_walk_blocked():
 	assert w.go("forward") == "moved" and w.go("forward") == "blocked"
 
 
+def test_door_sides():
+	"""どの向きで開けたかを、記録に直して戻しても変わらない。フロアの端では、隣のグリッドがなくてもよい。"""
+	floor = new(3, 3)
+	v = view(floor)
+	for face, side in (("north", 1), ("west", 1), ("south", -1), ("east", -1)):
+		for cell in ((1, 1), (0, 0), (2, 2)):
+			opened = walk.doors(v, [(*cell, face)])
+			assert opened == {v.edge(*cell, face): side} and walk.places(v, opened) == [(*cell, face)]
+			assert walk.facing(v, cell, v.edge(*cell, face)) == side
+
+
 def test_doors():
 	floor = new(3, 3)
 	put(floor, 1, 1, "north", 2)
@@ -357,9 +368,9 @@ def test_doors():
 	assert w.toggle() is False and w.go("forward") == "door"
 	w.toggle()
 	# 面しているうちは開いたままにし、離れると閉じる
-	assert w.shut() == set() and w.opened
+	assert w.shut() == {} and w.opened == {(1, 1, "north"): -1}
 	w.cell = 0, 0
-	assert w.shut() == {(1, 1, "north")} and not w.opened
+	assert w.shut() == {(1, 1, "north"): -1} and not w.opened
 	w.cell = 1, 2
 	w.turn(1)
 	assert w.toggle() is None

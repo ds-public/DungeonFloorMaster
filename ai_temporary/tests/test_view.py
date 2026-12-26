@@ -15,15 +15,17 @@ from dungeon_floor_master.layout.arrange import NUMBERS, PROP
 from dungeon_floor_master.preview.library import box
 from dungeon_floor_master.preview.scene import Scene
 
+FLAT = ((-2.5, -.1, -2.5), (2.5, 0, 2.5))
 BOXES = {
-	"wall": ((-2.5, 0, .2), (2.5, 5, .3)), "floor": ((-2.5, -.1, -2.5), (2.5, 0, 2.5)), "ceiling": ((-2.5, 5, -2.5), (2.5, 5.1, 2.5)),
+	"floor_b": FLAT, "floor_c": FLAT,
+	"wall": ((-2.5, 0, .2), (2.5, 5, .3)), "floor": FLAT, "ceiling": ((-2.5, 5, -2.5), (2.5, 5.1, 2.5)),
 	"pillar": ((-.5, 0, -.5), (.5, 5, .5)), "barrel": ((-.5, 0, -.5), (.5, 1, .5)), "leaf": ((0, 0, -.05), (5, 4.8, .05)), "frame": ((-2.5, 4.8, .2), (2.5, 5, .3)),
 }
 OPEN = {
 	"type": "dungeonAnimation", "formatVersion": 1, "name": "open", "description": "", "target": "door", "action": "open", "duration": 1.0, "loop": False,
 	"tracks": [{"node": "Leaf", "property": "rotation", "keys": [{"time": 0, "value": [0, 0, 0], "ease": "Linear"}, {"time": 1.0, "value": [0, 90, 0]}]}], "events": [],
 }
-COLORS = {"wall": "#C04040", "floor": "#40C040", "ceiling": "#4040C0", "pillar": "#C0C040", "barrel": "#40C0C0", "leaf": "#C0C0C0", "frame": "#C04040"}
+COLORS = {"floor_b": "#40C040", "floor_c": "#40C040", "wall": "#C04040", "floor": "#40C040", "ceiling": "#4040C0", "pillar": "#C0C040", "barrel": "#40C0C0", "leaf": "#C0C0C0", "frame": "#C04040"}
 
 
 @pytest.fixture
@@ -94,6 +96,25 @@ def test_door_opens(ok, made, tmp_path):
 	assert b.read_bytes() == c.read_bytes() and np.abs(pixel(a) - pixel(b)).max() > 20
 
 
+def test_door_swings_away(ok, made, parts, root):
+	"""開けた側から見て、奥へ開く。逆向きの動きがない扉は、どちらからも同じ向きに開く。"""
+	def tip(side):
+		"""開いた扉板の先の、境界からの距離。北が負。"""
+		project = Project(root)
+		with Renderer((160, 90)) as renderer:
+			scene = Scene(project, project.load(project.resolve(made)), renderer, (1, 2), 20)
+			door = next(i for i in scene.layout.cell(1, 2) if i.kind == "door")
+			(_, matrix, _), = scene.library.pieces(door, side)
+		return (matrix @ [5, 0, 0, 1])[2] - door.matrix[2, 3]
+	assert tip(1.0) == pytest.approx(-5) and tip(-1.0) == pytest.approx(-5)
+	back = {**OPEN, "name": "open_back", "action": "open_back", "tracks": [{**OPEN["tracks"][0], "keys": [{"time": 0, "value": [0, 0, 0]}, {"time": 1.0, "value": [0, -90, 0]}]}]}
+	(parts / "Models" / "back.anim.json").write_text(json.dumps(back), encoding="utf-8")
+	value = json.loads((parts / "parts.json").read_text(encoding="utf-8"))
+	next(p for p in value["parts"] if p["id"] == "door")["animations"].append({"name": "open_back", "file": "Models/back.anim.json", "loop": False})
+	(parts / "parts.json").write_text(json.dumps(value), encoding="utf-8")
+	assert tip(1.0) == pytest.approx(-5) and tip(-1.0) == pytest.approx(5)
+
+
 def test_invalid(dfm, made, snapshot):
 	before = snapshot()
 	for args, status, code in (
@@ -124,7 +145,7 @@ def test_view_current(ok, dfm, made, root, tmp_path):
 def test_missing_and_broken_parts(ok, dfm, made, parts):
 	(parts / "Models/barrel.mesh.json").write_text("{", encoding="utf-8")
 	(parts / "Models/ceiling_color.png").unlink()
-	ok("slot", "set", made, "floor", 2, "test_set/floor")
+	ok("slot", "set", made, "floor", 2, "test_set/floor_b")
 	ok("prop", "add", made, "1,1", "--slot", 0)
 	status, out = dfm("render", "view", made, "--cell", "1,1")
 	assert status == 0 and sorted(w["target"] for w in out["warnings"] if w["code"] == "model_unreadable") == ["test_set/barrel", "test_set/ceiling"]

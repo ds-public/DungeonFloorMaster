@@ -14,7 +14,7 @@ def path(root):
 
 
 def write(root, floor, cell, facing="north", pitch=0, distance=None, opened=(), selected=None, clock=daytime.DEFAULT):
-	"""floor はファイル名、selected は選択中の範囲 [X, Y, 幅, 高さ]、clock はプレビューの時間帯。"""
+	"""floor はファイル名、selected は選択中の範囲 [X, Y, 幅, 高さ]、clock はプレビューの時間帯。opened は、扉を開けたグリッドと向き。"""
 	value = {"type": TYPE, "formatVersion": VERSION, "floor": floor, "cell": list(cell), "facing": facing, "pitch": pitch, "distance": distance, "openDoors": [list(d) for d in sorted(opened)], "selected": selected, "clock": clock}
 	jsonio.commit({path(root): jsonio.dumps(value).encode("utf-8")})
 
@@ -25,7 +25,7 @@ def _valid(project, value):
 	if not fields.is_number(value["pitch"]) or abs(value["pitch"]) > 89 or not (value["distance"] is None or fields.is_number(value["distance"])):
 		return False
 	floor = project.load(value["floor"])
-	return len(value["cell"]) == 2 and all(fields.is_integer(v) for v in value["cell"]) and floor.inside(*value["cell"]) and all(len(d) == 3 for d in value["openDoors"]) and "selected" in value and value.get("clock", daytime.DEFAULT) in daytime.TIMES
+	return len(value["cell"]) == 2 and all(fields.is_integer(v) for v in value["cell"]) and floor.inside(*value["cell"]) and all(len(d) == 3 and floor.inside(*d[:2]) and d[2] in model.WALLS for d in value["openDoors"]) and "selected" in value and value.get("clock", daytime.DEFAULT) in daytime.TIMES
 
 
 def read(project):

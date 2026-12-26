@@ -10,5 +10,5 @@
 		{ "node": "LeafL", "part": "door_leaf", "position": [ -1.15, 0, 0 ] },
 		{ "node": "LeafR", "part": "door_leaf", "position": [ 1.15, 0, 0 ], "rotation": [ 0, 180, 0 ] }
 	],
-	"animations": [ "door_open", "door_close" ]
+	"animations": [ "door_open", "door_close", "door_open_back", "door_close_back" ]
 }

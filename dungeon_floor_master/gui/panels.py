@@ -14,7 +14,7 @@ from ..floor import cells, environment, family, inspect, model, operations
 from ..preview import plan, thumbs
 from ..preview.library import Library
 from . import theme, tips
-from .fields import Choice, Decimal, Whole
+from .fields import Choice, Decimal, Lines, Whole
 from .dialogs import FACES, KINDS, PLACES, ChangeSet, NewFloor, PartDialog, ask, loops
 from .session import CARRY, NONE, STAIRS, SWAPS
 
@@ -442,6 +442,11 @@ class PartList(QListWidget):
 		super().clear()
 
 
+def about_item(id, memo):
+	"""一覧の項目にマウスを重ねたときの文。"""
+	return "\n".join(filter(None, (f"ID: {id}", memo)))
+
+
 def list_item(number, text, icon, memo=""):
 	"""スロットの一覧の項目。memo は、名前にマウスを重ねたときの説明。"""
 	item = QListWidgetItem(icon, text)
@@ -456,8 +461,8 @@ def slot_item(session, icons, kind, number):
 	entry, type = session.floor.slot(kind, number), session.view.props[number] if kind == "prop" else None
 	found = session.project.parts.find(entry["part"])
 	icon = QIcon() if type == "effect" else icons(found["kind"] if found else type or kind, entry["part"], entry.get("door"))
-	used = [session.project.parts.about(n) for n in (entry["part"], entry.get("door")) if n]
-	return list_item(number, part_text(session, kind, number), icon, "\n".join(p["memo"] for p in used if p.get("memo")))
+	used = [about_item(n.partition("/")[2], session.project.parts.about(n).get("memo")) for n in (entry["part"], entry.get("door")) if n]
+	return list_item(number, part_text(session, kind, number), icon, "\n".join(used))
 
 
 class SlotPopup(QListWidget):
@@ -559,7 +564,7 @@ class SlotList(QWidget):
 				return
 			if kind == "zone":
 				for i, (name, text, memo) in enumerate(airs(session)):
-					self._item(i, f"{i}　{text}", swatch(plan.ZONES[(i - 1) % len(plan.ZONES)] if i else plan.GROUND), "\n".join(filter(None, (name, memo))))
+					self._item(i, f"{i}　{text}", swatch(plan.ZONES[(i - 1) % len(plan.ZONES)] if i else plan.GROUND), about_item(name, memo))
 				return
 			if kind != "prop":
 				self._item(0, part_text(session, kind, 0), QIcon())
@@ -1051,8 +1056,9 @@ class FloorPanel(QWidget):
 		self.outside.editingFinished.connect(self._outside)
 		self.seed = number(0, model.ID_LIMIT, 1, 0)
 		self.seed.editingFinished.connect(self._outside)
-		self.description = QLineEdit(maxLength=model.TEXT_LIMIT)
-		self.description.editingFinished.connect(lambda: self._set({"description": self.description.text()}))
+		self.description = Lines(model.TEXT_LIMIT)
+		self.description.setMinimumHeight(96)		# 画面を高くした分は、この欄が広がる
+		self.description.editingFinished.connect(self._described)
 		size = QHBoxLayout()
 		for w, stretch in ((self.width_, 1), (QLabel("×"), 0), (self.height_, 1), (self.size_button, 0)):
 			size.addWidget(w, stretch)
@@ -1085,6 +1091,11 @@ class FloorPanel(QWidget):
 
 	def _set(self, items):
 		self.session.edit(("floor set", {"items": items}))
+
+	def _described(self):
+		floor, text = self.session.floor, self.description.toPlainText()
+		if floor and not self.session.locked and text != floor.description:
+			self._set({"description": text})
 
 	def _outside(self):
 		floor, text = self.session.floor, self.outside.text().strip()
@@ -1158,7 +1169,8 @@ class FloorPanel(QWidget):
 			self.upper.setCurrentIndex(self.upper.findData(floor.upper_wall))
 			self.outside.setText(",".join(f"{k}:{v}" for k, v in floor.outside["weights"].items()) if floor.outside else "")
 			self.seed.setValue(floor.outside["seed"] if floor.outside else 1)
-			self.description.setText(floor.description)
+			if self.description.toPlainText() != floor.description:
+				self.description.setPlainText(floor.description)
 		self._check()
 
 

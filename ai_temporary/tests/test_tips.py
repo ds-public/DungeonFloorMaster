@@ -148,7 +148,7 @@ def test_other_application(gui, monkeypatch):  # noqa: F811
 
 
 def test_slot_names_and_memos(gui, parts):  # noqa: F811
-	"""スロットの一覧に表示用の名前を出し、名前に重ねるとメモ、縮小画像に重ねると一覧の説明を出す。"""
+	"""スロットの一覧に表示用の名前を出し、名前に重ねると ID とメモ、縮小画像に重ねると一覧の説明を出す。"""
 	path, s, slots = parts / "parts.json", gui.session, gui.slots
 	value = json.loads(path.read_text(encoding="utf-8"))
 	for p in value["parts"]:
@@ -165,5 +165,6 @@ def test_slot_names_and_memos(gui, parts):  # noqa: F811
 		QApplication.sendEvent(inner, QHelpEvent(QEvent.Type.ToolTip, at, inner.mapToGlobal(at)))
 		return shown(gui)
 	name, icon = panels.ICON + 12, panels.ICON // 2
-	assert [rest(1, name), rest(2, name)] == ["通路に使う\n基本の壁", "木の扉"]
-	assert [rest(1, icon), rest(2, icon), rest(4, name), rest(0, name)] == [tips.SLOT_LIST] * 4
+	assert [rest(1, name), rest(2, name)] == ["ID: wall\n通路に使う\n基本の壁", "ID: frame\nID: door\n木の扉"]
+	assert rest(4, name) == "ID: wall_b"		# メモがなければ、ID だけ
+	assert [rest(1, icon), rest(2, icon), rest(0, name)] == [tips.SLOT_LIST] * 3

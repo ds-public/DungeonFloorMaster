@@ -38,6 +38,7 @@ def test_window(ok, dark, app, root):
 		session.select([1, 2, 1, 1])
 		QTest.qWait(200)
 		assert p.scene.playing and p.clock.isActive() and p.time > 0
+		assert p.elapsed > 0 and window.frame.text() == f"描画 {p.elapsed:.1f} ms" and window.frame.isVisibleTo(window)
 		window.halt.setChecked(True)
 		QTest.qWait(700)
 		stopped = p.time

@@ -773,7 +773,7 @@ def test_carry_on_screen(made, root):
 	# 同じ種類のパーツの上でだけ、線で囲んで差し替える。プレイヤーは移さず、選択は解除する
 	done, other = [True, True, True, True, True, True, True, 1, None], [True, False, False, False, True, True, False, 0, "floor"]
 	assert found["swap"] == [done, other, other, done, done, 1, 1, [2, 2]] and found["cursors"] == [True, False, True]
-	assert found["zone"] == [["0　基本", "1　赤い部屋"], "altar\n赤く照らす", [True, 1, 1, 1, "floor"], [True, 0, 1, 1, "floor"], [True, 1, 0, 0, "floor"]]
+	assert found["zone"] == [["0　基本", "1　赤い部屋"], "ID: altar\n赤く照らす", [True, 1, 1, 1, "floor"], [True, 0, 1, 1, "floor"], [True, 1, 0, 0, "floor"]]
 	assert found["move"] == [True, None, True, True] and found["leave"] == [True, True, None]
 	for (done, anchor, at, turn, gap, planned, prop, clear, player), wanted in zip([*found["put"], found["again"]], [("floor", [2, 3], 0), ("north", [2, 5], 180), ("ceiling", [2, 3], 0), ("floor", [2, 3], 0)]):
 		assert done and clear and (anchor, at, turn) == wanted and gap < .0051 and planned < .0051 and player == [2, 2]

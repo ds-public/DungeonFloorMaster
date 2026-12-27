@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSettings, Qt  # noqa: E402
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QKeyEvent, QMouseEvent, QWheelEvent  # noqa: E402
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QFocusEvent, QKeyEvent, QMouseEvent, QTextCursor, QWheelEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QInputDialog, QLabel, QMessageBox, QScrollBar  # noqa: E402
 
@@ -358,7 +358,7 @@ def test_effect_names(gui):
 	s.command("project", "effect", "add", "mist", "--name=漂う霧", "--memo=ゲーム側で表示する")
 	s.edit(("slot set", {"kind": "prop", "number": 5, "part": "effect/mist"}))
 	item = panels.slot_item(s, gui.icons, "prop", 5)
-	assert item.text() == "5　漂う霧" and item.toolTip() == "ゲーム側で表示する"
+	assert item.text() == "5　漂う霧" and item.toolTip() == "ID: mist\nゲーム側で表示する"
 	box = dialogs.PartDialog(gui, s, "prop", 5, lambda *_: None)
 	assert box.list.currentItem().text() == "effect/mist\n漂う霧\nゲーム側で表示する"
 	gui.open_dialog(gui.setting)
@@ -868,7 +868,7 @@ def test_panels(gui, twin, monkeypatch):
 	f.loops["x"].setChecked(True)
 	f.upper.setCurrentIndex(1)
 	f.upper.activated.emit(1)
-	f.description.setText("説明")
+	f.description.setPlainText("説明")
 	f.description.editingFinished.emit()
 	twin("floor", "set", "f", "loop.x=true", "upperWall=1", "description=説明")
 	same(gui, twin)
@@ -3110,7 +3110,7 @@ def test_zone_names(gui, twin, made):
 	air(parts, "mist", "name=霧の間")
 	s.poll()
 	s.choose("zone")
-	assert [items.item(i).text() for i in range(items.count())] == ["0　基本", "1　祭壇の間", "2　霧の間"] and items.item(1).toolTip() == "altar\n冷たい光"
+	assert [items.item(i).text() for i in range(items.count())] == ["0　基本", "1　祭壇の間", "2　霧の間"] and items.item(1).toolTip() == "ID: altar\n冷たい光"
 	assert s.floor.environments == ["base"] and gui.slots.zone_menu(1) is None
 	s.edit(("zone", {"rect": [*s.walker.at, 1, 1], "set": 1}))
 	twin("zone", "f", "--rect", ",".join(map(str, (*s.walker.at, 1, 1))), "--set", 1)
@@ -3147,9 +3147,25 @@ def test_settings_dialog(gui, monkeypatch):
 	upper = gui.settings.upper
 	assert upper.itemText(0) == "0　なし" and all(upper.itemText(i) == panels.part_text(s, "wall", upper.itemData(i)) for i in range(1, upper.count())) and upper.count() > 1
 	field = gui.settings.description
-	field.setText("説明")
+	field.setPlainText("説明")
+	field.moveCursor(QTextCursor.MoveOperation.End)
 	QTest.keyClick(field, Qt.Key.Key_Return)
-	assert s.floor.description == "説明" and box.isVisible()
+	QTest.keyClicks(field, "next")
+	# Enter は改行とし、ほかへ移ったときに 1 度だけ決める
+	assert s.floor.description == "" and box.isVisible()
+	steps = len(s.steps)
+	for reason in (Qt.FocusReason.PopupFocusReason, Qt.FocusReason.TabFocusReason, Qt.FocusReason.TabFocusReason):
+		QApplication.sendEvent(field, QFocusEvent(QFocusEvent.Type.FocusOut, reason))
+		assert s.floor.description == ("" if reason == Qt.FocusReason.PopupFocusReason else "説明\nnext")
+	s.flush()
+	assert len(s.steps) == steps + 1
+	# 長さの上限を超える分は入らない
+	field.setPlainText("あ" * field.limit)
+	field.moveCursor(QTextCursor.MoveOperation.End)
+	QTest.keyClicks(field, "bc")
+	assert field.toPlainText() == "あ" * field.limit
+	s.undo()
+	assert field.toPlainText() == ""
 	# 閉じる前と保存の前に、入力の途中の値を確定する
 	monkeypatch.setattr(windows.QApplication, "focusWidget", lambda: field)
 	cleared = []

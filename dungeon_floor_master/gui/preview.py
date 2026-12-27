@@ -22,6 +22,7 @@ MOVE_TIME, DOOR_TIME = .25, 1.0
 CLOSEST, ZOOM_STEP = 10.0, 1.2		# 拡大の上限と、ホイールの 1 目盛りの倍率
 FARTHEST, BACK_STEP = 5.0, .5		# カメラを後ろへ下げる上限と、ホイールの 1 目盛りの長さ（m）
 CATCH = 18				# 取り付け位置の印に吸い付く距離（画素）
+SAMPLE = .5				# 処理時間を測る間隔（秒）。これより短いと、数字が読み取れない
 SLIP = 4					# この距離（画素）を超えて動かすまでは、クリックとみなす
 WALK = {Qt.Key.Key_W: "forward", Qt.Key.Key_Up: "forward", Qt.Key.Key_S: "back", Qt.Key.Key_Down: "back", Qt.Key.Key_Q: "left", Qt.Key.Key_E: "right"}
 TURN = {Qt.Key.Key_A: -1, Qt.Key.Key_Left: -1, Qt.Key.Key_D: 1, Qt.Key.Key_Right: 1}
@@ -148,6 +149,7 @@ class PreviewView(QOpenGLWidget):
 	zoomed = Signal()			# 倍率
 	scrolled = Signal()			# キャンバスの中の、表示する位置
 	picked = Signal(int, int)	# クリックで選んだもののあるグリッド
+	measured = Signal(float)	# 1 フレームの処理時間（ミリ秒）
 	dragged = Signal(object)	# ドラッグで動かしている置物（面を親とする形）。終わったら None
 
 	def __init__(self, session):
@@ -162,6 +164,7 @@ class PreviewView(QOpenGLWidget):
 		self.mode = "move"		# 選んだ置物の変え方。move、turn、size
 		self.ring = self.began = None		# 選んだ置物を回す輪と、つかんだときのマウスの位置
 		self.swing, self.instant, self.look, self.elapsed = {}, False, 0.0, 0.0
+		self.sampled = 0.0		# 処理時間を最後に測った時刻
 		self.canvas, self.zoom, self.corner = QSize(1, 1), 1.0, (0.0, 0.0)		# 100% の大きさ、倍率、表示する部分の左上（全体を 1 とする）
 		self.back = 0.0			# カメラを後ろへ下げた長さ（m）。拡大していないときだけ、0 より大きくなる
 		self.stale, self.warned = True, 0
@@ -259,7 +262,13 @@ class PreviewView(QOpenGLWidget):
 		for w in self.scene.library.warnings[self.warned:]:
 			session.notice.emit(f"{w['target']}: {w['message']}")
 		self.warned = len(self.scene.library.warnings)
-		self.elapsed = (time.perf_counter() - began) * 1000
+		now = time.perf_counter()
+		if now - self.sampled >= SAMPLE:
+			# GPU の描画が終わるまでを測る。待つと動きが遅くなり得るため、表示を変えるときだけ行う
+			self.renderer.ctx.finish()
+			now = self.sampled = time.perf_counter()
+			self.elapsed = (now - began) * 1000
+			self.measured.emit(self.elapsed)
 
 	def _advance(self):
 		"""アニメーションの時刻を進める。画面が長く止まった後に、動きが飛ばないようにする。"""

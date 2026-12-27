@@ -23,7 +23,7 @@ def hooks(name):
 	return found
 
 
-CLAUDE, CODEX = hooks(".claude/settings.json"), hooks(".codex/hooks.json")
+CLAUDE = hooks(".claude/settings.json")
 
 
 def bash():
@@ -32,15 +32,6 @@ def bash():
 		if (folder / "bin" / "bash.exe").is_file():
 			return str(folder / "bin" / "bash.exe")
 	pytest.skip("Git Bash がない")
-
-
-def shell(name, command):
-	"""AI のアプリと同じ渡し方で、コマンドを実行する形にする。"""
-	if name == "cmd":
-		return f'cmd.exe /C "{command}"'
-	if name == "powershell":
-		return ["powershell.exe", "-NoProfile", "-Command", command]
-	return [bash(), "-c", command]
 
 
 @pytest.fixture
@@ -68,7 +59,7 @@ def state(root):
 
 def check(result, system, roots, caller):
 	assert result.returncode == 0, result.stderr
-	# Codex は、標準出力の文章を誤りとして扱う
+	# AI のアプリが、結果として読むことがある
 	assert result.stdout == b""
 	assert [state(root) for root in roots] == ["idle", "idle"]
 	assert working.roots() == []
@@ -76,28 +67,17 @@ def check(result, system, roots, caller):
 	assert len(lines) == 2 and all(f" {caller} " in line and line.endswith(" OK") for line in lines)
 
 
-@pytest.mark.parametrize("name", ["cmd", "powershell", "bash"])
-@pytest.mark.parametrize("event", CODEX)
-def test_codex_hooks(system, projects, name, event):
-	"""シェルの種類と、作業フォルダの深さによらず、すべてのプロジェクトで戻す。"""
-	command, timeout = CODEX[event]
-	result = subprocess.run(shell(name, command), cwd=ROOT / "documents", input=b"{}", capture_output=True, timeout=timeout)
-	check(result, system, projects, f"codex {event}")
-
-
 @pytest.mark.parametrize("event", CLAUDE)
 def test_claude_hooks(system, projects, monkeypatch, tmp_path, event):
 	monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(ROOT))
 	command, timeout = CLAUDE[event]
-	result = subprocess.run(shell("bash", command), cwd=tmp_path, input=b"{}", capture_output=True, timeout=timeout)
+	result = subprocess.run([bash(), "-c", command], cwd=tmp_path, input=b"{}", capture_output=True, timeout=timeout)
 	check(result, system, projects, f"claude {event}")
 
 
 def test_events():
-	"""Codex では、中断とセッションの終了の制限時間が 3 秒までに限られる。"""
+	"""応答の終了、API のエラーによる中断、セッションの終了を扱う。"""
 	assert set(CLAUDE) == {"Stop", "StopFailure", "SessionEnd"}
-	assert set(CODEX) == {"Stop", "Interrupt", "SessionEnd"}
-	assert CODEX["Interrupt"][1] <= 3 and CODEX["SessionEnd"][1] <= 3
 
 
 def test_working_projects(projects):
@@ -117,7 +97,7 @@ def test_failure_is_reported(system, projects):
 	path = work.path(broken)
 	# 書き換えられないファイルにする
 	path.chmod(0o444)
-	result = subprocess.run([str(ROOT / "tools" / "end_work.bat"), "codex", "Stop"], capture_output=True)
+	result = subprocess.run([str(ROOT / "tools" / "end_work.bat"), "claude", "Stop"], capture_output=True)
 	path.chmod(0o644)
 	assert result.returncode == 1 and result.stdout == b"" and result.stderr
 	assert state(other) == "idle"

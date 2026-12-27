@@ -254,7 +254,8 @@ class PreviewView(QOpenGLWidget):
 			self.scene.draw(heading, pitch, position, self._openness(), output, self.time, time.monotonic(), self.part(), ratio)
 			self.names.show_items([(self.session.project.parts.about(f"effect/{n}").get("name") or n, x, y) for n, x, y in self.scene.marks] if self.scene.effects else [])
 			self._say("")
-			if self._running():
+			if self._running() and not self.clock.isActive():
+				# 動いているときに始め直すと、間隔が、描く時間の分だけ延びる
 				self.clock.start()
 		except (ToolError, OSError, ValueError, KeyError) as e:
 			self._say(f"表示できません: {e}")

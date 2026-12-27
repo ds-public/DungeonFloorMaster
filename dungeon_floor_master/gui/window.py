@@ -122,7 +122,7 @@ class MainWindow(QMainWindow):
 	def _describe_parts(self):
 		"""部品の説明（TIPS）を付ける。左右の領域の中は、それぞれの領域で付ける。"""
 		tips.describe(self, tips.WINDOW)
-		for w, text in ((self.zoom, tips.ZOOM), (self.closeness, tips.CLOSENESS), (self.whole, tips.WHOLE), (self.clock, tips.CLOCK), (self.distance, tips.DISTANCE), (self.anchor, tips.ANCHOR), (self.frame, tips.FRAME), (self.count, tips.ISSUES), (self.tips_box, tips.SWITCH)):
+		for w, text in ((self.zoom, tips.ZOOM), (self.closeness, tips.CLOSENESS), (self.whole, tips.WHOLE), (self.clock, tips.CLOCK), (self.distance, tips.DISTANCE), (self.anchor, tips.ANCHOR), (self.cost, tips.FRAME), (self.count, tips.ISSUES), (self.tips_box, tips.SWITCH)):
 			tips.put(w, text)
 		for action in self.tools.values():
 			tips.watch(self.toolbar.widgetForAction(action))
@@ -227,7 +227,7 @@ class MainWindow(QMainWindow):
 			self.layouts.setCurrentIndex([n for n, *_ in LAYOUTS].index(name))
 		self.map_side.setVisible(name != "preview")
 		self.preview_side.setVisible(name in ("both", "preview"))
-		self.frame.setVisible(name != "map")
+		self.cost.setVisible(name != "map")
 		if name == "float":
 			self.stage.float()
 		else:
@@ -531,11 +531,11 @@ class MainWindow(QMainWindow):
 		self.count = QPushButton("", flat=True, clicked=self.show_issues)
 		self.statusBar().addWidget(self.info)
 		self.statusBar().addWidget(self.news, 1)
-		self.frame = QLabel("", alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+		self.cost = QLabel("", alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 		# 桁数が変わっても、隣の表示を動かさない
-		self.frame.setMinimumWidth(self.frame.fontMetrics().horizontalAdvance("描画 000.0 ms"))
-		self.preview.measured.connect(lambda ms: self.frame.setText(f"描画 {ms:.1f} ms"))
-		self.statusBar().addPermanentWidget(self.frame)
+		self.cost.setMinimumWidth(self.cost.fontMetrics().horizontalAdvance("描画 000.0 ms"))
+		self.preview.measured.connect(lambda ms: self.cost.setText(f"描画 {ms:.1f} ms"))
+		self.statusBar().addPermanentWidget(self.cost)
 		self.statusBar().addPermanentWidget(self.count)
 		# 押した後も、キーを地図やプレビューで使えるようにする
 		self.tips_box = QCheckBox("TIPS", checked=Tips.enabled, focusPolicy=Qt.FocusPolicy.NoFocus)

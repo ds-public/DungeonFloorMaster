@@ -10,14 +10,14 @@
 
 1. `setup.bat` をダブルクリックし、必要なライブラリをこのフォルダの中に導入します。
 2. `Samples` の中の `DungeonFloor` フォルダを、`dfm-gui.bat` へドラッグします。見本のフロアが開き、W、A、S、D キーで歩けます。
-3. 詳しい使い方は、[ユーザーズマニュアル](Manual/index.html)をブラウザで開いて読みます。画面の「ヘルプ」からも開けます。
+3. 詳しい使い方は、[ユーザーズマニュアル](https://ds-public.github.io/DungeonFloorMaster/Manual/)をブラウザで読みます。画面の「ヘルプ」からも開けます。手元のファイルは `Manual/index.html` です。
 
 ## 文書
 
 | 場所 | 内容 |
 | --- | --- |
-| [Manual/index.html](Manual/index.html) | 使い方。AI への頼み方と、AI 向けのコマンド |
-| [ReleaseNote/index.html](ReleaseNote/index.html) | 更新履歴 |
+| [マニュアル](https://ds-public.github.io/DungeonFloorMaster/Manual/) | 使い方。AI への頼み方と、AI 向けのコマンド |
+| [リリースノート](https://ds-public.github.io/DungeonFloorMaster/ReleaseNote/) | 更新履歴 |
 | [Samples/](Samples/) | 見本のフロアとパーツセット |
 | [documents/](documents/README.md) | 開発用の仕様書 |
 
